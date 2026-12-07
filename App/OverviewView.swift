@@ -11,9 +11,11 @@ struct OverviewView: View {
     @State private var octopus: Loader<OctopusSnapshot>
     @State private var balanceTick = 0
     private let api: EmsApi
+    private let onOpenCharging: () -> Void
 
-    init(api: EmsApi) {
+    init(api: EmsApi, onOpenCharging: @escaping () -> Void = {}) {
         self.api = api
+        self.onOpenCharging = onOpenCharging
         _flow = State(initialValue: Loader { try await api.get("/api/v1/energyflow/status", as: EnergyFlow.self) })
         _lm = State(initialValue: Loader { try await api.get("/api/v1/loadmanagement/status", as: LoadManagementStatus.self) })
         _tariff = State(initialValue: Loader { try await api.get("/api/v1/octopus/tariff?hours=24", as: Tariff.self) })
@@ -37,6 +39,8 @@ struct OverviewView: View {
             let c = charge.data ?? nil
             if (c != nil && !(c?.points.isEmpty ?? true)) || (c == nil && charge.error != nil) {
                 ChargeSummaryCard(loader: charge, octopus: octopus, lm: lm.data)
+                    .contentShape(Rectangle())
+                    .onTapGesture(perform: onOpenCharging)
             }
         }
         .polling(flow, every: 5)
