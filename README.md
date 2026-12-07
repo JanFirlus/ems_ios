@@ -11,7 +11,7 @@ REST-API des EMS (`/api/v1/...`), im LAN oder über einen Reverse-Proxy.
 |---|---|---|
 | 1 | Projekt (XcodeGen), CI auf macOS, Theme, App-Icon | ✓ |
 | 2 | Datenschicht: Modelle, API-Client mit Token-Refresh, Schlüsselbund, Logik aus `data/` + Tests | ✓ |
-| 3 | Login, 2FA, Demo, Übersicht mit Energiefluss/Sankey | offen |
+| 3 | Login, 2FA, Demo, Übersicht mit Energiefluss/Sankey | ✓ (Günstige Zeiten folgt mit Phase 5) |
 | 4 | Laden (Ladepunkte, Freigabe, Abfahrten) | offen |
 | 5 | Geräte/Stromkreise, Heizung, Abrechnung, Assistent, Hilfe, Konto | offen |
 | 6 | NFC-Freigabe, Feinschliff, TestFlight | offen |

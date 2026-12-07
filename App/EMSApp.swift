@@ -1,5 +1,6 @@
 import EMSCore
 import SwiftUI
+import UIKit
 
 @main
 struct EMSApp: App {
@@ -14,17 +15,25 @@ struct EMSApp: App {
     }
 }
 
-/// App-Zustand: API-Client mit Schlüsselbund-Sitzung. Login und Bereiche folgen in Phase 3+.
+/// App-Zustand (wie AppViewModel in MainActivity.kt): API-Client mit Schlüsselbund-Sitzung,
+/// Grund der letzten Abmeldung, eingeschaltete Funktionen, Demo-Hinweis und Kurzmeldungen.
 @MainActor
 @Observable
 final class AppModel {
     let store: SessionStore
     let api: EmsApi
     private(set) var loggedIn: Bool
+    /// Hinweis auf dem Login, warum die App abgemeldet wurde.
+    private(set) var logoutReason: String?
+    /// Eingeschaltete Funktionen (GET /api/v1/features), nil = unbekannt -> alles zeigen.
+    private(set) var features: Features?
+    /// Demo-Server (GET /api/v1/demo), nil = unbekannt oder kein Demo-Server.
+    private(set) var demoInfo: DemoInfo?
+    /// Kurzmeldung unten (wie Snackbar), verschwindet von selbst.
+    var toast: String?
     let demo: Demo.Access?
 
-    init() {
-        let store = KeychainSessionStore()
+    init(store: SessionStore = KeychainSessionStore()) {
         self.store = store
         demo = Demo.configured()
         loggedIn = store.refreshToken != nil && store.serverUrl != nil
@@ -33,9 +42,47 @@ final class AppModel {
         relay.model = self
     }
 
+    func notify(_ text: String) { toast = text }
+
+    func onLoggedIn() {
+        logoutReason = nil
+        loggedIn = true
+    }
+
+    /// Der Server hat die Anmeldung abgelehnt (abgelaufen oder widerrufen).
+    func markLoggedOut() {
+        guard loggedIn else { return }
+        resetSessionState()
+        logoutReason = "Anmeldung abgelaufen oder in den EMS-Einstellungen widerrufen. Bitte neu anmelden."
+        loggedIn = false
+    }
+
     func logout() async {
         await api.logout()
+        resetSessionState()
+        logoutReason = nil
         loggedIn = false
+    }
+
+    private func resetSessionState() {
+        features = nil
+        demoInfo = nil
+    }
+
+    func loadFeatures() async {
+        do {
+            features = try await api.get("/api/v1/features", as: Features.self)
+        } catch let e as ApiException where e.code == 404 {
+            features = nil // älteres EMS: alles zeigen
+        } catch {
+            // offline: letzten Stand behalten
+        }
+    }
+
+    func loadDemo() async {
+        if let info = try? await api.get("/api/v1/demo", as: DemoInfo.self) {
+            demoInfo = info.demo ? info : nil
+        }
     }
 }
 
@@ -48,40 +95,93 @@ final class LogoutRelay: @unchecked Sendable {
     }
 }
 
-extension AppModel {
-    func markLoggedOut() { loggedIn = false }
+enum AppTab: Hashable {
+    case overview, account
 }
 
 struct RootView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        ZStack {
-            EmsColor.background.ignoresSafeArea()
-            VStack(spacing: 24) {
-                Image("BrandMark")
-                    .resizable()
-                    .frame(width: 96, height: 96)
-                    .clipShape(RoundedRectangle(cornerRadius: 22))
-                Text("Webservice Firlus")
-                    .font(.largeTitle.bold())
-                    .foregroundStyle(EmsColor.onBackground)
-                SectionCard("Stand der iOS-App") {
-                    Text("Datenschicht steht: API-Client, Anmeldung mit Refresh-Token, alle Modelle. Anmeldung und Übersicht folgen als Nächstes.")
-                        .foregroundStyle(EmsColor.muted)
-                    if model.loggedIn, let user = model.store.username {
-                        Text("Angemeldet als \(user)").font(.subheadline)
-                    }
-                    if model.demo != nil {
-                        Text("Demo-Server ist konfiguriert.").font(.subheadline)
-                    }
-                }
+        Group {
+            if model.loggedIn {
+                MainView()
+            } else {
+                LoginView()
             }
-            .padding(24)
+        }
+        .overlay(alignment: .bottom) { ToastView() }
+    }
+}
+
+struct MainView: View {
+    @Environment(AppModel.self) private var model
+    @State private var tab = AppTab.overview
+
+    var body: some View {
+        TabView(selection: $tab) {
+            NavigationStack {
+                OverviewView(api: model.api)
+                    .navigationTitle("Übersicht")
+            }
+            .tabItem { Label("Übersicht", systemImage: "house") }
+            .tag(AppTab.overview)
+
+            NavigationStack {
+                AccountView()
+                    .navigationTitle("Konto")
+            }
+            .tabItem { Label("Konto", systemImage: "person.crop.circle") }
+            .tag(AppTab.account)
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if let info = model.demoInfo { DemoBanner(info: info) }
+        }
+        .task {
+            await model.loadFeatures()
+            await model.loadDemo()
         }
     }
 }
 
-#Preview {
-    RootView().environment(AppModel())
+/// Hinweis oben, solange die App mit einem Demo-Server verbunden ist (wie der Balken im Web).
+struct DemoBanner: View {
+    let info: DemoInfo
+
+    var body: some View {
+        let hours = info.resetHours.flatMap { $0 > 0 ? $0 : nil }
+        let text = "Demo-Anlage: alle Geräte simuliert. Änderungen sehen alle Tester"
+            + (hours.map { ", Reset alle \($0) h." } ?? ".")
+        Text(text)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(Brand.petrol)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(Brand.gold)
+    }
+}
+
+struct ToastView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        if let text = model.toast {
+            Text(text)
+                .font(.subheadline)
+                .foregroundStyle(Color.white)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+                .background(Color.black.opacity(0.85), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .padding(.horizontal, 16)
+                .padding(.bottom, 64)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .onTapGesture { model.toast = nil }
+                .task(id: text) {
+                    try? await Task.sleep(nanoseconds: 4_000_000_000)
+                    if model.toast == text { withAnimation { model.toast = nil } }
+                }
+        }
+    }
 }
