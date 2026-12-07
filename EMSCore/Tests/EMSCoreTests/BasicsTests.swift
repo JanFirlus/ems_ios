@@ -244,3 +244,34 @@ extension XCTestCase {
         XCTAssertLessThan(abs(a.timeIntervalSince(b)), 0.000_01, file: file, line: line)
     }
 }
+
+final class DisplayTests: XCTestCase {
+    private let berlin = TimeZone(identifier: "Europe/Berlin")!
+
+    func testPowerAndUnits() {
+        XCTAssertEqual("–", Fmt.power(nil))
+        XCTAssertEqual("850 W", Fmt.power(850))
+        XCTAssertEqual("1,25 kW", Fmt.power(1250))
+        XCTAssertEqual("-2,50 kW", Fmt.power(-2500))
+        XCTAssertEqual("12,3 kWh", Fmt.kwh(12.34))
+        XCTAssertEqual("76 %", Fmt.percent(75.6))
+        XCTAssertEqual("28,4 ct/kWh", Fmt.ct(28.43))
+        XCTAssertEqual("3,50 €", Fmt.eur(3.5))
+        XCTAssertEqual("12,0 h", Fmt.hours(12))
+        XCTAssertEqual("3 Tage", Fmt.hours(72))
+    }
+
+    func testTimes() {
+        XCTAssertEqual("07:00", Fmt.time("2026-12-07T06:00:00Z", zone: berlin))
+        XCTAssertEqual("Mo. 07.12. 07:00", Fmt.dateTime("2026-12-07T06:00:00", zone: berlin))
+        XCTAssertEqual("Mo. 07.12. 01:00 – 05:00", Fmt.window("2026-12-07T00:00:00Z", "2026-12-07T04:00:00Z", zone: berlin))
+        XCTAssertEqual("–", Fmt.time(nil))
+    }
+
+    func testTelemetryAge() {
+        let received = instant("2026-12-07T10:00:10Z")
+        XCTAssertEqual(4, ChargeStates.telemetryAgeS(ChargingOverview(ageS: 4), receivedAt: received))
+        XCTAssertEqual(10, ChargeStates.telemetryAgeS(ChargingOverview(updatedAt: "2026-12-07T10:00:00Z"), receivedAt: received))
+        XCTAssertNil(ChargeStates.telemetryAgeS(ChargingOverview(), receivedAt: received))
+    }
+}
