@@ -124,7 +124,7 @@ final class ChargeViewTests: XCTestCase {
 
         // danach wieder der Buzz an derselben go-e: kein Fenster am Ladepunkt
         let buzz = goe(live("oct-buzz", "vehicle"), ChargePointVehicle(supported: true, sessionId: "s3", vehicleId: "buzz", vehicleName: "ID. Buzz"))
-        XCTAssertEqual(.none, ChargeView.plan(ChargeView.effectiveOctopusId(buzz), ok, devices, now: now).kind)
+        XCTAssertEqual(.noWindow, ChargeView.plan(ChargeView.effectiveOctopusId(buzz), ok, devices, now: now).kind)
     }
 
     func testOlderEmsFallsBackToConfigButExplicitNoneShowsNoForeignWindow() {
@@ -143,7 +143,7 @@ final class ChargeViewTests: XCTestCase {
         XCTAssertEqual("Freigabe für Elroq wartet", p.label)
         XCTAssertTrue(p.canCancel)
         XCTAssertEqual(.unknown, ChargeView.identity(goe(ChargePointStatus(online: true), ChargePointVehicle(supported: true, sessionId: "s1")))?.kind)
-        XCTAssertEqual(.none, ChargeView.identity(goe(ChargePointStatus(online: true, vehicleConnected: false), ChargePointVehicle(supported: true)))?.kind)
+        XCTAssertEqual(.noVehicle, ChargeView.identity(goe(ChargePointStatus(online: true, vehicleConnected: false), ChargePointVehicle(supported: true)))?.kind)
         XCTAssertNil(ChargeView.identity(goe(ChargePointStatus(), nil)))
     }
 
@@ -153,7 +153,7 @@ final class ChargeViewTests: XCTestCase {
         XCTAssertEqual("Ladefenster aktiv", active.label)
 
         let empty = ChargeView.plan("e", ok, dev(OctopusDevice(id: "e")), now: now)
-        XCTAssertEqual(.none, empty.kind)
+        XCTAssertEqual(.noWindow, empty.kind)
         XCTAssertEqual("Kein Ladefenster geplant", empty.label)
         XCTAssertFalse(empty.stale)
 

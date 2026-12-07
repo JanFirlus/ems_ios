@@ -38,7 +38,7 @@ public enum ChargeSummary {
         var vehicle: String?
         if let w = who {
             switch w.kind {
-            case .none: vehicle = nil
+            case .noVehicle: vehicle = nil
             case .detected:
                 var parts = [w.label]
                 if p.vehicle?.sessionId != nil, let k = p.vehicle?.energyKwh { parts.append(Fmt.fixed(k, 1) + " kWh geladen") }
@@ -84,7 +84,7 @@ public enum ChargeSummary {
                     (plan.next.map { " bis " + (fmtWhen($0.end).components(separatedBy: " ").last ?? "") } ?? "")
             case .planned:
                 text = "Stromanbieter plant das nächste Ladefenster" + (plan.next.map { " ab \(fmtWhen($0.start))" } ?? "")
-            case .none:
+            case .noWindow:
                 text = "Stromanbieter plant gerade kein Ladefenster"
             default:
                 text = plan.label

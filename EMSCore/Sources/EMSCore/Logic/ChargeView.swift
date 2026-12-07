@@ -13,7 +13,7 @@ public enum ChargeView {
 
     public static let octopusSourceLabels = ["vehicle": "erkanntes Fahrzeug", "charge_point": "Standard am Ladepunkt"]
 
-    public enum VehicleKind: Sendable { case detected, pending, unknown, none }
+    public enum VehicleKind: Sendable { case detected, pending, unknown, noVehicle }
 
     public struct Identity: Equatable, Sendable {
         public let kind: VehicleKind
@@ -39,10 +39,10 @@ public enum ChargeView {
                             detail: v.cardIndex.map { "Karte \($0 + 1)" } ?? "keine Karte erkannt")
         }
         if p.status.vehicleConnected == true { return Identity(kind: .unknown, label: "Unbekanntes Fahrzeug") }
-        return Identity(kind: .none, label: "Kein Fahrzeug angesteckt")
+        return Identity(kind: .noVehicle, label: "Kein Fahrzeug angesteckt")
     }
 
-    public enum PlanKind: Sendable { case active, planned, none, unknown, noneAssigned }
+    public enum PlanKind: Sendable { case active, planned, noWindow, unknown, noneAssigned }
 
     public struct Plan: Equatable, Sendable {
         public let kind: PlanKind
@@ -74,7 +74,7 @@ public enum ChargeView {
         guard let (first, start) = upcoming.first else {
             return stale
                 ? Plan(kind: .unknown, label: unknownLabel, stale: true, device: device, error: error)
-                : Plan(kind: .none, label: "Kein Ladefenster geplant", device: device)
+                : Plan(kind: .noWindow, label: "Kein Ladefenster geplant", device: device)
         }
         let active = !(start > now) || device.dispatchActive
         return Plan(kind: active ? .active : .planned, label: active ? "Ladefenster aktiv" : "Nächstes Ladefenster",
