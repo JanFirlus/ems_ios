@@ -1,0 +1,43 @@
+name: iOS-Build
+
+# Bei jedem Push: Unit-Tests der Datenschicht (swift test) und App für den Simulator bauen
+# (ohne Signatur). TestFlight-Upload kommt später, sobald der Apple-Developer-Zugang steht.
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      EMS_DEMO_URL: ${{ vars.EMS_DEMO_URL }}
+      EMS_DEMO_USER: ${{ vars.EMS_DEMO_USER || 'demo' }}
+      EMS_DEMO_PASSWORD: ${{ vars.EMS_DEMO_PASSWORD || 'demo' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode-Version
+        run: xcodebuild -version && swift --version
+
+      - name: Unit-Tests (EMSCore)
+        run: swift test --package-path EMSCore
+
+      - name: Xcode-Projekt erzeugen
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: App bauen (Simulator, ohne Signatur)
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project EMS.xcodeproj -scheme EMS -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            EMS_DEMO_URL="$EMS_DEMO_URL" EMS_DEMO_USER="$EMS_DEMO_USER" EMS_DEMO_PASSWORD="$EMS_DEMO_PASSWORD" \
+            | tail -n 80

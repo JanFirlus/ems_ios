@@ -1,0 +1,60 @@
+# XcodeGen-Projekt: `xcodegen generate` erzeugt EMS.xcodeproj (nicht eingecheckt).
+name: EMS
+options:
+  bundleIdPrefix: de.firlus
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  developmentLanguage: de
+
+packages:
+  EMSCore:
+    path: EMSCore
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Demo-Server ("Demo ausprobieren"), im CI aus den GitHub-Variablen; leer = kein Knopf
+    EMS_DEMO_URL: ""
+    EMS_DEMO_USER: "demo"
+    EMS_DEMO_PASSWORD: "demo"
+
+targets:
+  EMS:
+    type: application
+    platform: iOS
+    sources:
+      - App
+    dependencies:
+      - package: EMSCore
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Webservice Firlus
+        CFBundleDevelopmentRegion: de
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIApplicationSupportsIndirectInputEvents: true
+        ITSAppUsesNonExemptEncryption: false
+        # EMS läuft im Heimnetz oft per http:// auf einer IP; Nutzer gibt die Adresse selbst ein.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+          NSAllowsLocalNetworking: true
+        NSLocalNetworkUsageDescription: Die App verbindet sich mit deinem EMS im Heimnetz.
+        EMSDemoURL: $(EMS_DEMO_URL)
+        EMSDemoUser: $(EMS_DEMO_USER)
+        EMSDemoPassword: $(EMS_DEMO_PASSWORD)
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.firlus.ems
+        PRODUCT_NAME: EMS
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_PREVIEWS: YES
+        CODE_SIGN_STYLE: Automatic
