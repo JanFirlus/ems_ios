@@ -3,18 +3,6 @@ import Foundation
 // Entwürfe, Texte und Aufrufe des Laden-Tabs (wie ChargingScreen.kt / DeparturesScreen.kt der
 // Android-App). Reine Logik hier, damit sie ohne Oberfläche testbar ist.
 
-public extension ChargeView.Plan {
-    init(kind: ChargeView.PlanKind, label: String, stale: Bool = false, next: DispatchWindow? = nil,
-         device: OctopusDevice? = nil, error: String? = nil) {
-        self.kind = kind
-        self.label = label
-        self.stale = stale
-        self.next = next
-        self.device = device
-        self.error = error
-    }
-}
-
 public extension ChargeView {
     /// Wirksamer Zustand der Regelung (vom letzten Durchlauf übernommen), nicht die gespeicherte Konfiguration.
     static func effective(_ p: ChargePoint, modes: [ChargeModeOption] = []) -> String? {
@@ -168,7 +156,7 @@ public struct DepartureConfigDraft: Equatable, Sendable {
     public init(_ c: DepartureConfig) {
         base = c
         buffer = String(c.bufferMin)
-        factor = Fmt.plain(c.safetyFactor).replacingOccurrences(of: ".", with: ",")
+        factor = Fmt.kotlinDouble(c.safetyFactor).replacingOccurrences(of: ".", with: ",")
         hold = c.holdMode
         care = c.careSoc.map { String(Fmt.roundInt($0)) } ?? ""
         window = c.careWindowH
@@ -197,7 +185,7 @@ public struct DepartureConfigDraft: Equatable, Sendable {
 
 public extension Fmt {
     /// Zahl ohne überflüssige Nachkommastellen mit Punkt (wie Double.toString in Kotlin: 1.0, 1.25).
-    static func plain(_ v: Double) -> String {
+    static func kotlinDouble(_ v: Double) -> String {
         if v == v.rounded() && abs(v) < 1e15 { return String(Int(v)) + ".0" }
         return String(v)
     }
