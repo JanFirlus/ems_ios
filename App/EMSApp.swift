@@ -31,6 +31,10 @@ final class AppModel {
     private(set) var demoInfo: DemoInfo?
     /// Kurzmeldung unten (wie Snackbar), verschwindet von selbst.
     var toast: String?
+    /// Offene Rückfrage der Ladefreigabe.
+    var release: ReleaseUi?
+    /// Zählt erfolgreiche Freigaben – der Laden-Tab lädt dann sofort neu.
+    var releaseTick = 0
     let demo: Demo.Access?
 
     init(store: SessionStore = KeychainSessionStore()) {
@@ -67,6 +71,7 @@ final class AppModel {
     private func resetSessionState() {
         features = nil
         demoInfo = nil
+        release = nil
     }
 
     func loadFeatures() async {
@@ -96,7 +101,7 @@ final class LogoutRelay: @unchecked Sendable {
 }
 
 enum AppTab: Hashable {
-    case overview, account
+    case overview, charging, account
 }
 
 struct RootView: View {
@@ -121,11 +126,18 @@ struct MainView: View {
     var body: some View {
         TabView(selection: $tab) {
             NavigationStack {
-                OverviewView(api: model.api)
+                OverviewView(api: model.api, onOpenCharging: { tab = .charging })
                     .navigationTitle("Übersicht")
             }
             .tabItem { Label("Übersicht", systemImage: "house") }
             .tag(AppTab.overview)
+
+            NavigationStack {
+                ChargingView(api: model.api)
+                    .navigationTitle("Ladeplanung")
+            }
+            .tabItem { Label("Laden", systemImage: "ev.charger") }
+            .tag(AppTab.charging)
 
             NavigationStack {
                 AccountView()
@@ -136,6 +148,9 @@ struct MainView: View {
         }
         .safeAreaInset(edge: .top, spacing: 0) {
             if let info = model.demoInfo { DemoBanner(info: info) }
+        }
+        .sheet(isPresented: Binding(get: { model.release != nil }, set: { if !$0 { model.dismissRelease() } })) {
+            if let ui = model.release { ReleaseSheet(ui: ui) }
         }
         .task {
             await model.loadFeatures()

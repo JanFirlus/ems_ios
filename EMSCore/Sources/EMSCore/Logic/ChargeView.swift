@@ -52,6 +52,16 @@ public enum ChargeView {
         public var next: DispatchWindow? = nil
         public var device: OctopusDevice? = nil
         public var error: String? = nil
+
+        public init(kind: PlanKind, label: String, stale: Bool = false, next: DispatchWindow? = nil,
+                    device: OctopusDevice? = nil, error: String? = nil) {
+            self.kind = kind
+            self.label = label
+            self.stale = stale
+            self.next = next
+            self.device = device
+            self.error = error
+        }
     }
 
     public static let unknownLabel = "Ladeplanung derzeit unbekannt"
