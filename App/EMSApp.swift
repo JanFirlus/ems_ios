@@ -26,7 +26,13 @@ final class AppModel {
     /// Hinweis auf dem Login, warum die App abgemeldet wurde.
     private(set) var logoutReason: String?
     /// Eingeschaltete Funktionen (GET /api/v1/features), nil = unbekannt -> alles zeigen.
-    private(set) var features: Features?
+    var features: Features?
+    /// Bereich Heizung eingerichtet (GET /api/v1/heating/configured), nil = unbekannt -> Tab zeigen.
+    private(set) var heatingConfigured: Bool?
+    /// Chatverlauf überlebt Tab-Wechsel, nicht aber das Abmelden.
+    var chat = ChatState()
+    /// Offene Hilfe (Kontext = Bereich, aus dem "?" gedrückt wurde).
+    var help: HelpRequest?
     /// Demo-Server (GET /api/v1/demo), nil = unbekannt oder kein Demo-Server.
     private(set) var demoInfo: DemoInfo?
     /// Kurzmeldung unten (wie Snackbar), verschwindet von selbst.
@@ -72,6 +78,9 @@ final class AppModel {
         features = nil
         demoInfo = nil
         release = nil
+        heatingConfigured = nil
+        chat = ChatState()
+        help = nil
     }
 
     func loadFeatures() async {
@@ -83,6 +92,18 @@ final class AppModel {
             // offline: letzten Stand behalten
         }
     }
+
+    func loadHeatingConfigured() async {
+        do {
+            heatingConfigured = try await api.get("/api/v1/heating/configured", as: HeatingConfigured.self).configured
+        } catch let e as ApiException where e.code == 404 {
+            heatingConfigured = false
+        } catch {
+            // offline: letzten Stand behalten
+        }
+    }
+
+    func openHelp(_ context: String?) { help = HelpRequest(context: context) }
 
     func loadDemo() async {
         if let info = try? await api.get("/api/v1/demo", as: DemoInfo.self) {
@@ -101,7 +122,12 @@ final class LogoutRelay: @unchecked Sendable {
 }
 
 enum AppTab: Hashable {
-    case overview, charging, account
+    case overview, charging, heating, assistant, account
+}
+
+struct HelpRequest: Identifiable {
+    let id = UUID()
+    let context: String?
 }
 
 struct RootView: View {
@@ -123,11 +149,16 @@ struct MainView: View {
     @Environment(AppModel.self) private var model
     @State private var tab = AppTab.overview
 
+    private var showHeating: Bool {
+        FeatureFlags.isOn(model.features, FeatureFlags.heating) && model.heatingConfigured != false
+    }
+
     var body: some View {
         TabView(selection: $tab) {
             NavigationStack {
                 OverviewView(api: model.api, onOpenCharging: { tab = .charging })
                     .navigationTitle("Übersicht")
+                    .toolbar { HelpButton(context: HelpContext.overview) }
             }
             .tabItem { Label("Übersicht", systemImage: "house") }
             .tag(AppTab.overview)
@@ -135,13 +166,35 @@ struct MainView: View {
             NavigationStack {
                 ChargingView(api: model.api)
                     .navigationTitle("Ladeplanung")
+                    .toolbar { HelpButton(context: HelpContext.charging) }
             }
             .tabItem { Label("Laden", systemImage: "ev.charger") }
             .tag(AppTab.charging)
 
+            if showHeating {
+                NavigationStack {
+                    HeatingView(api: model.api)
+                        .navigationTitle("Heizung")
+                        .toolbar { HelpButton(context: HelpContext.heating) }
+                }
+                .tabItem { Label("Heizung", systemImage: "thermometer.medium") }
+                .tag(AppTab.heating)
+            }
+
+            if FeatureFlags.isOn(model.features, FeatureFlags.assistant) {
+                NavigationStack {
+                    AssistantView(api: model.api)
+                        .navigationTitle("Assistent")
+                        .toolbar { HelpButton(context: HelpContext.assistant) }
+                }
+                .tabItem { Label("KI", systemImage: "bubble.left.and.bubble.right") }
+                .tag(AppTab.assistant)
+            }
+
             NavigationStack {
-                AccountView()
+                AccountView(api: model.api)
                     .navigationTitle("Konto")
+                    .toolbar { HelpButton(context: HelpContext.account) }
             }
             .tabItem { Label("Konto", systemImage: "person.crop.circle") }
             .tag(AppTab.account)
@@ -152,8 +205,16 @@ struct MainView: View {
         .sheet(isPresented: Binding(get: { model.release != nil }, set: { if !$0 { model.dismissRelease() } })) {
             if let ui = model.release { ReleaseSheet(ui: ui) }
         }
+        .sheet(item: Binding(get: { model.help }, set: { model.help = $0 })) { request in
+            HelpView(api: model.api, context: request.context)
+        }
+        .onChange(of: showHeating) { _, shown in if !shown && tab == .heating { tab = .overview } }
+        .onChange(of: FeatureFlags.isOn(model.features, FeatureFlags.assistant)) { _, on in
+            if !on && tab == .assistant { tab = .overview }
+        }
         .task {
             await model.loadFeatures()
+            await model.loadHeatingConfigured()
             await model.loadDemo()
         }
     }

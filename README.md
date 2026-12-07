@@ -13,7 +13,7 @@ REST-API des EMS (`/api/v1/...`), im LAN oder über einen Reverse-Proxy.
 | 2 | Datenschicht: Modelle, API-Client mit Token-Refresh, Schlüsselbund, Logik aus `data/` + Tests | ✓ |
 | 3 | Login, 2FA, Demo, Übersicht mit Energiefluss/Sankey | ✓ (Günstige Zeiten folgt mit Phase 5) |
 | 4 | Laden (Ladepunkte, Freigabe, Abfahrten) | ✓ (Abrechnung folgt mit Phase 5) |
-| 5 | Geräte/Stromkreise, Heizung, Abrechnung, Assistent, Hilfe, Konto | offen |
+| 5 | Geräte/Stromkreise, Heizung, Abrechnung, Assistent, Hilfe, Konto | teilweise: Konto, Hilfe, Assistent, Heizung ✓ |
 | 6 | NFC-Freigabe, Feinschliff, TestFlight | offen |
 
 ## Aufbau
