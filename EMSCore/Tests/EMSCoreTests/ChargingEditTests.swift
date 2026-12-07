@@ -60,7 +60,7 @@ final class ChargingEditTests: XCTestCase {
         d.weekdays = []
         XCTAssertFalse(d.valid)
 
-        let once: Departure = try decode(#"{"id":"x","vehicle_id":"car","kind":"once","at":"2026-12-09T05:15:00Z","target_soc":70}"#)
+        let once = try decode(Departure.self, #"{"id":"x","vehicle_id":"car","kind":"once","at":"2026-12-09T05:15:00Z","target_soc":70}"#)
         let back = DepartureDraft.of(once, today: today)
         XCTAssertEqual("06:15", back.time) // Berlin, Winterzeit
         XCTAssertEqual(LocalDate(2026, 12, 9), back.date)
