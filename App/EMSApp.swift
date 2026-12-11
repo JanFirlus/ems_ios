@@ -122,7 +122,7 @@ final class LogoutRelay: @unchecked Sendable {
 }
 
 enum AppTab: Hashable {
-    case overview, charging, heating, assistant, account
+    case overview, charging, heating, devices, assistant, account
 }
 
 struct HelpRequest: Identifiable {
@@ -180,6 +180,14 @@ struct MainView: View {
                 .tabItem { Label("Heizung", systemImage: "thermometer.medium") }
                 .tag(AppTab.heating)
             }
+
+            NavigationStack {
+                DevicesView(api: model.api)
+                    .navigationTitle("Geräte")
+                    .toolbar { HelpButton(context: HelpContext.devices) }
+            }
+            .tabItem { Label("Geräte", systemImage: "square.grid.2x2") }
+            .tag(AppTab.devices)
 
             if FeatureFlags.isOn(model.features, FeatureFlags.assistant) {
                 NavigationStack {

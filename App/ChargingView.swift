@@ -18,6 +18,7 @@ struct ChargingView: View {
     @State private var octopus: Loader<OctopusSnapshot>
     @State private var lm: Loader<LoadManagementStatus>
     @State private var departures: Loader<DeparturesOverview?>
+    @State private var billing: Loader<BillingSettings?>
 
     // Auf Bildschirmebene, damit Entwürfe Polls und Speichern anderer Karten überstehen.
     @State private var drafts: [String: CpDraft] = [:]
@@ -27,6 +28,7 @@ struct ChargingView: View {
     @State private var savedTicks: [String: String?] = [:]
     @State private var gridDraft: GridDraft?
     @State private var showDepartures = false
+    @State private var showBilling = false
 
     init(api: EmsApi) {
         self.api = api
@@ -36,6 +38,7 @@ struct ChargingView: View {
         _lm = State(initialValue: Loader { try await api.get("/api/v1/loadmanagement/status", as: LoadManagementStatus.self) })
         // Abfahrtszeiten (Modul im EMS schaltbar); nil = aus oder älteres EMS
         _departures = State(initialValue: Loader { (try? await api.loadDepartures()) ?? nil })
+        _billing = State(initialValue: Loader { (try? await api.loadBillingSettings()) ?? nil })
     }
 
     var body: some View {
@@ -45,13 +48,21 @@ struct ChargingView: View {
             .polling(octopus, every: 60)
             .polling(lm, every: 15)
             .polling(departures, every: 60)
+            .polling(billing, every: 300)
             .onChange(of: model.releaseTick) { _, _ in Task { await charging.reload() } }
             .navigationDestination(isPresented: $showDepartures) {
                 DeparturesView(api: api)
             }
+            .navigationDestination(isPresented: $showBilling) {
+                if let settings = billingSettings { BillingView(api: api, settings: settings) }
+            }
             .onChange(of: showDepartures) { _, shown in
                 if !shown { Task { await departures.reload() } }
             }
+    }
+
+    private var billingSettings: BillingSettings? {
+        (billing.data ?? nil).flatMap { $0.enabled ? $0 : nil }
     }
 
     private func binding(_ key: String) -> Binding<Bool> {
@@ -102,6 +113,9 @@ struct ChargingView: View {
 
             if let dep = departures.data ?? nil {
                 DeparturesEntryCard(data: dep, onOpen: { showDepartures = true })
+            }
+            if let settings = billingSettings {
+                BillingEntryCard(settings: settings, onOpen: { showBilling = true })
             }
 
             if let e = octopus.data?.devicesError {
@@ -189,7 +203,8 @@ struct ChargingView: View {
         async let b: Void = octopus.reload()
         async let c: Void = lm.reload()
         async let d: Void = departures.reload()
-        _ = await (a, b, c, d)
+        async let e: Void = billing.reload()
+        _ = await (a, b, c, d, e)
     }
 }
 
