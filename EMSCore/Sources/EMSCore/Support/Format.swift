@@ -36,7 +36,7 @@ public enum Fmt {
         return String(v)
     }
 
-    static func pad2(_ n: Int) -> String { n < 10 ? "0\(n)" : "\(n)" }
+    public static func pad2(_ n: Int) -> String { n < 10 ? "0\(n)" : "\(n)" }
 }
 
 public extension String {
