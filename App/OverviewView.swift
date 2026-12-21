@@ -4,6 +4,8 @@ import SwiftUI
 /// Übersicht (wie OverviewScreen.kt): §14a-Hinweis, Energiefluss jetzt, Strompreis,
 /// Bilanz mit Sankey und Kurzstand der Ladepunkte.
 struct OverviewView: View {
+    @Environment(AppModel.self) private var model
+    @State private var price: Loader<PriceControl?>
     @State private var flow: Loader<EnergyFlow>
     @State private var lm: Loader<LoadManagementStatus>
     @State private var tariff: Loader<Tariff>
@@ -21,6 +23,7 @@ struct OverviewView: View {
         _tariff = State(initialValue: Loader { try await api.get("/api/v1/octopus/tariff?hours=24", as: Tariff.self) })
         _charge = State(initialValue: Loader { try await api.loadChargingOverview() })
         _octopus = State(initialValue: Loader { try await api.loadOctopusSnapshot() })
+        _price = State(initialValue: Loader { try await api.loadPriceControl() })
     }
 
     var body: some View {
@@ -42,12 +45,19 @@ struct OverviewView: View {
                     .contentShape(Rectangle())
                     .onTapGesture(perform: onOpenCharging)
             }
+
+            // Günstige Zeiten: mit Regeln für alle, ohne Regeln nur für Admins zum Einrichten
+            if FeatureFlags.isOn(model.features, PriceControls.feature), let pc = price.data ?? nil, pc.enabled,
+               !pc.rules.isEmpty || (api.isAdmin && !pc.devices.isEmpty) {
+                PriceControlCard(api: api, data: pc, onSaved: { price.set($0) })
+            }
         }
         .polling(flow, every: 5)
         .polling(lm, every: 15)
         .polling(tariff, every: 120)
         .polling(charge, every: 15)
         .polling(octopus, every: 60)
+        .polling(price, every: 60)
     }
 
     private func refreshAll() async {
@@ -57,7 +67,8 @@ struct OverviewView: View {
         async let c: Void = tariff.reload()
         async let d: Void = charge.reload()
         async let e: Void = octopus.reload()
-        _ = await (a, b, c, d, e)
+        async let f: Void = price.reload()
+        _ = await (a, b, c, d, e, f)
     }
 }
 

@@ -57,6 +57,8 @@ struct AccountView: View {
                     .buttonStyle(.bordered)
             }
 
+            Grid14aCard(api: api)
+
             if let features = model.features, !features.features.isEmpty, api.role == "admin" || api.role == "installer" {
                 FeaturesCard(api: api, features: features)
             }
