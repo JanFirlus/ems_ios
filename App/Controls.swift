@@ -45,7 +45,7 @@ struct MenuButton: View {
             }
         } label: {
             HStack(spacing: 4) {
-                Text(label).lineLimit(2).multilineTextAlignment(.leading)
+                Text(label).multilineTextAlignment(.leading)
                 Image(systemName: "chevron.down").font(.caption)
             }
         }
@@ -86,7 +86,7 @@ struct PickerRow<T>: View {
             }
         } label: {
             HStack(spacing: 4) {
-                Text(current).lineLimit(2).multilineTextAlignment(.trailing)
+                Text(current).multilineTextAlignment(.trailing)
                 Image(systemName: "chevron.up.chevron.down").font(.caption2)
             }
         }

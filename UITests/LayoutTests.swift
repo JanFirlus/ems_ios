@@ -12,7 +12,6 @@ final class LayoutTests: XCTestCase {
 
     override func tearDown() {
         XCUIDevice.shared.orientation = .portrait
-        XCUIDevice.shared.appearance = .light
     }
 
     // MARK: Tests
@@ -91,12 +90,18 @@ final class LayoutTests: XCTestCase {
         try capture("demo-konto")
     }
 
-    func testDarkAndLargeType() throws {
-        XCUIDevice.shared.appearance = .dark
+    /// Läuft in layout.yml als eigener Durchgang mit dunkel gestelltem Simulator.
+    func testDarkMode() throws {
         login()
+        XCTAssertEqual(XCUIDevice.shared.appearance, .dark, "Simulator steht nicht auf dunkel")
         try capture("dunkel-uebersicht")
+        open("Laden")
+        try capture("dunkel-laden")
+    }
+
+    func testLargeType() throws {
+        login()
         app.terminate()
-        XCUIDevice.shared.appearance = .light
         app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
         app.launch()
         XCTAssertTrue(app.staticTexts["Energiefluss"].firstMatch.waitForExistence(timeout: 20))
