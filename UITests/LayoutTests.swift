@@ -52,7 +52,7 @@ final class LayoutTests: XCTestCase {
         let saturday = app.buttons["Sa"].firstMatch
         saturday.tap()
         settle()
-        if !saturday.isSelected { XCTFail("Samstag nach dem Tippen nicht gewählt. \(probeWeekdays())") }
+        XCTAssertTrue(saturday.isSelected, "Samstag nach dem Tippen nicht gewählt")
         try capture("abfahrt")
         rotate(.landscapeLeft)
         XCTAssertTrue(app.staticTexts["Neue Abfahrt"].exists, "Formular nach dem Drehen weg")
@@ -69,7 +69,7 @@ final class LayoutTests: XCTestCase {
             open(tab)
             let page = tab == "KI" ? app.navigationBars[marker] : app.staticTexts[marker]
             XCTAssertTrue(page.waitForExistence(timeout: 10), "\(tab) nicht offen")
-            for step in ["quer", "hoch"] {
+            for step in ["quer", "hoch", "quer", "hoch"] {
                 rotate(step == "quer" ? .landscapeLeft : .portrait)
                 shot("mehr-\(tab.lowercased())-\(step)-1")
                 XCTAssertTrue(page.waitForExistence(timeout: 5), "\(tab) nach dem Drehen (\(step)) weg, zu sehen: "
@@ -180,78 +180,28 @@ final class LayoutTests: XCTestCase {
         settle()
     }
 
-    /// Welche Wochentage reagieren, an welcher Stelle, und was liegt dort sonst noch?
-    private func probeWeekdays() -> String {
-        var out: [String] = []
-        for day in ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"] {
-            let button = app.buttons[day].firstMatch
-            for (x, y) in [(0.5, 0.5), (0.1, 0.5), (0.9, 0.5), (0.5, 0.1), (0.5, 0.9)] {
-                let before = button.isSelected
-                button.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)).tap()
-                let quick = button.isSelected
-                settle()
-                out.append("\(day)@\(x),\(y): \(before)>\(quick)>\(button.isSelected)")
-            }
-        }
-        let spot = CGPoint(x: app.buttons["Sa"].firstMatch.frame.midX, y: app.buttons["Sa"].firstMatch.frame.midY)
-        func walk(_ node: XCUIElementSnapshot) {
-            if node.frame.contains(spot) { out.append("\(node.elementType.rawValue) '\(node.label)' \(node.identifier) \(node.frame)") }
-            node.children.forEach(walk)
-        }
-        if let root = try? app.snapshot() { walk(root) }
-        return out.joined(separator: " | ")
-    }
-
     private func settle() { Thread.sleep(forTimeInterval: 1.2) }
 
-    /// Das laufende Fenster dreht sich im Simulator auch bei Safari nicht (in [rotate] nachgemessen).
-    private static var simulatorStuck = false
-
     private func rotate(_ orientation: UIDeviceOrientation) {
-        if Self.simulatorStuck, turnViaSafari(orientation) { return }
         XCUIDevice.shared.orientation = orientation
-        if turned(app, orientation) { settle(); return }
-        // Wird eine Drehung verschluckt, bleibt der gemerkte Wert stehen: einmal über Umwege neu setzen
-        XCUIDevice.shared.orientation = orientation.isLandscape ? .portrait : .landscapeRight
-        settle()
-        XCUIDevice.shared.orientation = orientation
-        if turned(app, orientation) { settle(); return }
-
-        // Gegenprobe: Dreht sich das laufende Safari hier, liegt es an der App, sonst am Simulator
-        let frame = app.frame
-        let opposite: UIDeviceOrientation = orientation.isLandscape ? .portrait : .landscapeLeft
-        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
-        XCUIDevice.shared.orientation = opposite
-        safari.launch()
-        let ready = turned(safari, opposite)
-        XCUIDevice.shared.orientation = orientation
-        let reference = turned(safari, orientation)
-        print("warning: App/ Drehung nach \(orientation.rawValue): App \(frame), Safari vorher bereit \(ready), gedreht \(reference)")
-        Self.simulatorStuck = ready && !reference
-        if Self.simulatorStuck, turnViaSafari(orientation) { return }
-        app.activate()
-        settle()
-        XCTFail("Fenster dreht nicht nach \(orientation.isLandscape ? "quer" : "hoch"): \(frame), Safari bereit \(ready), gedreht \(reference)")
-    }
-
-    /// Ein neu gestartetes Safari übernimmt die Lage, danach auch die App. Sie läuft dabei weiter, ihr Zustand muss bleiben.
-    private func turnViaSafari(_ orientation: UIDeviceOrientation) -> Bool {
-        XCUIDevice.shared.orientation = orientation
-        if turned(app, orientation) { settle(); return true }
-        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
-        safari.terminate()
-        safari.launch()
-        app.activate()
-        settle()
-        return turned(app, orientation)
-    }
-
-    private func turned(_ target: XCUIApplication, _ orientation: UIDeviceOrientation) -> Bool {
-        for _ in 0..<10 {
-            if (target.frame.width > target.frame.height) == orientation.isLandscape { return true }
+        for _ in 0..<20 {
+            if (app.frame.width > app.frame.height) == orientation.isLandscape { settle(); return }
             Thread.sleep(forTimeInterval: 0.3)
         }
-        return false
+        let side = orientation.isLandscape ? "quer" : "hoch"
+        shot("drehung-\(side)-1")
+        XCTFail("Fenster dreht nicht nach \(side): \(app.frame)")
+    }
+
+    /// Zurück an den Anfang. Kein app.swipeDown: Das beginnt im niedrigen Querformat des iPhone SE am oberen Rand
+    /// und zieht die Mitteilungszentrale herunter, darunter dreht sich keine App.
+    private func scrollBack() {
+        for _ in 0..<2 {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.4))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.8)),
+                       withVelocity: .fast, thenHoldForDuration: 0)
+        }
+        settle()
     }
 
     private func capture(_ name: String) throws {
@@ -263,8 +213,7 @@ final class LayoutTests: XCTestCase {
             settle()
             shot("\(name)-\(suffix)-2")
             try checkTexts("\(name) \(suffix), gescrollt")
-            app.swipeDown(velocity: .fast)
-            app.swipeDown(velocity: .fast)
+            scrollBack()
         }
         rotate(.portrait)
     }
