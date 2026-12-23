@@ -34,7 +34,7 @@ info@webservice-firlus.de; Telefon: +49 1523 1383872
 
 (1) Das EMS wird als Software verkauft. Hardware, Installation, individuelle Einrichtung, Internetzugang, Strom und Leistungen Dritter gehören nur dann zum Vertragsumfang, wenn ausdrücklich separat vereinbart. Ein separater Hardwarekauf wird gesondert ausgewiesen; gesetzliche Rechte aus diesem Kauf bleiben unberührt, auch wenn Waren mit digitalen Elementen im Einzelfall vorliegen.
 
-(2) Der reguläre Betrieb erfolgt auf der Infrastruktur des Kunden. Eine Verbindung im lokalen Netz oder über eine vom Kunden eingerichtete sichere Fernzugriffslösung ist nach technischer Kompatibilität möglich. Ein vom Anbieter betriebener Relay-Dienst ist nicht Bestandteil der Lizenz und wird nicht zugesagt. Sollte er angeboten werden, bedarf er eines gesonderten entgeltlichen Vertrags. Der laufende Eigenbetrieb darf nicht vom Abschluss eines Relay- oder Servicevertrags abhängig gemacht werden.
+(2) Der reguläre Betrieb erfolgt auf der Infrastruktur des Kunden. Eine Verbindung im lokalen Netz oder über eine vom Kunden eingerichtete sichere Fernzugriffslösung ist nach technischer Kompatibilität möglich. Der laufende Eigenbetrieb darf nicht vom Abschluss eines Servicevertrags abhängig gemacht werden.
 
 ## § 6 Geräte, Dienste und technische Voraussetzungen
 

@@ -4,7 +4,7 @@ Grundlage sind Jans Dokumente „Firlus EMS“, Entwurf 0.9 vom 23.12.2026. Inte
 
 | Datei | Quelle |
 |---|---|
-| `Legal/nutzungsbedingungen.md` | 01 Lizenzbedingungen, Wortlaut unverändert |
+| `Legal/nutzungsbedingungen.md` | 01 Lizenzbedingungen, ohne die Relay-Sätze in § 5 |
 | `Legal/datenschutz.md` | 03 App-Datenschutz, auf die iOS-App gekürzt und gegen den Code geprüft |
 | `Legal/sicherheit.md` | 04 Sicherheits- und Betriebshinweise, ohne internen Abschnitt 8 |
 | `Legal/impressum.md` | Android-App, Name wie in den Dokumenten |
@@ -15,15 +15,19 @@ und die App enthält keine Käufe.
 
 ## Vor der Veröffentlichung offen
 
-- Demo (`datenschutz.md` Abschnitt 5): Hoster netcup hat Jan genannt, AVV laut Jan „gestellt“. **Vorschlag, noch nicht
-  bestätigt:** Standort Deutschland, nur technische Zugriffslogs, Löschung nach höchstens 30 Tagen. Der Demo-Server muss
-  genau so eingerichtet werden, auch die Gerätebezeichnung aus der Anmeldung darf dann nicht länger liegen bleiben.
-- Relay: Wird es genutzt? Hoster und Speicherdauer fehlen in Abschnitt 6.
+- Demo (`datenschutz.md` Abschnitt 5): netcup Nürnberg und AVV von Jan bestätigt. **Noch nicht bestätigt:** nur technische
+  Zugriffslogs, Löschung nach höchstens 30 Tagen. Der Demo-Server muss genau so eingerichtet werden, auch die
+  Gerätebezeichnung aus der Anmeldung darf dann nicht länger liegen bleiben.
 - Freigabe der Entwürfe 0.9.
 - Öffentliche Datenschutz-URL, danach `LegalDoc.webURL` ergänzen.
 - `Resources/PrivacyInfo.xcprivacy` nennt nur den Zugriff auf UserDefaults (Grund CA92.1) und keine erhobenen Daten.
-  Speichert der Demo- oder Relay-Server Protokolle, dort `NSPrivacyCollectedDataTypes` und die Angaben in App Store
+  Speichert der Demo-Server Protokolle, dort `NSPrivacyCollectedDataTypes` und die Angaben in App Store
   Connect ergänzen.
+
+## Später
+
+Der Relay-Server hat noch keine Nutzer und kommt als eigenes Fernzugriffspaket (Jan, 23.12.2026). Deshalb steht er in keinem
+Text der App. Vor dem Start Datenschutz und Bedingungen dafür ergänzen.
 
 ## Datenflüsse laut Code
 
