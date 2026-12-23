@@ -322,7 +322,7 @@ struct ChargePointCard: View {
             Divider()
             ExpandRow(title: "Details", summary: detailTopics, expanded: $detailsOpen)
             if detailsOpen {
-                ChargePointDetails(p: p, modes: modes, live: live, plan: plan, cars: cars, summary: summary)
+                ChargePointDetails(p: p, modes: modes, live: live, plan: plan, summary: summary)
             }
 
             // 5. Erweitert: Einstellungen
@@ -525,7 +525,6 @@ private struct ChargePointDetails: View {
     let modes: [ChargeModeOption]
     let live: ChargeState
     let plan: ChargeView.Plan?
-    let cars: [Vehicle]
     let summary: ChargeSummary.Summary
 
     var body: some View {
@@ -570,9 +569,6 @@ private struct ChargePointDetails: View {
             if let reason = p.status.decision?.reason, reason != summary.why { Muted(reason) }
             if let note = p.status.note, note != live.detail, note != summary.warning { Muted(note) }
             if p.status.octopusSynced == false { Muted("Stromanbieter wird angeglichen …") }
-        }
-        if v?.supported == true, v?.sessionId == nil, !cars.isEmpty, UIDevice.current.userInterfaceIdiom == .phone {
-            Muted("Freigeben geht auch per NFC: iPhone an den Tag des Autos halten, während die App offen ist.")
         }
     }
 }

@@ -52,16 +52,7 @@ final class LayoutTests: XCTestCase {
         let saturday = app.buttons["Sa"].firstMatch
         saturday.tap()
         settle()
-        if !saturday.isSelected {
-            let before = saturday.debugDescription
-            app.buttons["So"].firstMatch.tap()
-            settle()
-            let sunday = app.buttons["So"].firstMatch.isSelected
-            saturday.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-            settle()
-            XCTFail("Samstag nach dem Tippen nicht gewählt. So: \(sunday), Sa zweiter Versuch: \(saturday.isSelected) "
-                + before.replacingOccurrences(of: "\n", with: " | "))
-        }
+        XCTAssertTrue(saturday.isSelected, "Samstag nach dem Tippen nicht gewählt")
         try capture("abfahrt")
         rotate(.landscapeLeft)
         XCTAssertTrue(app.staticTexts["Neue Abfahrt"].exists, "Formular nach dem Drehen weg")
@@ -69,6 +60,22 @@ final class LayoutTests: XCTestCase {
         rotate(.portrait)
         XCTAssertTrue(app.staticTexts["Neue Abfahrt"].exists)
         XCTAssertTrue(app.buttons["Sa"].firstMatch.isSelected)
+    }
+
+    /// Bereiche, die mit Tableiste unter „Mehr“ liegen, müssen den Wechsel zur Seitenleiste und zurück überstehen.
+    func testOverflowTabSurvivesRotation() throws {
+        login()
+        for (tab, marker) in [("Konto", "Angemeldet als"), ("KI", "Assistent")] {
+            open(tab)
+            let page = tab == "KI" ? app.navigationBars[marker] : app.staticTexts[marker]
+            XCTAssertTrue(page.waitForExistence(timeout: 10), "\(tab) nicht offen")
+            for step in ["quer", "hoch", "quer", "hoch"] {
+                rotate(step == "quer" ? .landscapeLeft : .portrait)
+                shot("mehr-\(tab.lowercased())-\(step)-1")
+                XCTAssertTrue(page.waitForExistence(timeout: 5), "\(tab) nach dem Drehen (\(step)) weg, zu sehen: "
+                    + app.navigationBars.allElementsBoundByIndex.map(\.identifier).joined(separator: ", "))
+            }
+        }
     }
 
     func testDemoIsReadOnly() throws {
@@ -212,29 +219,25 @@ final class LayoutTests: XCTestCase {
     private func settle() { Thread.sleep(forTimeInterval: 1.2) }
 
     private func rotate(_ orientation: UIDeviceOrientation) {
-        let landscape = orientation.isLandscape
-        for _ in 0..<3 {
-            XCUIDevice.shared.orientation = orientation
-            for _ in 0..<10 {
-                if (app.frame.width > app.frame.height) == landscape { settle(); return }
-                Thread.sleep(forTimeInterval: 0.3)
-            }
-            // Wird eine Drehung verschluckt, bleibt der gemerkte Wert stehen: über Umwege neu setzen
-            XCUIDevice.shared.orientation = landscape ? .portrait : .landscapeRight
-            settle()
-        }
-        // Dreht eine Apple-App hier auch nicht, liegt es am Simulator und nicht an der App
-        shot("drehung-\(landscape ? "quer" : "hoch")-1")
-        let frame = app.frame
         XCUIDevice.shared.orientation = orientation
-        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
-        safari.launch()
+        for _ in 0..<20 {
+            if (app.frame.width > app.frame.height) == orientation.isLandscape { settle(); return }
+            Thread.sleep(forTimeInterval: 0.3)
+        }
+        let side = orientation.isLandscape ? "quer" : "hoch"
+        shot("drehung-\(side)-1")
+        XCTFail("Fenster dreht nicht nach \(side): \(app.frame)")
+    }
+
+    /// Zurück an den Anfang. Kein app.swipeDown: Das beginnt im niedrigen Querformat des iPhone SE am oberen Rand
+    /// und zieht die Mitteilungszentrale herunter, darunter dreht sich keine App.
+    private func scrollBack() {
+        for _ in 0..<2 {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.4))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.8)),
+                       withVelocity: .fast, thenHoldForDuration: 0)
+        }
         settle()
-        let reference = safari.frame
-        shot("drehung-\(landscape ? "quer" : "hoch")-2")
-        app.activate()
-        settle()
-        XCTFail("Fenster dreht nicht nach \(landscape ? "quer" : "hoch"): \(frame), Safari: \(reference), nach Rückkehr: \(app.frame)")
     }
 
     private func capture(_ name: String) throws {
@@ -246,8 +249,7 @@ final class LayoutTests: XCTestCase {
             settle()
             shot("\(name)-\(suffix)-2")
             try checkTexts("\(name) \(suffix), gescrollt")
-            app.swipeDown(velocity: .fast)
-            app.swipeDown(velocity: .fast)
+            scrollBack()
         }
         rotate(.portrait)
     }

@@ -160,6 +160,9 @@ struct MainView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var tab = AppTab.overview
+    /// Mit Tableiste unter „Mehr“ geöffneter Bereich. SwiftUI meldet ihn nicht über [tab].
+    @State private var overflowTab: AppTab?
+    @State private var sidebarShown = false
     // Getrennt gemerkt: in mittleren Fenstern (iPad hochkant) ist die schmale Leiste der Standard.
     @SceneStorage("sidebar.expanded.wide") private var expandedWide = true
     @SceneStorage("sidebar.expanded.medium") private var expandedMedium = false
@@ -209,6 +212,46 @@ struct MainView: View {
                 }
                 content(tabBar: !sidebar)
             }
+            .onChange(of: sidebar, initial: true) { _, shown in
+                sidebarShown = shown
+                if shown { openOverflowTab() } else { restoreOverflowTab() }
+            }
+        }
+    }
+
+    /// Mit Tableiste liegen ab sechs Bereichen die letzten unter „Mehr“.
+    private func isOverflow(_ item: AppTab) -> Bool {
+        tabs.count > 5 && (tabs.firstIndex(of: item) ?? 0) >= 4
+    }
+
+    private func pageAppeared(_ item: AppTab) {
+        if isOverflow(item) {
+            overflowTab = item
+        } else {
+            // Beim Umbau zur Seitenleiste zeigt iOS kurz den Bereich aus [tab]: das ist keine Auswahl des Nutzers
+            Task {
+                try? await Task.sleep(for: .milliseconds(600))
+                if !sidebarShown && tab == item && !isOverflow(tab) { overflowTab = nil }
+            }
+        }
+    }
+
+    /// Fenster wird breit: den unter „Mehr“ geöffneten Bereich auch in der Seitenleiste zeigen.
+    private func openOverflowTab() {
+        if let item = overflowTab, tabs.contains(item) { tab = item }
+    }
+
+    /// Fenster wird schmal: iOS zeigt sonst die Mehr-Liste, obwohl [tab] unverändert ist. Nach dem Umbau neu wählen.
+    private func restoreOverflowTab() {
+        let current = tab
+        overflowTab = isOverflow(current) ? current : nil
+        guard isOverflow(current) else { return }
+        Task {
+            try? await Task.sleep(for: .milliseconds(350))
+            guard tab == current, !sidebarShown else { return }
+            tab = .overview
+            try? await Task.sleep(for: .milliseconds(50))
+            tab = current
         }
     }
 
@@ -246,6 +289,7 @@ struct MainView: View {
                 .navigationTitle(title)
                 .toolbar { HelpButton(context: help) }
         }
+        .onAppear { pageAppeared(item) }
         .toolbar(tabBar ? .automatic : .hidden, for: .tabBar)
         .tabItem { Label(item.title, systemImage: item.icon) }
         .tag(item)

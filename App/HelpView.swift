@@ -167,6 +167,7 @@ private struct HelpSearchResults: View {
                             Muted(hit.section)
                             Text(hit.snippet).font(.subheadline).multilineTextAlignment(.leading)
                         }
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
