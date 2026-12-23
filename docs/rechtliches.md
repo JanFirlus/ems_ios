@@ -13,16 +13,15 @@ Grundlage sind Jans Dokumente „Firlus EMS“, Entwurf 0.9 vom 23.12.2026. Inte
 02 Servicevertrag und 05 Widerruf gehören nicht in die App: Sie sind vor Vertragsschluss per E-Mail oder PDF zu übergeben,
 und die App enthält keine Käufe.
 
+Jan hat alle Texte am 23.12.2026 freigegeben.
+
 ## Vor der Veröffentlichung offen
 
-- Demo (`datenschutz.md` Abschnitt 5): netcup Nürnberg und AVV von Jan bestätigt. **Noch nicht bestätigt:** nur technische
-  Zugriffslogs, Löschung nach höchstens 30 Tagen. Der Demo-Server muss genau so eingerichtet werden, auch die
-  Gerätebezeichnung aus der Anmeldung darf dann nicht länger liegen bleiben.
-- Freigabe der Entwürfe 0.9.
+- Demo-Server so einrichten, wie es in `datenschutz.md` Abschnitt 5 steht: netcup Nürnberg, nur technische Zugriffslogs,
+  Löschung nach höchstens 30 Tagen. Das gilt auch für die Gerätebezeichnung aus der Anmeldung.
 - Öffentliche Datenschutz-URL, danach `LegalDoc.webURL` ergänzen.
 - `Resources/PrivacyInfo.xcprivacy` nennt nur den Zugriff auf UserDefaults (Grund CA92.1) und keine erhobenen Daten.
-  Speichert der Demo-Server Protokolle, dort `NSPrivacyCollectedDataTypes` und die Angaben in App Store
-  Connect ergänzen.
+  Wegen der Demo-Protokolle vor dem Upload `NSPrivacyCollectedDataTypes` und die Angaben in App Store Connect prüfen.
 
 ## Später
 
