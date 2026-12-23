@@ -209,6 +209,7 @@ struct ReleaseSheet: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(12)
             .background(EmsColor.surfaceHigh, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }

@@ -166,6 +166,8 @@ private struct DepartureForm: View {
                                 .frame(maxWidth: .infinity, minHeight: 32)
                                 .background(on ? EmsColor.primary.opacity(0.18) : EmsColor.surfaceHigh,
                                             in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                // Ohne das reagiert auf dem iPad die Mitte der Taste nicht
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(on ? .isSelected : [])
