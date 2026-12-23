@@ -90,18 +90,19 @@ final class LayoutTests: XCTestCase {
         try capture("demo-konto")
     }
 
-    /// Rechtstexte: Impressum und Datenschutz ohne Anmeldung, alle Punkte unter Konto → Rechtliches.
+    /// Rechtstexte: alle ohne Anmeldung lesbar und unter Konto → Rechtliches.
     func testLegal() throws {
         launch()
-        for (doc, text) in [("impressum", "Kontakt"), ("datenschutz", "Kurz gesagt")] {
+        let docs = [("impressum", "Kontakt"), ("datenschutz", "1 Verantwortlicher und Kontakt"),
+                    ("nutzungsbedingungen", "§ 1 Vertragspartner und Geltung"), ("sicherheit", "1 Zweck und Grenzen"),
+                    ("lizenzen", "In dieser App"), ("support", "Damit wir schnell helfen können")]
+        for (doc, text) in docs {
             tapWhenVisible(app.buttons["login.\(doc)"])
             closeLegal(expecting: text)
         }
         login()
         open("Konto")
-        for (doc, text) in [("impressum", "Kontakt"), ("datenschutz", "Kurz gesagt"), ("nutzungsbedingungen", "Worum es geht"),
-                            ("sicherheit", "Schalten aus der Ferne"), ("lizenzen", "In dieser App"),
-                            ("support", "Damit wir schnell helfen können")] {
+        for (doc, text) in docs {
             tapWhenVisible(app.buttons["legal.\(doc)"])
             XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: 10), "\(doc): Text fehlt")
             for (orientation, suffix) in [(UIDeviceOrientation.portrait, "hoch"), (.landscapeLeft, "quer")] {

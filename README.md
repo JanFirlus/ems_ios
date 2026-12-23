@@ -73,10 +73,10 @@ Andere Adresse wie in der Android-App über die Repo-Variablen `EMS_DEMO_URL`, `
 
 Impressum, Datenschutzerklärung, Nutzungs- und Lizenzbedingungen, Sicherheits- und Betriebshinweise,
 Open-Source-Lizenzen und Support liegen in `Legal/*.md`. Die App zeigt sie unter **Konto → Rechtliches** (mit Version und
-Buildnummer), Impressum und Datenschutz auch auf der Anmeldung. `\` am Zeilenende = Zeilenumbruch. Keine Tabellen
+Buildnummer) und alle auch auf der Anmeldung. Quellen, Datenflüsse und offene Punkte: `docs/rechtliches.md`. `\` am Zeilenende = Zeilenumbruch. Keine Tabellen
 verwenden, sie passen nicht auf schmale iPhones.
 
-- Impressum wie `ems-android/app/src/main/assets/legal/impressum.md`, Änderungen in beiden Apps und in `Provider`
+- Impressum: Änderungen auch in `ems-android/app/src/main/assets/legal/impressum.md` und in `Provider`
   (`App/LegalView.swift`) nachziehen.
 - Ändert sich, welche Daten die App verarbeitet (neue Berechtigung wie NFC, neuer Dienst), `datenschutz.md` mitziehen.
 - Kommt ein Swift-Paket oder anderer fremder Code dazu, `lizenzen.md` mit Lizenztext ergänzen.

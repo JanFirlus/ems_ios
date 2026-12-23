@@ -25,6 +25,23 @@ enum LegalDoc: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Für die Linkzeile unter der Anmeldung.
+    var shortTitle: String {
+        switch self {
+        case .imprint: return "Impressum"
+        case .privacy: return "Datenschutz"
+        case .terms: return "Nutzung und Lizenz"
+        case .safety: return "Sicherheit"
+        case .licenses: return "Open Source"
+        case .support: return "Support"
+        }
+    }
+
+    /// Öffentliche Fassung, nur wenn die Seite wirklich online ist.
+    var webURL: URL? {
+        self == .imprint ? URL(string: "https://\(Provider.website)/impressum.html") : nil
+    }
+
     var icon: String {
         switch self {
         case .imprint: return "building.2"
@@ -81,22 +98,19 @@ struct LegalCard: View {
     }
 }
 
-/// „Impressum · Datenschutz“ unter der Anmeldung.
+/// Alle Rechtstexte unter der Anmeldung, damit sie ohne Konto lesbar sind.
 struct LegalLinks: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
         FlowLayout(spacing: 20) {
-            link("Impressum", .imprint)
-            link("Datenschutz", .privacy)
+            ForEach(LegalDoc.allCases) { doc in
+                Button(doc.shortTitle) { model.legal = doc }
+                    .font(.subheadline)
+                    .frame(minHeight: 44)
+                    .accessibilityIdentifier("login.\(doc.rawValue)")
+            }
         }
-    }
-
-    private func link(_ title: String, _ doc: LegalDoc) -> some View {
-        Button(title) { model.legal = doc }
-            .font(.subheadline)
-            .frame(minHeight: 44)
-            .accessibilityIdentifier("login.\(doc.rawValue)")
     }
 }
 
@@ -113,6 +127,7 @@ struct LegalView: View {
                     if doc == .support { SupportContacts() }
                     if let text = doc.markdown {
                         MarkdownBlocks(blocks: HelpMarkdown.parse(text), hidden: []).textSelection(.enabled)
+                        if let url = doc.webURL { Link("Im Web ansehen ↗", destination: url).font(.subheadline) }
                     } else {
                         ErrorNote("Der Text konnte nicht geladen werden. Du bekommst ihn unter \(Provider.email).")
                     }

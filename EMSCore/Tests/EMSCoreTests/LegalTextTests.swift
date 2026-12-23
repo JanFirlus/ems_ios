@@ -14,7 +14,7 @@ final class LegalTextTests: XCTestCase {
     func testAllTextsAreCompleteAndReadable() throws {
         for name in ["impressum", "datenschutz", "nutzungsbedingungen", "sicherheit", "lizenzen", "support"] {
             let md = try text(name)
-            for placeholder in ["⟨", "TODO", "[Name", "XXX"] {
+            for placeholder in ["⟨", "TODO", "____", "Entwurf zur Freigabe", "Freigabehinweis", "Vor Freigabe", "nicht veröffentlichen"] {
                 XCTAssertFalse(md.contains(placeholder), "\(name): Platzhalter \(placeholder)")
             }
             let blocks = HelpMarkdown.parse(md)
@@ -28,7 +28,7 @@ final class LegalTextTests: XCTestCase {
 
     func testImprintHasAddressAndContact() throws {
         let md = try text("impressum")
-        for part in ["§ 5 DDG", "Jan Firlus", "38539 Müden (Aller)", "info@webservice-firlus.de", "+49 1523 1383872"] {
+        for part in ["§ 5 DDG", "Jan Niklas Firlus", "38539 Müden (Aller)", "info@webservice-firlus.de", "+49 1523 1383872"] {
             XCTAssertTrue(md.contains(part), part)
         }
     }
