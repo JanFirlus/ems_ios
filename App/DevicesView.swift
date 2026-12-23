@@ -147,7 +147,7 @@ private struct CircuitCard: View {
         SectionCard {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(node.name).font(.headline).lineLimit(2)
+                    Text(node.name).font(.headline)
                     Text([node.isRoot ? nil : (DeviceGroups.kindLabels[node.kind] ?? node.kind),
                           DeviceGroups.stateLabels[live.state] ?? live.state].compactMap { $0 }.joined(separator: " · "))
                         .font(.caption).foregroundStyle(color)
@@ -177,7 +177,7 @@ private struct CircuitCard: View {
             if let w = node.meterWarning { Muted(w) }
             ForEach(node.devices, id: \.id) { d in
                 HStack {
-                    Text(d.name).font(.subheadline).lineLimit(2)
+                    Text(d.name).font(.subheadline)
                     Spacer()
                     let tags = [d.controllable ? "steuerbar" : nil, d.regulated ? "Ladeplanung" : nil, d.phase].compactMap { $0 }
                     if !tags.isEmpty {
@@ -207,11 +207,11 @@ private struct DeviceCard: View {
                 HStack(spacing: 10) {
                     StatusDot(ok: device.online)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(device.name).font(.headline).lineLimit(2).multilineTextAlignment(.leading)
+                        Text(device.name).font(.headline).multilineTextAlignment(.leading)
                             .foregroundStyle(EmsColor.onBackground)
                         Muted([device.vendor, device.online ? nil : "offline"].compactMap { $0 }.joined(separator: " · "))
                         if let circuit {
-                            Text("⌁ \(circuit)").font(.caption2).foregroundStyle(EmsColor.muted).lineLimit(2)
+                            Text("⌁ \(circuit)").font(.caption2).foregroundStyle(EmsColor.muted)
                                 .multilineTextAlignment(.leading)
                         }
                     }

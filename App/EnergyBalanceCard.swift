@@ -264,7 +264,7 @@ private struct SankeyPainter {
         for d in layout.devices {
             let color = d.unassigned ? outline : (SankeyColors.sink[d.parent] ?? outline)
             node(&ctx, d.label, d.kwh, d.y, d.h, d.labelCy, xRight, color, labelLeft: false, maxWidth: sideR - 8,
-                 labelColor: d.unassigned ? outline : EmsColor.muted,
+                 labelColor: EmsColor.muted,
                  valueColor: d.unassigned ? EmsColor.muted : EmsColor.onBackground,
                  italic: d.unassigned)
         }
