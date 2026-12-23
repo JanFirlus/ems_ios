@@ -12,7 +12,6 @@ final class LayoutTests: XCTestCase {
 
     override func tearDown() {
         XCUIDevice.shared.orientation = .portrait
-        XCUIDevice.shared.appearance = .light
     }
 
     // MARK: Tests
@@ -50,8 +49,19 @@ final class LayoutTests: XCTestCase {
         create.tap()
         XCTAssertTrue(app.staticTexts["Neue Abfahrt"].waitForExistence(timeout: 5))
         settle()
-        app.buttons["Sa"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["Sa"].firstMatch.isSelected)
+        let saturday = app.buttons["Sa"].firstMatch
+        saturday.tap()
+        settle()
+        if !saturday.isSelected {
+            let before = saturday.debugDescription
+            app.buttons["So"].firstMatch.tap()
+            settle()
+            let sunday = app.buttons["So"].firstMatch.isSelected
+            saturday.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            settle()
+            XCTFail("Samstag nach dem Tippen nicht gewählt. So: \(sunday), Sa zweiter Versuch: \(saturday.isSelected) "
+                + before.replacingOccurrences(of: "\n", with: " | "))
+        }
         try capture("abfahrt")
         rotate(.landscapeLeft)
         XCTAssertTrue(app.staticTexts["Neue Abfahrt"].exists, "Formular nach dem Drehen weg")
@@ -115,12 +125,18 @@ final class LayoutTests: XCTestCase {
         settle()
     }
 
-    func testDarkAndLargeType() throws {
-        XCUIDevice.shared.appearance = .dark
+    /// Läuft in layout.yml als eigener Durchgang mit dunkel gestelltem Simulator.
+    func testDarkMode() throws {
         login()
+        XCTAssertEqual(XCUIDevice.shared.appearance, .dark, "Simulator steht nicht auf dunkel")
         try capture("dunkel-uebersicht")
+        open("Laden")
+        try capture("dunkel-laden")
+    }
+
+    func testLargeType() throws {
+        login()
         app.terminate()
-        XCUIDevice.shared.appearance = .light
         app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
         app.launch()
         XCTAssertTrue(app.staticTexts["Energiefluss"].firstMatch.waitForExistence(timeout: 20))
@@ -202,7 +218,18 @@ final class LayoutTests: XCTestCase {
             XCUIDevice.shared.orientation = landscape ? .portrait : .landscapeRight
             settle()
         }
-        XCTFail("Fenster dreht nicht nach \(landscape ? "quer" : "hoch"): \(app.frame)")
+        // Dreht eine Apple-App hier auch nicht, liegt es am Simulator und nicht an der App
+        shot("drehung-\(landscape ? "quer" : "hoch")-1")
+        let frame = app.frame
+        XCUIDevice.shared.orientation = orientation
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        safari.launch()
+        settle()
+        let reference = safari.frame
+        shot("drehung-\(landscape ? "quer" : "hoch")-2")
+        app.activate()
+        settle()
+        XCTFail("Fenster dreht nicht nach \(landscape ? "quer" : "hoch"): \(frame), Safari: \(reference), nach Rückkehr: \(app.frame)")
     }
 
     private func capture(_ name: String) throws {

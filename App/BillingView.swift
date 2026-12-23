@@ -80,12 +80,15 @@ struct BillingView: View {
                     }
                     .pickerStyle(.menu)
                 }
-                Picker("Gruppierung", selection: $groupBy) {
-                    ForEach(Billing.groups.indices, id: \.self) { i in
-                        Text(Billing.groups[i].1).tag(Billing.groups[i].0)
+                // Passen nicht alle Gruppen nebeneinander, eine Auswahlzeile statt abgeschnittener Wörter
+                ViewThatFits(in: .horizontal) {
+                    groupPicker.pickerStyle(.segmented).fixedSize()
+                    HStack {
+                        Text("Gruppierung")
+                        Spacer()
+                        groupPicker.pickerStyle(.menu)
                     }
                 }
-                .pickerStyle(.segmented)
                 LabeledField(label: "Abrechnungspreis (ct/kWh, optional)", text: $rateText, keyboard: .decimalPad,
                              invalid: !rateText.trimmed.isEmpty && rate == nil)
             }
@@ -140,6 +143,14 @@ struct BillingView: View {
             loading = false
         }
         .sheet(item: $shareFile) { file in ShareSheet(items: [file.url]) }
+    }
+
+    private var groupPicker: some View {
+        Picker("Gruppierung", selection: $groupBy) {
+            ForEach(Billing.groups.indices, id: \.self) { i in
+                Text(Billing.groups[i].1).tag(Billing.groups[i].0)
+            }
+        }
     }
 
     private func withName(_ t: BillingTotals, _ name: String) -> BillingTotals {

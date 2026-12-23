@@ -62,7 +62,7 @@ struct EnergyFlowDiagram: View {
         node(&ctx, p(408, 200), 44 * s, EmsColor.purple, "Akku", battery.map { Fmt.power(abs($0)) } ?? "–", s)
 
         if let consumer = flow.consumerW, consumer > 0 {
-            centeredText(&ctx, "davon Verbraucher \(Fmt.power(consumer))", p(240, 267), 11 * s, EmsColor.muted, maxWidth: 200 * s)
+            centeredText(&ctx, "davon Verbraucher \(Fmt.power(consumer))", p(240, 267), 11 * s, EmsColor.muted, maxWidth: 176 * s)
         }
         if let soc = flow.batterySocPercent {
             centeredText(&ctx, "\(Fmt.roundInt(soc)) % geladen", p(408, 258), 11 * s, EmsColor.muted, maxWidth: 124 * s)
@@ -106,7 +106,7 @@ struct EnergyFlowDiagram: View {
         centeredText(&ctx, label, CGPoint(x: center.x, y: center.y - 9 * s), 12 * s, EmsColor.muted,
                      maxWidth: radius * 1.6)
         centeredText(&ctx, value, CGPoint(x: center.x, y: center.y + 11 * s), 15 * s, EmsColor.onBackground,
-                     weight: .semibold, maxWidth: radius * 1.75)
+                     weight: .semibold, maxWidth: radius * 1.6)
     }
 
     private func centeredText(_ ctx: inout GraphicsContext, _ text: String, _ center: CGPoint, _ size: Double,

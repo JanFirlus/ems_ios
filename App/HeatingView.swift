@@ -174,7 +174,7 @@ private struct PowerSourceEditor: View {
                 if let emptyLabel { Button(emptyLabel) { onPick(nil) } }
                 ForEach(options, id: \.term) { o in Button(o.label) { onPick(o.term) } }
             } label: {
-                Text(current).lineLimit(2).multilineTextAlignment(.leading)
+                Text(current).multilineTextAlignment(.leading)
             }
             Spacer(minLength: 0)
         }

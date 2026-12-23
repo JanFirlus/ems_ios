@@ -45,7 +45,7 @@ struct MenuButton: View {
             }
         } label: {
             HStack(spacing: 4) {
-                Text(label).lineLimit(1)
+                Text(label).multilineTextAlignment(.leading)
                 Image(systemName: "chevron.down").font(.caption)
             }
         }
@@ -65,21 +65,32 @@ struct PickerRow<T>: View {
     let onPick: (T) -> Void
 
     var body: some View {
-        HStack {
-            Text(label)
-            Spacer()
-            Menu {
-                ForEach(Array(options.enumerated()), id: \.offset) { _, o in
-                    Button(optionLabel(o)) { onPick(o) }
-                }
-            } label: {
-                HStack(spacing: 4) {
-                    Text(current).lineLimit(2).multilineTextAlignment(.trailing)
-                    Image(systemName: "chevron.up.chevron.down").font(.caption2)
-                }
+        // Passt beides nicht in eine Zeile, steht die Auswahl darunter statt abgeschnitten daneben
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                Text(label).lineLimit(1)
+                Spacer()
+                menu
             }
-            .disabled(!enabled)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(label)
+                menu.frame(maxWidth: .infinity, alignment: .trailing)
+            }
         }
+    }
+
+    private var menu: some View {
+        Menu {
+            ForEach(Array(options.enumerated()), id: \.offset) { _, o in
+                Button(optionLabel(o)) { onPick(o) }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text(current).multilineTextAlignment(.trailing)
+                Image(systemName: "chevron.up.chevron.down").font(.caption2)
+            }
+        }
+        .disabled(!enabled)
     }
 }
 
