@@ -14,10 +14,11 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.1.0"
+    MARKETING_VERSION: "0.2.0"
     CURRENT_PROJECT_VERSION: "1"
-    # Demo-Server ("Demo ausprobieren"), im CI aus den GitHub-Variablen; leer = kein Knopf
-    EMS_DEMO_URL: ""
+    # Demo-Server ("Demo ansehen" auf der Anmeldung), im CI per GitHub-Variable ersetzbar; leer = kein Knopf.
+    # Benutzer und Passwort sind kein Geheimnis: feste Kennung der öffentlichen Demo, Rolle "user".
+    EMS_DEMO_URL: "https://ems-demo.webservice-firlus.de"
     EMS_DEMO_USER: "demo"
     EMS_DEMO_PASSWORD: "demo"
 
@@ -39,6 +40,14 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        # Alle vier Richtungen sind Voraussetzung für Split View, Slide Over und Stage Manager
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
         UIApplicationSupportsIndirectInputEvents: true
         ITSAppUsesNonExemptEncryption: false
         # EMS läuft im Heimnetz oft per http:// auf einer IP; Nutzer gibt die Adresse selbst ein.
@@ -53,7 +62,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.firlus.ems
         PRODUCT_NAME: EMS
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         ENABLE_PREVIEWS: YES

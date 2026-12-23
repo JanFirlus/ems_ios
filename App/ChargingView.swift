@@ -1,5 +1,6 @@
 import EMSCore
 import SwiftUI
+import UIKit
 
 /// Entwurf eines Ladepunkts samt der Konfiguration, auf der er beruht.
 struct CpDraft: Equatable {
@@ -80,17 +81,19 @@ struct ChargingView: View {
         let windows = octopus.data.map { OctopusWindows.of($0.status, $0.devices) }
 
         ScreenList(onRefresh: refreshAll) {
-            if !admin {
-                Muted("Pausieren und Freigeben darfst du. Lademodus und Einstellungen ändern nur Admins.")
+            if !admin && !model.readOnly {
+                Muted("Pausieren und Freigeben darfst du. Lademodus und Einstellungen ändern nur Admins.").fullRow()
             }
             FreshnessNote(freshness: freshness, error: charging.error, showFresh: overview != nil, now: now)
+                .fullRow(maxWidth: nil)
 
             if let overview {
                 if overview.points.isEmpty {
-                    Muted("Keine Wallbox angelegt. Wallboxen richtest du im Web-Dashboard ein.")
+                    Muted("Keine Wallbox angelegt. Wallboxen richtest du im Web-Dashboard ein.").fullRow()
                 }
                 ForEach(overview.points, id: \.wallboxId) { p in
                     pointCard(p, overview: overview, admin: admin, vehicles: vehicles, liveAge: liveAge)
+                        .card(weight: 3)
                 }
                 GridLimitCard(api: api, grid: overview.grid, admin: admin,
                               draft: gridDraft.flatMap { $0.base == overview.grid.config ? $0 : nil } ?? GridDraft(overview.grid.config),
@@ -98,6 +101,7 @@ struct ChargingView: View {
                               onDraft: { gridDraft = $0 },
                               onSaved: { gridDraft = nil; charging.set($0) },
                               onFailed: { Task { await charging.reload() } })
+                    .card(weight: 1.2)
                 if let pp = overview.planPriority {
                     PlanPriorityCard(api: api, pp: pp, overview: overview, admin: admin, expanded: binding("plan_priority"),
                                      onSaved: { charging.set($0) })
@@ -108,7 +112,7 @@ struct ChargingView: View {
                 }
             } else if charging.error == nil {
                 Muted(charging.loading || charging.receivedAt == nil
-                      ? "Lade …" : "Dieses EMS kennt noch keine Ladepunkte. Bitte ems-stack aktualisieren.")
+                      ? "Lade …" : "Dieses EMS kennt noch keine Ladepunkte. Bitte ems-stack aktualisieren.").fullRow()
             }
 
             if let dep = departures.data ?? nil {
@@ -119,14 +123,14 @@ struct ChargingView: View {
             }
 
             if let e = octopus.data?.devicesError {
-                Muted("Octopus-Ladefenster nicht abrufbar: \(e)")
+                Muted("Octopus-Ladefenster nicht abrufbar: \(e)").fullRow()
             } else if let degraded = windows?.planValue?.degraded {
-                Muted("Octopus: \(degraded)")
+                Muted("Octopus: \(degraded)").fullRow()
             } else if octopus.data?.devices?.devicesStale == true {
-                Muted("Octopus-Gerätedaten sind nicht aktuell (letzter Abruf fehlgeschlagen).")
+                Muted("Octopus-Gerätedaten sind nicht aktuell (letzter Abruf fehlgeschlagen).").fullRow()
             }
             if octopus.data != nil, octopus.error != nil {
-                FreshnessNote(freshness: octopus.freshness(now: now), error: octopus.error, now: now)
+                FreshnessNote(freshness: octopus.freshness(now: now), error: octopus.error, now: now).fullRow(maxWidth: nil)
             }
             ForEach(vehicles, id: \.id) { dev in
                 OctopusDeviceCard(
@@ -138,7 +142,7 @@ struct ChargingView: View {
                 )
             }
             if octopus.data == nil, let e = octopus.error {
-                Muted("Octopus: \(e)")
+                Muted("Octopus: \(e)").fullRow()
             }
         }
     }
@@ -278,9 +282,11 @@ struct ChargePointCard: View {
             }
             if let pe = v?.pendingElsewhere {
                 ErrorNote("Freigabe für \(pe.vehicleName ?? "?") wartet an \(pe.wallboxName ?? "anderer Wallbox"), angesteckt wurde aber hier.")
-                Button("Hierher übernehmen") { onRelease(pe.vehicleId) }
-                    .buttonStyle(.bordered)
-                    .disabled(busy)
+                if !model.readOnly {
+                    Button("Hierher übernehmen") { onRelease(pe.vehicleId) }
+                        .buttonStyle(.bordered)
+                        .disabled(busy)
+                }
             }
             if pending {
                 AmberBox {
@@ -291,7 +297,7 @@ struct ChargePointCard: View {
             }
 
             // 3. Aktionen: Modus, Pause, Fahrzeug
-            actions
+            if model.readOnly { KeyValue("Lademodus", modeLabel(p.config.mode)) } else { actions }
 
             // Moduswechsel: Hinweis, ggf. Octopus-Gerät und Speichern direkt hier
             if dirty {
@@ -303,7 +309,7 @@ struct ChargePointCard: View {
                 if admin {
                     HStack(spacing: 12) {
                         Text("Ungespeicherte Änderungen").font(.caption).foregroundStyle(EmsColor.amber)
-                        Spacer()
+                        Spacer(minLength: 0)
                         Button("Verwerfen", action: onDiscard).disabled(busy)
                         Button("Speichern", action: save)
                             .buttonStyle(.borderedProminent)
@@ -316,7 +322,7 @@ struct ChargePointCard: View {
             Divider()
             ExpandRow(title: "Details", summary: detailTopics, expanded: $detailsOpen)
             if detailsOpen {
-                ChargePointDetails(p: p, modes: modes, live: live, plan: plan, cars: cars, summary: summary)
+                ChargePointDetails(p: p, modes: modes, live: live, plan: plan, summary: summary)
             }
 
             // 5. Erweitert: Einstellungen
@@ -355,30 +361,28 @@ struct ChargePointCard: View {
             }
             return items
         }()
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                MenuButton(label: modeLabel(draft.mode), enabled: editable,
-                           items: ChargeModes.selectable(modes, draft.mode, p.config.mode).map { m -> (String, () -> Void) in
-                               (ChargeModes.optionLabel(m), {
-                                   var d = draft
-                                   d.mode = m.id
-                                   onDraft(d)
-                               })
+        FlowLayout {
+            MenuButton(label: modeLabel(draft.mode), enabled: editable,
+                       items: ChargeModes.selectable(modes, draft.mode, p.config.mode).map { m -> (String, () -> Void) in
+                           (ChargeModes.optionLabel(m), {
+                               var d = draft
+                               d.mode = m.id
+                               onDraft(d)
                            })
-                // Pausieren/Fortsetzen: darf jeder angemeldete Nutzer, nicht nur Admins
-                if let pause = p.status.paused {
-                    Button("▶ Fortsetzen") { pauseAction("resume", pause.until) }
-                        .buttonStyle(.borderedProminent)
-                        .disabled(busy)
-                } else if online {
-                    MenuButton(label: "⏸ Pausieren", enabled: !busy, items: [
-                        ("Bis zum Abstecken", { pauseAction("pause", "unplug") }),
-                        ("Bis ich fortsetze", { pauseAction("pause", "manual") }),
-                    ])
-                }
-                if !vehicleItems.isEmpty {
-                    MenuButton(label: "Fahrzeug", enabled: !busy && !cancelling, items: vehicleItems)
-                }
+                       })
+            // Pausieren/Fortsetzen: darf jeder angemeldete Nutzer, nicht nur Admins
+            if let pause = p.status.paused {
+                Button("▶ Fortsetzen") { pauseAction("resume", pause.until) }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(busy)
+            } else if online {
+                MenuButton(label: "⏸ Pausieren", enabled: !busy, items: [
+                    ("Bis zum Abstecken", { pauseAction("pause", "unplug") }),
+                    ("Bis ich fortsetze", { pauseAction("pause", "manual") }),
+                ])
+            }
+            if !vehicleItems.isEmpty {
+                MenuButton(label: "Fahrzeug", enabled: !busy && !cancelling, items: vehicleItems)
             }
         }
     }
@@ -521,7 +525,6 @@ private struct ChargePointDetails: View {
     let modes: [ChargeModeOption]
     let live: ChargeState
     let plan: ChargeView.Plan?
-    let cars: [Vehicle]
     let summary: ChargeSummary.Summary
 
     var body: some View {
@@ -566,9 +569,6 @@ private struct ChargePointDetails: View {
             if let reason = p.status.decision?.reason, reason != summary.why { Muted(reason) }
             if let note = p.status.note, note != live.detail, note != summary.warning { Muted(note) }
             if p.status.octopusSynced == false { Muted("Stromanbieter wird angeglichen …") }
-        }
-        if v?.supported == true, v?.sessionId == nil, !cars.isEmpty {
-            Muted("Freigeben geht auch per NFC: iPhone an den Tag des Autos halten, während die App offen ist.")
         }
     }
 }

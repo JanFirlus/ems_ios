@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 
 /// Zwei-Faktor-Anmeldung (TOTP) einrichten und verwalten, gleiche API wie das Web-Dashboard.
-/// Auf dem iPhone selbst lässt sich kein QR-Code scannen: otpauth-Link an die
+/// Auf dem Gerät selbst lässt sich kein QR-Code scannen: otpauth-Link an die
 /// Authenticator-App übergeben oder Schlüssel kopieren.
 struct TwoFactorCard: View {
     @Environment(AppModel.self) private var model

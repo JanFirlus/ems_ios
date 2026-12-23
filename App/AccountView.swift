@@ -45,11 +45,12 @@ struct AccountView: View {
                 let user = me.data
                 let role = user?.role ?? api.role
                 KeyValue("Benutzer", user?.username ?? model.store.username ?? "–")
-                KeyValue("Rolle", Self.roleLabels[role] ?? role)
+                KeyValue("Rolle", model.readOnly ? "Demo, nur ansehen" : Self.roleLabels[role] ?? role)
                 if let e = me.error { Muted(e) }
             }
 
-            TwoFactorCard(api: api)
+            // Zugang der Demo ist gemeinsam: keine Verwaltung von 2FA und Geräten
+            if !model.readOnly { TwoFactorCard(api: api).card(weight: 1.5) }
 
             SectionCard("Hilfe") {
                 Muted("Anleitungen zu allen Funktionen deines EMS, vom Laden bis zur Zwei-Faktor-Anmeldung.")
@@ -57,45 +58,25 @@ struct AccountView: View {
                     .buttonStyle(.bordered)
             }
 
-            Grid14aCard(api: api)
+            Grid14aCard(api: api).card(weight: 2)
 
             if let features = model.features, !features.features.isEmpty, api.role == "admin" || api.role == "installer" {
-                FeaturesCard(api: api, features: features)
+                FeaturesCard(api: api, features: features).card(weight: 3)
             }
 
-            SectionCard("Angemeldete Geräte") {
-                Muted("Abmelden wirkt sofort. Ein Passwortwechsel im EMS meldet alle ab.")
-                if let e = sessions.error { ErrorNote(e) }
-                let list = sessions.data ?? []
-                if sessions.data?.isEmpty == true { Muted("Kein Gerät angemeldet.") }
-                ForEach(list, id: \.id) { s in
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(s.deviceName).fontWeight(.medium)
-                            Muted(s.current ? "Dieses Gerät" : "zuletzt aktiv \(Fmt.dateTime(s.lastUsedAt))")
-                        }
-                        Spacer()
-                        if !s.current {
-                            Button("Abmelden") { revoke = s }
-                        }
-                    }
-                    .padding(.top, 4)
-                }
-                if list.count > 1 && list.contains(where: \.current) {
-                    Button("Alle anderen abmelden") { confirmOthers = true }
-                        .buttonStyle(.bordered)
-                }
-            }
+            if !model.readOnly { sessionsCard }
 
             Button(role: .destructive) {
                 confirmLogout = true
             } label: {
-                Text("Auf diesem Gerät abmelden").frame(maxWidth: .infinity)
+                Text(model.readOnly ? "Demo verlassen" : "Auf diesem Gerät abmelden").frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
             .tint(EmsColor.error)
+            .frame(maxWidth: 420)
+            .fullRow(maxWidth: nil)
 
-            Muted("App-Version \(Self.version)")
+            Muted("App-Version \(Self.version)").fullRow()
         }
         .task { await refresh() }
         .polling(health, every: 30)
@@ -126,6 +107,32 @@ struct AccountView: View {
             Button("Abbrechen", role: .cancel) {}
         } message: {
             Text("Diese App bleibt angemeldet. Alle anderen Browser und Apps müssen sich neu anmelden.")
+        }
+    }
+
+    private var sessionsCard: some View {
+        SectionCard("Angemeldete Geräte") {
+            Muted("Abmelden wirkt sofort. Ein Passwortwechsel im EMS meldet alle ab.")
+            if let e = sessions.error { ErrorNote(e) }
+            let list = sessions.data ?? []
+            if sessions.data?.isEmpty == true { Muted("Kein Gerät angemeldet.") }
+            ForEach(list, id: \.id) { s in
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(s.deviceName).fontWeight(.medium)
+                        Muted(s.current ? "Dieses Gerät" : "zuletzt aktiv \(Fmt.dateTime(s.lastUsedAt))")
+                    }
+                    Spacer()
+                    if !s.current {
+                        Button("Abmelden") { revoke = s }
+                    }
+                }
+                .padding(.top, 4)
+            }
+            if list.count > 1 && list.contains(where: \.current) {
+                Button("Alle anderen abmelden") { confirmOthers = true }
+                    .buttonStyle(.bordered)
+            }
         }
     }
 

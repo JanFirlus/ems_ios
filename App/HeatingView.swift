@@ -18,18 +18,21 @@ struct HeatingView: View {
     var body: some View {
         let data = overview.data
         ScreenList(onRefresh: { await overview.reload() }) {
-            if let e = overview.error { ErrorNote(e) }
+            if let e = overview.error { ErrorNote(e).fullRow(maxWidth: nil) }
             if let data, !data.configured {
-                Muted("Noch keine Wärmepumpe zugeordnet. Im Web unter Einstellungen → Heizung die Geräte zuordnen.")
+                Muted("Noch keine Wärmepumpe zugeordnet. Im Web unter Einstellungen → Heizung die Geräte zuordnen.").fullRow()
             }
             ForEach((data?.heatpumps ?? []) + (data?.waterHeaters ?? []), id: \.deviceId) { hp in
-                HeatPumpCard(hp: hp, admin: api.isAdmin) {
-                    editing = editing == hp.deviceId ? nil : hp.deviceId
-                }
-                if editing == hp.deviceId {
-                    PowerSourceEditor(api: api, hp: hp) {
-                        editing = nil
-                        Task { await overview.reload() }
+                // Editor bleibt direkt unter seiner Wärmepumpe, auch bei mehreren Spalten
+                VStack(spacing: Adaptive.spacing) {
+                    HeatPumpCard(hp: hp, admin: api.isAdmin) {
+                        editing = editing == hp.deviceId ? nil : hp.deviceId
+                    }
+                    if editing == hp.deviceId {
+                        PowerSourceEditor(api: api, hp: hp) {
+                            editing = nil
+                            Task { await overview.reload() }
+                        }
                     }
                 }
             }
@@ -166,12 +169,12 @@ private struct PowerSourceEditor: View {
     private func termPicker(_ label: String, _ current: String, _ options: [PowerOption], emptyLabel: String? = "entfernen",
                             onPick: @escaping (PowerTerm?) -> Void) -> some View {
         HStack {
-            if !label.isEmpty { Text(label).frame(width: 90, alignment: .leading) }
+            if !label.isEmpty { Text(label).frame(minWidth: 90, alignment: .leading).fixedSize() }
             Menu {
                 if let emptyLabel { Button(emptyLabel) { onPick(nil) } }
                 ForEach(options, id: \.term) { o in Button(o.label) { onPick(o.term) } }
             } label: {
-                Text(current).lineLimit(2).multilineTextAlignment(.leading)
+                Text(current).multilineTextAlignment(.leading)
             }
             Spacer(minLength: 0)
         }

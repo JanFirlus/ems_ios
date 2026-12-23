@@ -14,7 +14,8 @@ REST-API des EMS (`/api/v1/...`), im LAN oder über einen Reverse-Proxy.
 | 3 | Login, 2FA, Demo, Übersicht mit Energiefluss/Sankey | ✓ |
 | 4 | Laden (Ladepunkte, Freigabe, Abfahrten) | ✓ |
 | 5 | Geräte/Stromkreise, Heizung, Abrechnung, Assistent, Hilfe, Konto | ✓ (inkl. §14a, Günstige Zeiten, PDF/CSV-Export) |
-| 6 | NFC-Freigabe, Feinschliff, TestFlight | offen |
+| 6 | iPad und Querformat (0.2.0), Demo ohne Passwort | ✓ |
+| 7 | NFC-Freigabe, Feinschliff | offen |
 
 ## Aufbau
 
@@ -26,7 +27,10 @@ REST-API des EMS (`/api/v1/...`), im LAN oder über einen Reverse-Proxy.
   - `API/EmsApi.swift` – `actor`; Access-Token nur im Speicher, parallele Requests teilen sich einen Refresh,
     bei 401 einmal wiederholen, abgelehnter Refresh-Token meldet ab.
   - `API/SessionStore.swift` – Refresh-Token im Schlüsselbund (`AfterFirstUnlockThisDeviceOnly`), nie das Passwort.
-- `App/` – SwiftUI-App (iOS 17+).
+- `App/` – SwiftUI-App (iOS 17+), eine App für iPhone und iPad.
+  - `Adaptive.swift` – gemeinsames Layout: Karten in 1 bis 4 Spalten je nach Fensterbreite und Schriftgröße.
+    Neue Karten einfach in `ScreenList` setzen, `.card(span:weight:)` und `.fullRow()` steuern die Verteilung.
+  - `Navigation.swift` – Seitenleiste ab 700 pt Fensterbreite, darunter Tab-Leiste.
 - `project.yml` – XcodeGen; das `.xcodeproj` wird nicht eingecheckt.
 
 ## Bauen
@@ -42,9 +46,27 @@ swift test --package-path EMSCore   # Unit-Tests der Datenschicht
 
 GitHub Actions (`.github/workflows/build.yml`) testet und baut bei jedem Push auf einem macOS-Runner.
 
+### Layout-Tests
+
+`.github/workflows/layout.yml` öffnet bei jedem Pull Request alle Ansichten auf sechs Gerätegrößen (hoch und quer),
+prüft auf abgeschnittene und überlappende Texte und legt die Screenshots als Artefakt ab. Lokal:
+
+```bash
+xcodegen generate --spec project.uitests.yml
+python3 tools/mock_ems.py 8099 &
+xcodebuild test -project EMS.xcodeproj -scheme EMSUITests EMS_DEMO_URL="http://localhost:8099" \
+  -destination 'platform=iOS Simulator,name=iPad mini (A17 Pro)'
+```
+
 ### Demo-Server
 
-Wie in der Android-App über die Repo-Variablen `EMS_DEMO_URL`, `EMS_DEMO_USER`, `EMS_DEMO_PASSWORD`
+Standard ist `https://ems-demo.webservice-firlus.de` („Demo ansehen“ auf der Anmeldung). Die App meldet sich dort ohne
+Eingabe des Nutzers mit der festen Kennung `demo`/`demo` über `POST /api/v1/auth/app-login` an und erwartet eine Sitzung
+mit Rolle `user`. Sie zeigt nur an: Bedienelemente sind ausgeblendet, schreibende Aufrufe hält `DemoAccess.swift` zurück.
+Oben steht dauerhaft „Demo – nur Ansicht, keine Steuerung oder Konfigurationsänderung“.
+Der Server muss Schreibzugriffe zusätzlich selbst ablehnen.
+
+Andere Adresse wie in der Android-App über die Repo-Variablen `EMS_DEMO_URL`, `EMS_DEMO_USER`, `EMS_DEMO_PASSWORD`
 (Settings → Secrets and variables → Actions → Variables). Lokal als Build-Setting in `project.yml`.
 
 ## Hinweise

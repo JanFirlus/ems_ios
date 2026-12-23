@@ -320,7 +320,7 @@ struct OctopusDeviceCard: View {
 
     @ViewBuilder
     private func details(unknownColor: Color) -> some View {
-        HStack(spacing: 10) {
+        TileRow {
             StatTile(label: "Ladestand", value: Fmt.percent(dev.socPercent),
                      sub: dev.batteryKwh.map { "Akku \(Fmt.kwh($0))" }, accent: EmsColor.green)
             // chargePointPowerOutput = bei Octopus hinterlegte Wallbox-Leistung, kein Messwert

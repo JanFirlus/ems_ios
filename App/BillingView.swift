@@ -67,7 +67,7 @@ struct BillingView: View {
     var body: some View {
         ScreenList(onRefresh: { tick += 1 }) {
             if settings.ownOnly {
-                Muted("Du siehst nur deine eigenen Ladevorgänge (\(settings.myDriverName ?? "–")).")
+                Muted("Du siehst nur deine eigenen Ladevorgänge (\(settings.myDriverName ?? "–")).").fullRow()
             }
             SectionCard {
                 HStack {
@@ -80,18 +80,22 @@ struct BillingView: View {
                     }
                     .pickerStyle(.menu)
                 }
-                Picker("Gruppierung", selection: $groupBy) {
-                    ForEach(Billing.groups.indices, id: \.self) { i in
-                        Text(Billing.groups[i].1).tag(Billing.groups[i].0)
+                // Passen nicht alle Gruppen nebeneinander, eine Auswahlzeile statt abgeschnittener Wörter
+                ViewThatFits(in: .horizontal) {
+                    groupPicker.pickerStyle(.segmented).fixedSize()
+                    HStack {
+                        Text("Gruppierung")
+                        Spacer()
+                        groupPicker.pickerStyle(.menu)
                     }
                 }
-                .pickerStyle(.segmented)
                 LabeledField(label: "Abrechnungspreis (ct/kWh, optional)", text: $rateText, keyboard: .decimalPad,
                              invalid: !rateText.trimmed.isEmpty && rate == nil)
             }
-            if let error { ErrorNote(error) }
+            .card(weight: 2, twoColumnOrder: 1)
+            if let error { ErrorNote(error).fullRow(maxWidth: nil) }
             if let rep = data {
-                totals(rep)
+                totals(rep).card(span: 2, weight: 1, twoColumnOrder: 0)
                 SectionCard("Je \(rep.groupLabel)") {
                     if rep.groups.isEmpty { Muted("Keine Ladevorgänge in \(rep.period.label).") }
                     ForEach(Array(rep.groups.enumerated()), id: \.offset) { _, g in
@@ -102,16 +106,19 @@ struct BillingView: View {
                         GroupRow(g: withName(rep.totals, "Gesamt"), withRate: rep.rateCt != nil, bold: true)
                     }
                 }
+                .card(weight: 2, twoColumnOrder: 2)
                 HStack(spacing: 8) {
                     exportButton("pdf", "PDF teilen")
                     exportButton("csv", "CSV teilen")
                 }
+                .frame(maxWidth: 480)
+                .fullRow(maxWidth: nil)
                 if !rep.sessions.isEmpty {
-                    Text("Ladevorgänge").font(.headline)
+                    Text("Ladevorgänge").font(.headline).fullRow(maxWidth: nil)
                     ForEach(rep.sessions.reversed(), id: \.id) { s in sessionCard(s) }
                 }
             } else if error == nil {
-                Muted("Lade …")
+                Muted("Lade …").fullRow()
             }
         }
         .navigationTitle(settings.title)
@@ -138,6 +145,14 @@ struct BillingView: View {
         .sheet(item: $shareFile) { file in ShareSheet(items: [file.url]) }
     }
 
+    private var groupPicker: some View {
+        Picker("Gruppierung", selection: $groupBy) {
+            ForEach(Billing.groups.indices, id: \.self) { i in
+                Text(Billing.groups[i].1).tag(Billing.groups[i].0)
+            }
+        }
+    }
+
     private func withName(_ t: BillingTotals, _ name: String) -> BillingTotals {
         var copy = t
         copy.name = name
@@ -146,20 +161,16 @@ struct BillingView: View {
 
     private func totals(_ rep: BillingReport) -> some View {
         let t = rep.totals
-        return VStack(spacing: 8) {
-            HStack(spacing: 8) {
-                StatTile(label: "Geladen", value: Billing.kwh(t.energyKwh), sub: "\(t.sessions) Ladevorgänge")
-                StatTile(label: "Kosten", value: Billing.eur(t.costEur, estimated: t.costEstimated),
-                         sub: t.avgCtKwh.map { "Ø " + Billing.ct($0) })
-            }
-            HStack(spacing: 8) {
-                StatTile(label: "PV-Anteil", value: Billing.percent(t.pvShare), sub: Billing.kwh(t.pvKwh) + " PV/Akku",
-                         accent: EmsColor.amber)
-                if let r = rep.rateCt {
-                    StatTile(label: "Abrechnung", value: Billing.eur(t.amountEur), sub: Billing.ct(r))
-                } else {
-                    StatTile(label: "Zeitraum", value: rep.period.label)
-                }
+        return TileRow {
+            StatTile(label: "Geladen", value: Billing.kwh(t.energyKwh), sub: "\(t.sessions) Ladevorgänge")
+            StatTile(label: "Kosten", value: Billing.eur(t.costEur, estimated: t.costEstimated),
+                     sub: t.avgCtKwh.map { "Ø " + Billing.ct($0) })
+            StatTile(label: "PV-Anteil", value: Billing.percent(t.pvShare), sub: Billing.kwh(t.pvKwh) + " PV/Akku",
+                     accent: EmsColor.amber)
+            if let r = rep.rateCt {
+                StatTile(label: "Abrechnung", value: Billing.eur(t.amountEur), sub: Billing.ct(r))
+            } else {
+                StatTile(label: "Zeitraum", value: rep.period.label)
             }
         }
     }
