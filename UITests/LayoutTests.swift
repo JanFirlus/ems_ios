@@ -89,7 +89,7 @@ final class LayoutTests: XCTestCase {
         }
         login()
         open("Konto")
-        for (doc, text) in [("impressum", "Kontakt"), ("datenschutz", "Kurz gesagt"), ("nutzungsbedingungen", "Geltungsbereich"),
+        for (doc, text) in [("impressum", "Kontakt"), ("datenschutz", "Kurz gesagt"), ("nutzungsbedingungen", "Worum es geht"),
                             ("sicherheit", "Schalten aus der Ferne"), ("lizenzen", "In dieser App"),
                             ("support", "Damit wir schnell helfen können")] {
             tapWhenVisible(app.buttons["legal.\(doc)"])

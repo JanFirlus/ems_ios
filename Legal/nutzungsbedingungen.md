@@ -1,8 +1,8 @@
 Stand: 23. Dezember 2026
 
-## Geltungsbereich
+## Worum es geht
 
-Diese Bedingungen gelten für die App „Webservice Firlus“ für iPhone und iPad. Anbieter ist:
+Diese Bedingungen gelten für die App „Webservice Firlus“ für iPhone und iPad. Anbieter und dein Vertragspartner ist:
 
 **Webservice Firlus**\
 Inhaber: Jan Firlus\
@@ -10,55 +10,45 @@ Fricken Garten 22\
 38539 Müden (Aller)\
 E-Mail: info@webservice-firlus.de
 
-Die App ist die Bedienoberfläche für ein Energiemanagementsystem (EMS), das du oder jemand anderes betreibt. Für das EMS selbst, seine Einrichtung und die angeschlossenen Geräte gelten die Vereinbarungen, die dafür getroffen wurden, nicht diese Bedingungen.
+Die App ist die Bedienoberfläche für ein Energiemanagementsystem (EMS), das du oder jemand anderes betreibt. Für das EMS selbst, seine Einrichtung, den Fernzugriff und die angeschlossenen Geräte gelten die Vereinbarungen, die dafür getroffen wurden.
 
-## Bezug über Apple
+## Lizenz
 
-Den Vertrag über die Nutzung der App schließt du mit uns, nicht mit Apple. Für Inhalt, Wartung und Support der App sind wir zuständig. Für den Bezug über den App Store gelten zusätzlich die Bedingungen von Apple, einschließlich des [Standard-Lizenzvertrags für Apps](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/), solange im App Store kein eigener Lizenzvertrag hinterlegt ist. Diese Bedingungen schränken deine Rechte daraus nicht ein.
+Wie du die App installieren und nutzen darfst, regelt der [Standard-Lizenzvertrag für Apps](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/) von Apple, solange im App Store kein eigener Lizenzvertrag von uns hinterlegt ist. Den Vertrag über die App schließt du trotzdem mit uns, nicht mit Apple. Auch für Wartung und Support sind wir zuständig.
 
-## Was du darfst
+Rechte, die dir das Gesetz zwingend gibt, bleiben unberührt. Für Komponenten Dritter gelten deren Lizenzen, siehe Open-Source-Lizenzen.
 
-Du erhältst das einfache, nicht übertragbare Recht, die App auf deinen Apple-Geräten zu installieren und zu nutzen, im Umfang der Nutzungsregeln des App Stores (z. B. Familienfreigabe). Alle übrigen Rechte an der App, ihrem Namen und ihrer Gestaltung bleiben bei uns.
+## Zugang zu EMS und Demo
 
-## Was nicht erlaubt ist
+- Melde dich nur an einem EMS an, für das du eine Berechtigung hast.
+- Die Demo ist ein freiwilliges, kostenloses Angebot mit simulierten Werten. Wir können sie ändern oder abschalten und Zugriffe sperren, die sie stören oder überlasten.
 
-- die App verkaufen, vermieten oder verändert weitergeben,
-- die App zurückentwickeln oder bearbeiten, soweit das Gesetz es nicht ausdrücklich erlaubt (insbesondere §§ 69d und 69e UrhG),
-- dich an einem EMS anmelden, für das du keine Berechtigung hast,
-- den Demo- oder Relay-Server stören, überlasten oder Schutzmaßnahmen umgehen.
+## Was die App leistet
 
-Für enthaltene Komponenten Dritter gelten deren Lizenzen, siehe Open-Source-Lizenzen.
+Welche Funktionen du siehst, hängt von der Version der App sowie von Einrichtung und Geräten deines EMS ab. Die App braucht eine Verbindung zum EMS.
 
-## Deine Zugangsdaten
+Messwerte und Kosten in der App sind keine geeichte Messung und keine Abrechnung deines Energieversorgers. Prognosen sind Schätzungen, und Antworten des KI-Assistenten können falsch sein. Vorabversionen, zum Beispiel über TestFlight, dienen dem Testen und können Fehler enthalten.
 
-Behandle Benutzername, Passwort und Wiederherstellungscodes vertraulich. Verlierst du ein Gerät, melde es im EMS unter „Angemeldete Apps“ ab. Aktiviere nach Möglichkeit die Zwei-Faktor-Anmeldung.
+Beachte auch die Sicherheits- und Betriebshinweise unter Konto → Rechtliches.
 
-## Funktionsumfang
+## Mängel und Haftung
 
-Welche Funktionen die App zeigt, hängt von der Version, der Einrichtung und den angeschlossenen Geräten deines EMS ab. Die App braucht eine Verbindung zum EMS. Messwerte, Prognosen, Preise und Kosten sind Hilfen für den Alltag und kein Ersatz für geeichte Messung oder die Abrechnung deines Energieversorgers. Antworten des KI-Assistenten können falsch sein.
+Bei Mängeln der App hast du die gesetzlichen Rechte.
 
-Die Demo ist ein freiwilliges Angebot mit simulierten Werten. Wir können sie jederzeit ändern oder abschalten. Vorabversionen (z. B. über TestFlight) dienen dem Testen und können Fehler enthalten.
+Wir haften nach den gesetzlichen Vorschriften
 
-## Sicherer Betrieb
+- bei Vorsatz und grober Fahrlässigkeit,
+- bei Verletzung von Leben, Körper oder Gesundheit,
+- nach dem Produkthaftungsgesetz,
+- wenn wir eine Garantie übernommen oder einen Mangel arglistig verschwiegen haben,
+- in allen anderen Fällen, in denen das Gesetz eine Beschränkung der Haftung nicht zulässt.
 
-Beachte die Sicherheits- und Betriebshinweise. Sie stehen in der App unter Konto → Rechtliches.
+In den übrigen Fällen haften wir bei einfacher Fahrlässigkeit nur, wenn wir eine wesentliche Vertragspflicht verletzen. Das ist eine Pflicht, deren Erfüllung die ordnungsgemäße Nutzung der App erst ermöglicht und auf deren Einhaltung du regelmäßig vertrauen darfst. Die Haftung ist dann auf den vertragstypischen, vorhersehbaren Schaden begrenzt.
 
-## Gewährleistung und Haftung
+Das gilt auch, wenn Personen handeln, für die wir einstehen müssen.
 
-Es gelten die gesetzlichen Gewährleistungsrechte.
-
-Wir haften unbeschränkt bei Vorsatz und grober Fahrlässigkeit, bei Verletzung von Leben, Körper oder Gesundheit, nach dem Produkthaftungsgesetz und soweit wir eine Garantie übernommen oder einen Mangel arglistig verschwiegen haben.
-
-Bei leichter Fahrlässigkeit haften wir nur für die Verletzung wesentlicher Vertragspflichten, also solcher Pflichten, deren Erfüllung die Nutzung der App erst ermöglicht und auf die du vertrauen darfst. Die Haftung ist dann auf den vertragstypischen, vorhersehbaren Schaden begrenzt. Im Übrigen ist die Haftung bei leichter Fahrlässigkeit ausgeschlossen.
-
-## Datenschutz
+## Datenschutz und Recht
 
 Welche Daten die App verarbeitet, steht in der Datenschutzerklärung.
 
-## Ende der Nutzung
-
-Du kannst die Nutzung jederzeit beenden, indem du dich abmeldest und die App löschst. Verstößt du erheblich gegen diese Bedingungen, dürfen wir dir den Zugang zu unserem Demo- und Relay-Server sperren.
-
-## Schlussbestimmungen
-
-Es gilt deutsches Recht. Bist du Verbraucher mit gewöhnlichem Aufenthalt in einem anderen Staat, bleiben die zwingenden Schutzvorschriften dieses Staates anwendbar. Ist eine Bestimmung unwirksam, bleiben die übrigen wirksam.
+Es gilt deutsches Recht. Bist du Verbraucher und lebst in einem anderen Staat, behältst du den Schutz der dort zwingend geltenden Vorschriften.

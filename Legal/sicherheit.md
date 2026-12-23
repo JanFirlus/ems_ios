@@ -40,4 +40,4 @@ Ohne Verbindung zum EMS kannst du mit der App nichts sehen und nichts schalten. 
 
 - Greife von unterwegs nur über HTTPS oder VPN zu. Die App warnt, wenn eine Internet-Adresse unverschlüsselt (http) ist.
 - Sichere dein Gerät mit Code, Face ID oder Touch ID, nutze die Zwei-Faktor-Anmeldung und melde verlorene Geräte im EMS ab.
-- Halte App, iOS und EMS aktuell.
+- Installiere Updates für App, iOS und EMS zeitnah. Sie können Sicherheitslücken schließen.
