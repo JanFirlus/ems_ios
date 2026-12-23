@@ -52,16 +52,7 @@ final class LayoutTests: XCTestCase {
         let saturday = app.buttons["Sa"].firstMatch
         saturday.tap()
         settle()
-        if !saturday.isSelected {
-            let before = saturday.debugDescription
-            app.buttons["So"].firstMatch.tap()
-            settle()
-            let sunday = app.buttons["So"].firstMatch.isSelected
-            saturday.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-            settle()
-            XCTFail("Samstag nach dem Tippen nicht gewählt. So: \(sunday), Sa zweiter Versuch: \(saturday.isSelected) "
-                + before.replacingOccurrences(of: "\n", with: " | "))
-        }
+        if !saturday.isSelected { XCTFail("Samstag nach dem Tippen nicht gewählt. \(probeWeekdays())") }
         try capture("abfahrt")
         rotate(.landscapeLeft)
         XCTAssertTrue(app.staticTexts["Neue Abfahrt"].exists, "Formular nach dem Drehen weg")
@@ -171,6 +162,28 @@ final class LayoutTests: XCTestCase {
         for _ in 0..<12 where !element.isHittable { app.swipeUp(velocity: .slow) }
         element.tap()
         settle()
+    }
+
+    /// Welche Wochentage reagieren, an welcher Stelle, und was liegt dort sonst noch?
+    private func probeWeekdays() -> String {
+        var out: [String] = []
+        for day in ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"] {
+            let button = app.buttons[day].firstMatch
+            for (x, y) in [(0.5, 0.5), (0.1, 0.5), (0.9, 0.5), (0.5, 0.1), (0.5, 0.9)] {
+                let before = button.isSelected
+                button.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)).tap()
+                let quick = button.isSelected
+                settle()
+                out.append("\(day)@\(x),\(y): \(before)>\(quick)>\(button.isSelected)")
+            }
+        }
+        let spot = CGPoint(x: app.buttons["Sa"].firstMatch.frame.midX, y: app.buttons["Sa"].firstMatch.frame.midY)
+        func walk(_ node: XCUIElementSnapshot) {
+            if node.frame.contains(spot) { out.append("\(node.elementType.rawValue) '\(node.label)' \(node.identifier) \(node.frame)") }
+            node.children.forEach(walk)
+        }
+        if let root = try? app.snapshot() { walk(root) }
+        return out.joined(separator: " | ")
     }
 
     private func settle() { Thread.sleep(forTimeInterval: 1.2) }
