@@ -76,17 +76,21 @@ final class LayoutTests: XCTestCase {
         try capture("anmeldung")
         app.buttons["login.demo"].tap()
         XCTAssertTrue(app.staticTexts["Energiefluss"].firstMatch.waitForExistence(timeout: 20))
-        XCTAssertTrue(app.staticTexts["Demo-Anlage: alle Geräte simuliert, nur zum Ansehen."].waitForExistence(timeout: 10))
+        let notice = app.staticTexts["Demo – nur Ansicht, keine Steuerung oder Konfigurationsänderung"]
+        XCTAssertTrue(notice.waitForExistence(timeout: 10))
         open("Laden")
         XCTAssertTrue(app.staticTexts["Lademodus"].firstMatch.waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["⏸ Pausieren"].exists)
+        XCTAssertTrue(notice.exists)
         try capture("demo-laden")
         open("Geräte")
         XCTAssertTrue(app.staticTexts["Schalter"].waitForExistence(timeout: 10))
+        XCTAssertTrue(notice.exists)
         XCTAssertEqual(0, app.switches.count)
         XCTAssertEqual(0, app.sliders.count)
         open("Konto")
         XCTAssertTrue(app.staticTexts["Demo, nur ansehen"].waitForExistence(timeout: 10))
+        XCTAssertTrue(notice.exists)
         try capture("demo-konto")
     }
 
