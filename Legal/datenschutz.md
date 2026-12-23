@@ -34,6 +34,8 @@ KI-Assistent: Wenn eingerichtet, übermittelt das EMS die eingegebenen Fragen un
 
 Die Demo ist ein separater Nur-Lese-Zugang zu einer Beispielanlage. Die Demo dient der Ansicht; es können keine Steuerbefehle, Regeländerungen oder Konfigurationsänderungen an realen oder simulierten Anlagen vorgenommen werden. Geben Sie keine persönlichen oder produktiven Zugangsdaten ein. Der Demo-Zugang arbeitet ausschließlich mit Beispieldaten. Die App meldet sich mit einer gemeinsamen, öffentlichen Kennung an. Dabei werden technisch erforderliche Verbindungsdaten (z. B. IP-Adresse und Zeitpunkt) und die Gerätebezeichnung verarbeitet. Zweck: Bereitstellung, Stabilität und Missbrauchsschutz, Art. 6 Abs. 1 Buchst. f DSGVO (berechtigtes Interesse an einer sicheren Demonstration).
 
+Der Demo-Server läuft in Deutschland bei der netcup GmbH, Emmy-Noether-Straße 10, 76131 Karlsruhe, die die Daten als Auftragsverarbeiter nach Art. 28 DSGVO für uns verarbeitet. Protokolliert werden nur technische Zugriffsdaten; sie werden nach spätestens 30 Tagen gelöscht.
+
 ## 6 Fernzugriff und Relay
 
 Der eigene Fernzugriff kann über eine vom Betreiber eingerichtete geeignete VPN- oder HTTPS-Verbindung erfolgen; der jeweilige Betreiber trägt für seine Umgebung und eingesetzte Dienstleister die datenschutzrechtliche Verantwortung. Ein vom Anbieter betriebener Relay-Dienst ist nicht Bestandteil der EMS-Softwarelizenz. Läuft die Verbindung bereits über einen von uns betriebenen Relay-Server, verarbeiten wir dabei technisch erforderliche Verbindungsdaten (IP-Adresse, Zeitpunkt, angefragte Adresse), um die Verbindung herzustellen und Missbrauch abzuwehren (Art. 6 Abs. 1 Buchst. b und f DSGVO).

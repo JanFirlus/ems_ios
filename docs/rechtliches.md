@@ -15,7 +15,9 @@ und die App enthält keine Käufe.
 
 ## Vor der Veröffentlichung offen
 
-- Demo: Hoster, Standort, Logfelder, Löschfristen, Empfänger/AVV. Fehlt in `datenschutz.md` Abschnitt 5.
+- Demo (`datenschutz.md` Abschnitt 5): Hoster netcup hat Jan genannt, AVV laut Jan „gestellt“. **Vorschlag, noch nicht
+  bestätigt:** Standort Deutschland, nur technische Zugriffslogs, Löschung nach höchstens 30 Tagen. Der Demo-Server muss
+  genau so eingerichtet werden, auch die Gerätebezeichnung aus der Anmeldung darf dann nicht länger liegen bleiben.
 - Relay: Wird es genutzt? Hoster und Speicherdauer fehlen in Abschnitt 6.
 - Freigabe der Entwürfe 0.9.
 - Öffentliche Datenschutz-URL, danach `LegalDoc.webURL` ergänzen.
