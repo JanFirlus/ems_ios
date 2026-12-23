@@ -271,6 +271,7 @@ private struct MarkdownBlocks: View {
                                     .font(r == 0 ? .subheadline.weight(.semibold) : .subheadline)
                                     .foregroundStyle(r == 0 ? EmsColor.muted : EmsColor.onBackground)
                                     .frame(minWidth: 90, maxWidth: c == 0 ? 160 : 240, alignment: .leading)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
                         }
                         .padding(.vertical, 4)

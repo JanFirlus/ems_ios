@@ -45,7 +45,7 @@ struct MenuButton: View {
             }
         } label: {
             HStack(spacing: 4) {
-                Text(label).lineLimit(1)
+                Text(label).lineLimit(2).multilineTextAlignment(.leading)
                 Image(systemName: "chevron.down").font(.caption)
             }
         }
