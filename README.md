@@ -64,6 +64,7 @@ xcodebuild test -project EMS.xcodeproj -scheme EMSUITests EMS_DEMO_URL="http://l
 Standard ist `https://ems-demo.webservice-firlus.de` („Demo ansehen“ auf der Anmeldung). Die App meldet sich dort ohne
 Eingabe des Nutzers mit der festen Kennung `demo`/`demo` über `POST /api/v1/auth/app-login` an und erwartet eine Sitzung
 mit Rolle `user`. Sie zeigt nur an: Bedienelemente sind ausgeblendet, schreibende Aufrufe hält `DemoAccess.swift` zurück.
+Oben steht dauerhaft „Demo – nur Ansicht, keine Steuerung oder Konfigurationsänderung“.
 Der Server muss Schreibzugriffe zusätzlich selbst ablehnen.
 
 Andere Adresse wie in der Android-App über die Repo-Variablen `EMS_DEMO_URL`, `EMS_DEMO_USER`, `EMS_DEMO_PASSWORD`

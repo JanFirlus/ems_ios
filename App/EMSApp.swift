@@ -180,7 +180,7 @@ struct MainView: View {
     var body: some View {
         // Hinweis über allem statt als Einzug der TabView, sonst liegt er auf der Navigationsleiste
         VStack(spacing: 0) {
-            if let info = model.demoInfo { DemoBanner(info: info, readOnly: model.readOnly) }
+            if model.readOnly || model.demoInfo != nil { DemoBanner(readOnly: model.readOnly) }
             navigation
         }
         .background(EmsColor.background.ignoresSafeArea())
@@ -252,16 +252,15 @@ struct MainView: View {
     }
 }
 
-/// Hinweis oben, solange die App mit einem Demo-Server verbunden ist (wie der Balken im Web).
+/// Hinweis oben, solange Demo-Daten zu sehen sind. In der mitgelieferten Demo steht er immer da, auch wenn der
+/// Server selbst nichts dazu meldet.
 struct DemoBanner: View {
-    let info: DemoInfo
-    var readOnly = false
+    static let readOnlyText = "Demo – nur Ansicht, keine Steuerung oder Konfigurationsänderung"
+    let readOnly: Bool
 
     var body: some View {
-        let hours = info.resetHours.flatMap { $0 > 0 ? $0 : nil }
-        let text = readOnly ? "Demo-Anlage: alle Geräte simuliert, nur zum Ansehen."
-            : "Demo-Anlage: alle Geräte simuliert. Änderungen sehen alle Tester"
-            + (hours.map { ", Reset alle \($0) h." } ?? ".")
+        // Eigener Server im Simulationsmodus: dort darf je nach Rolle gesteuert werden
+        let text = readOnly ? Self.readOnlyText : "Demo-Server: alle Geräte simuliert"
         Text(text)
             .font(.caption.weight(.semibold))
             .foregroundStyle(Brand.petrol)
