@@ -74,7 +74,7 @@ struct PickerRow<T>: View {
                 }
             } label: {
                 HStack(spacing: 4) {
-                    Text(current).lineLimit(1)
+                    Text(current).lineLimit(2).multilineTextAlignment(.trailing)
                     Image(systemName: "chevron.up.chevron.down").font(.caption2)
                 }
             }

@@ -178,20 +178,12 @@ struct MainView: View {
     }
 
     var body: some View {
-        GeometryReader { geo in
-            let sidebar = sizeClass == .regular && geo.size.width >= Adaptive.sidebarWidth
-            let wide = geo.size.width >= Adaptive.sidebarExpandedWidth
-            HStack(spacing: 0) {
-                if sidebar {
-                    Sidebar(tabs: tabs, selection: $tab, expanded: wide ? $expandedWide : $expandedMedium)
-                }
-                content(tabBar: !sidebar)
-            }
+        // Hinweis über allem statt als Einzug der TabView, sonst liegt er auf der Navigationsleiste
+        VStack(spacing: 0) {
+            if let info = model.demoInfo { DemoBanner(info: info, readOnly: model.readOnly) }
+            navigation
         }
         .background(EmsColor.background.ignoresSafeArea())
-        .safeAreaInset(edge: .top, spacing: 0) {
-            if let info = model.demoInfo { DemoBanner(info: info, readOnly: model.readOnly) }
-        }
         .sheet(isPresented: Binding(get: { model.release != nil }, set: { if !$0 { model.dismissRelease() } })) {
             if let ui = model.release { ReleaseSheet(ui: ui) }
         }
@@ -204,6 +196,19 @@ struct MainView: View {
             await model.loadFeatures()
             await model.loadHeatingConfigured()
             await model.loadDemo()
+        }
+    }
+
+    private var navigation: some View {
+        GeometryReader { geo in
+            let sidebar = sizeClass == .regular && geo.size.width >= Adaptive.sidebarWidth
+            let wide = geo.size.width >= Adaptive.sidebarExpandedWidth
+            HStack(spacing: 0) {
+                if sidebar {
+                    Sidebar(tabs: tabs, selection: $tab, expanded: wide ? $expandedWide : $expandedMedium)
+                }
+                content(tabBar: !sidebar)
+            }
         }
     }
 
