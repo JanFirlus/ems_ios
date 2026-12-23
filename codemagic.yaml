@@ -1,0 +1,62 @@
+# Manuelle Builds wie bei LOKFINO; keine automatischen Push-Trigger.
+workflows:
+  ems-ios-check:
+    name: EMS iOS – unsignierter Kompiliertest
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: EMSCore-Unit-Tests
+        script: swift test --package-path EMSCore
+      - name: Xcode-Projekt erzeugen
+        script: |
+          set -e
+          command -v xcodegen >/dev/null || HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+          xcodegen generate
+      - name: Release-Gerätebuild ohne Signierung
+        script: |
+          set -euo pipefail
+          xcodebuild build -project EMS.xcodeproj -scheme EMS \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+          mkdir -p out
+          ditto -c -k --sequesterRsrc --keepParent \
+            build/Build/Products/Release-iphoneos/EMS.app out/EMS-unsigned.zip
+    artifacts:
+      - out/EMS-unsigned.zip
+
+  ems-ios-testflight:
+    name: EMS iOS – signierte IPA und Upload zu App Store Connect
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    integrations:
+      app_store_connect: LOKFINO App Store Connect
+    environment:
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: de.firlus.ems
+    scripts:
+      - name: EMSCore-Unit-Tests
+        script: swift test --package-path EMSCore
+      - name: Buildnummer setzen und Xcode-Projekt erzeugen
+        script: |
+          set -euo pipefail
+          command -v xcodegen >/dev/null || HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+          sed -i '' "s/^    CURRENT_PROJECT_VERSION:.*/    CURRENT_PROJECT_VERSION: \"$BUILD_NUMBER\"/" project.yml
+          xcodegen generate
+      - name: Signatur und Profile anwenden
+        script: xcode-project use-profiles --project EMS.xcodeproj
+      - name: Signierte IPA erstellen
+        script: |
+          xcode-project build-ipa --project EMS.xcodeproj --scheme EMS
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        # Nur Upload; keine automatische Beta-Review oder App-Store-Freigabe.
+        submit_to_testflight: false
+        submit_to_app_store: false
