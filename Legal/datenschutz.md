@@ -33,7 +33,7 @@ Abmelden löscht den Token vom Gerät. Melde dich ab, bevor du die App löschst:
 
 - **Anmeldung:** Benutzername, Passwort, ggf. Zwei-Faktor-Code und die Gerätebezeichnung (Typ und Modellkennung, z. B. „iPhone (iPhone16,1)“). Die Bezeichnung steht im EMS unter „Angemeldete Apps“, damit du Geräte einzeln abmelden kannst.
 - **Bedienung:** Abfragen und Schaltbefehle (z. B. Lademodus, Ladefreigabe, Geräte ein/aus).
-- **KI-Assistent:** deine Fragen und der bisherige Verlauf des Gesprächs.
+- **KI-Assistent:** deine Fragen und eine Kennung für das laufende Gespräch.
 
 Wohin die Verbindung geht, bestimmst du über die Server-Adresse: direkt ins Heimnetz, über VPN, über deinen eigenen Reverse-Proxy oder über unseren Relay-Server. Rechtsgrundlage ist die Erfüllung des Nutzungsvertrags über die App (Art. 6 Abs. 1 lit. b DSGVO).
 
