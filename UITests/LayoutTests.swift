@@ -62,6 +62,22 @@ final class LayoutTests: XCTestCase {
         XCTAssertTrue(app.buttons["Sa"].firstMatch.isSelected)
     }
 
+    /// Bereiche, die mit Tableiste unter „Mehr“ liegen, müssen den Wechsel zur Seitenleiste und zurück überstehen.
+    func testOverflowTabSurvivesRotation() throws {
+        login()
+        for (tab, marker) in [("Konto", "Angemeldet als"), ("KI", "Assistent")] {
+            open(tab)
+            let page = tab == "KI" ? app.navigationBars[marker] : app.staticTexts[marker]
+            XCTAssertTrue(page.waitForExistence(timeout: 10), "\(tab) nicht offen")
+            for step in ["quer", "hoch"] {
+                rotate(step == "quer" ? .landscapeLeft : .portrait)
+                shot("mehr-\(tab.lowercased())-\(step)-1")
+                XCTAssertTrue(page.waitForExistence(timeout: 5), "\(tab) nach dem Drehen (\(step)) weg, zu sehen: "
+                    + app.navigationBars.allElementsBoundByIndex.map(\.identifier).joined(separator: ", "))
+            }
+        }
+    }
+
     func testDemoIsReadOnly() throws {
         launch()
         try capture("anmeldung")

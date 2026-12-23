@@ -206,6 +206,21 @@ struct MainView: View {
                 }
                 content(tabBar: !sidebar)
             }
+            .onChange(of: sidebar) { _, shown in if !shown { restoreOverflowTab() } }
+        }
+    }
+
+    /// Mit Tableiste liegen ab sechs Bereichen die letzten unter „Mehr“. Wird das Fenster schmal, während so einer
+    /// offen ist, zeigt iOS die Mehr-Liste, obwohl [tab] unverändert ist: nach dem Umbau neu auswählen.
+    private func restoreOverflowTab() {
+        let current = tab
+        guard tabs.count > 5, let index = tabs.firstIndex(of: current), index >= 4 else { return }
+        Task {
+            try? await Task.sleep(for: .milliseconds(350))
+            guard tab == current else { return }
+            tab = .overview
+            try? await Task.sleep(for: .milliseconds(50))
+            tab = current
         }
     }
 
