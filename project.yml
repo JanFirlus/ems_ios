@@ -31,6 +31,9 @@ targets:
       # Rechtstexte (Konto → Rechtliches), als Dateien in die App
       - path: Legal
         buildPhase: resources
+      # Datenschutz-Manifest für Apple
+      - path: Resources/PrivacyInfo.xcprivacy
+        buildPhase: resources
     dependencies:
       - package: EMSCore
     info:

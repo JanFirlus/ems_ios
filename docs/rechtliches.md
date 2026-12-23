@@ -19,7 +19,9 @@ und die App enthält keine Käufe.
 - Relay: Wird es genutzt? Hoster und Speicherdauer fehlen in Abschnitt 6.
 - Freigabe der Entwürfe 0.9.
 - Öffentliche Datenschutz-URL, danach `LegalDoc.webURL` ergänzen.
-- `PrivacyInfo.xcprivacy` fehlt noch (Zugriff auf UserDefaults) und wird für den Upload zu Apple gebraucht.
+- `Resources/PrivacyInfo.xcprivacy` nennt nur den Zugriff auf UserDefaults (Grund CA92.1) und keine erhobenen Daten.
+  Speichert der Demo- oder Relay-Server Protokolle, dort `NSPrivacyCollectedDataTypes` und die Angaben in App Store
+  Connect ergänzen.
 
 ## Datenflüsse laut Code
 
