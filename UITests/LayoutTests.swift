@@ -49,6 +49,7 @@ final class LayoutTests: XCTestCase {
         XCTAssertTrue(create.waitForExistence(timeout: 10))
         create.tap()
         XCTAssertTrue(app.staticTexts["Neue Abfahrt"].waitForExistence(timeout: 5))
+        settle()
         app.buttons["Sa"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Sa"].firstMatch.isSelected)
         try capture("abfahrt")
@@ -155,8 +156,18 @@ final class LayoutTests: XCTestCase {
     private func settle() { Thread.sleep(forTimeInterval: 1.2) }
 
     private func rotate(_ orientation: UIDeviceOrientation) {
-        XCUIDevice.shared.orientation = orientation
-        settle()
+        let landscape = orientation.isLandscape
+        for _ in 0..<3 {
+            XCUIDevice.shared.orientation = orientation
+            for _ in 0..<10 {
+                if (app.frame.width > app.frame.height) == landscape { settle(); return }
+                Thread.sleep(forTimeInterval: 0.3)
+            }
+            // Wird eine Drehung verschluckt, bleibt der gemerkte Wert stehen: über Umwege neu setzen
+            XCUIDevice.shared.orientation = landscape ? .portrait : .landscapeRight
+            settle()
+        }
+        XCTFail("Fenster dreht nicht nach \(landscape ? "quer" : "hoch"): \(app.frame)")
     }
 
     private func capture(_ name: String) throws {
@@ -175,7 +186,7 @@ final class LayoutTests: XCTestCase {
     }
 
     private func shot(_ name: String) {
-        let attachment = XCTAttachment(image: app.screenshot().image, quality: .medium)
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot(), quality: .medium)
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)

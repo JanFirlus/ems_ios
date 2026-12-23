@@ -167,19 +167,19 @@ private struct SankeyDiagram: View {
     @ScaledMetric(relativeTo: .caption) private var typeScale: CGFloat = 1
 
     private func layout(_ height: Double, _ scale: Double) -> EnergySankey.Layout? {
-        EnergySankey.layout(summary.flows, height: height, pad: 8, gap: 12, labelH: 32 * scale, breakdown: summary.breakdown)
+        EnergySankey.layout(summary.flows, height: height, pad: 8, gap: 12, labelH: 40 * scale, breakdown: summary.breakdown)
     }
 
     var body: some View {
         let rows = EnergySankey.maxColumn(summary.flows, summary.breakdown)
         let scale = Double(min(max(typeScale, 1), 1.5))
-        let minHeight = max(260, Double(rows) * 40 * scale + 16)
+        let minHeight = max(260, Double(rows) * 40 * scale + 36)
         if let layout = layout(minHeight, scale) {
             // Proportional: breitere Karte, höheres Diagramm
             ProportionalHeight(ratio: 0.55, minHeight: minHeight, maxHeight: max(minHeight, 420)) {
                 Canvas { ctx, size in
-                    // Luft für die größere Schrift oben und unten
-                    let inset = 14 * (scale - 1)
+                    // Luft für zweizeilige Namen und größere Schrift am Rand
+                    let inset = 10 + 14 * (scale - 1)
                     guard let fitted = self.layout(Double(size.height) - 2 * inset, scale) else { return }
                     ctx.translateBy(x: 0, y: inset)
                     SankeyPainter(layout: fitted, scale: scale).draw(&ctx, size: size)
@@ -219,7 +219,7 @@ private struct SankeyPainter {
         let width = Double(size.width)
         let rightNodes = threeColumns ? layout.devices.map { ($0.label, $0.kwh) } : layout.right.map { ($0.label, $0.kwh) }
         let sideL = min(labelWidth(layout.left.map { ($0.label, $0.kwh) }, ctx) + 10, width * 0.28)
-        let sideR = min(labelWidth(rightNodes, ctx) + 10, width * 0.36)
+        let sideR = min(labelWidth(rightNodes, ctx) + 10, width * 0.4)
         let xLeft = sideL
         let xRight = Double(size.width) - sideR - nodeW
         // Mitte weiter links, damit ihre Beschriftung vor der rechten Spalte Platz hat
@@ -302,13 +302,20 @@ private struct SankeyPainter {
         ctx.fill(Path(CGRect(x: x, y: y, width: nodeW, height: h)), with: .color(color))
         let gap = 6.0
         let width = max(maxWidth, 1)
-        var labelFont = self.labelFont
-        if italic { labelFont = labelFont.italic() }
-        let label = ctx.resolve(Text(fit(labelText, width: width, font: labelFont, ctx: ctx)).font(labelFont)
-            .foregroundColor(labelColor))
         let value = ctx.resolve(Text(Fmt.kwh(kwh)).font(valueFont).foregroundColor(valueColor))
         let big = CGSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
-        let ls = label.measure(in: big)
+        func resolved(_ points: Double) -> GraphicsContext.ResolvedText {
+            let font = Font.system(size: points * scale)
+            return ctx.resolve(Text(labelText).font(italic ? font.italic() : font).foregroundColor(labelColor))
+        }
+        // Lange Namen: erst etwas kleiner, dann in zwei Zeilen, statt sie abzuschneiden
+        var label = resolved(12)
+        var ls = label.measure(in: big)
+        if ls.width > width {
+            label = resolved(10)
+            ls = label.measure(in: big)
+            if ls.width > width { ls = label.measure(in: CGSize(width: width, height: 26 * scale)) }
+        }
         let vs = value.measure(in: big)
         func left(_ w: Double) -> Double { labelLeft ? x - gap - w : x + nodeW + gap }
         if let plate {
@@ -316,21 +323,7 @@ private struct SankeyPainter {
             let rect = CGRect(x: left(0) - 4, y: labelCy - ls.height - 2, width: pw, height: ls.height + vs.height + 4)
             ctx.fill(Path(roundedRect: rect, cornerRadius: 4), with: .color(plate))
         }
-        ctx.draw(label, at: CGPoint(x: left(ls.width), y: labelCy - ls.height), anchor: .topLeading)
+        ctx.draw(label, in: CGRect(x: left(ls.width), y: labelCy - ls.height, width: ls.width + 0.5, height: ls.height + 0.5))
         ctx.draw(value, at: CGPoint(x: left(vs.width), y: labelCy), anchor: .topLeading)
-    }
-
-    /// Text auf [width] kürzen (mit "…"), wie TextOverflow.Ellipsis.
-    private func fit(_ text: String, width: Double, font: Font, ctx: GraphicsContext) -> String {
-        let big = CGSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
-        func w(_ s: String) -> Double { ctx.resolve(Text(s).font(font)).measure(in: big).width }
-        if w(text) <= width { return text }
-        var chars = Array(text)
-        while !chars.isEmpty {
-            chars.removeLast()
-            let candidate = String(chars).trimmingCharacters(in: .whitespaces) + "…"
-            if w(candidate) <= width { return candidate }
-        }
-        return "…"
     }
 }

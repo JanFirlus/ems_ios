@@ -1904,7 +1904,9 @@
    "heating",
    "price_control",
    "billing",
-   "departures"
+   "departures",
+   "assistant",
+   "octopus"
   ],
   "modules": [
    {
@@ -3044,7 +3046,7 @@
    "online": true,
    "error": null,
    "detail": {
-    "on": true,
+    "output": true,
     "power_w": 420.0
    }
   }
