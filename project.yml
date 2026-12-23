@@ -28,6 +28,9 @@ targets:
     platform: iOS
     sources:
       - App
+      # Rechtstexte (Konto → Rechtliches), als Dateien in die App
+      - path: Legal
+        buildPhase: resources
     dependencies:
       - package: EMSCore
     info:

@@ -31,6 +31,7 @@ REST-API des EMS (`/api/v1/...`), im LAN oder über einen Reverse-Proxy.
   - `Adaptive.swift` – gemeinsames Layout: Karten in 1 bis 4 Spalten je nach Fensterbreite und Schriftgröße.
     Neue Karten einfach in `ScreenList` setzen, `.card(span:weight:)` und `.fullRow()` steuern die Verteilung.
   - `Navigation.swift` – Seitenleiste ab 700 pt Fensterbreite, darunter Tab-Leiste.
+- `Legal/` – Rechtstexte als Markdown, siehe unten.
 - `project.yml` – XcodeGen; das `.xcodeproj` wird nicht eingecheckt.
 
 ## Bauen
@@ -67,6 +68,18 @@ Der Server muss Schreibzugriffe zusätzlich selbst ablehnen.
 
 Andere Adresse wie in der Android-App über die Repo-Variablen `EMS_DEMO_URL`, `EMS_DEMO_USER`, `EMS_DEMO_PASSWORD`
 (Settings → Secrets and variables → Actions → Variables). Lokal als Build-Setting in `project.yml`.
+
+## Rechtliches
+
+Impressum, Datenschutzerklärung, Nutzungs- und Lizenzbedingungen, Sicherheits- und Betriebshinweise,
+Open-Source-Lizenzen und Support liegen in `Legal/*.md`. Die App zeigt sie unter **Konto → Rechtliches** (mit Version und
+Buildnummer), Impressum und Datenschutz auch auf der Anmeldung. `\` am Zeilenende = Zeilenumbruch. Keine Tabellen
+verwenden, sie passen nicht auf schmale iPhones.
+
+- Impressum wie `ems-android/app/src/main/assets/legal/impressum.md`, Änderungen in beiden Apps und in `Provider`
+  (`App/LegalView.swift`) nachziehen.
+- Ändert sich, welche Daten die App verarbeitet (neue Berechtigung wie NFC, neuer Dienst), `datenschutz.md` mitziehen.
+- Kommt ein Swift-Paket oder anderer fremder Code dazu, `lizenzen.md` mit Lizenztext ergänzen.
 
 ## Hinweise
 

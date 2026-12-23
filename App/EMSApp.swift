@@ -33,6 +33,8 @@ final class AppModel {
     var chat = ChatState()
     /// Offene Hilfe (Kontext = Bereich, aus dem "?" gedrückt wurde).
     var help: HelpRequest?
+    /// Offener Rechtstext, auch ohne Anmeldung.
+    var legal: LegalDoc?
     /// Demo-Server (GET /api/v1/demo), nil = unbekannt oder kein Demo-Server.
     private(set) var demoInfo: DemoInfo?
     /// Kurzmeldung unten (wie Snackbar), verschwindet von selbst.
@@ -148,6 +150,7 @@ struct RootView: View {
             }
         }
         .overlay(alignment: .bottom) { ToastView() }
+        .sheet(item: Binding(get: { model.legal }, set: { model.legal = $0 })) { LegalView(doc: $0) }
     }
 }
 

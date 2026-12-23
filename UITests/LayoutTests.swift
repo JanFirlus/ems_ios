@@ -79,6 +79,41 @@ final class LayoutTests: XCTestCase {
         try capture("demo-konto")
     }
 
+    /// Rechtstexte: Impressum und Datenschutz ohne Anmeldung, alle Punkte unter Konto → Rechtliches.
+    func testLegal() throws {
+        launch()
+        for (doc, text) in [("impressum", "Kontakt"), ("datenschutz", "Kurz gesagt")] {
+            tapWhenVisible(app.buttons["login.\(doc)"])
+            closeLegal(expecting: text)
+        }
+        login()
+        open("Konto")
+        for (doc, text) in [("impressum", "Kontakt"), ("datenschutz", "Kurz gesagt"), ("nutzungsbedingungen", "Geltungsbereich"),
+                            ("sicherheit", "Schalten aus der Ferne"), ("lizenzen", "In dieser App"),
+                            ("support", "Damit wir schnell helfen können")] {
+            tapWhenVisible(app.buttons["legal.\(doc)"])
+            XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: 10), "\(doc): Text fehlt")
+            for (orientation, suffix) in [(UIDeviceOrientation.portrait, "hoch"), (.landscapeLeft, "quer")] {
+                rotate(orientation)
+                shot("recht-\(doc)-\(suffix)-1")
+                try checkTexts("\(doc) \(suffix)")
+            }
+            rotate(.portrait)
+            closeLegal(expecting: text)
+        }
+        for label in ["App-Version", "Buildnummer"] {
+            XCTAssertTrue(app.staticTexts[label].exists, "\(label) fehlt")
+        }
+        shot("recht-liste-hoch-1")
+        try checkTexts("Rechtliches")
+    }
+
+    private func closeLegal(expecting text: String) {
+        XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: 10), "\(text) fehlt")
+        app.buttons["Fertig"].tap()
+        settle()
+    }
+
     func testDarkAndLargeType() throws {
         XCUIDevice.shared.appearance = .dark
         login()

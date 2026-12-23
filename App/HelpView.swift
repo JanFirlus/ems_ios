@@ -231,7 +231,8 @@ private struct HelpPageView: View {
     }
 }
 
-private struct MarkdownBlocks: View {
+/// Auch für die Rechtstexte (LegalView).
+struct MarkdownBlocks: View {
     let blocks: [HelpMarkdown.Block]
     let hidden: [String]
 
