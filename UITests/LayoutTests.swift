@@ -188,30 +188,54 @@ final class LayoutTests: XCTestCase {
 
     private func settle() { Thread.sleep(forTimeInterval: 1.2) }
 
+    /// Das laufende Fenster dreht sich im Simulator auch bei Safari nicht (in [rotate] nachgemessen).
+    private static var simulatorStuck = false
+
     private func rotate(_ orientation: UIDeviceOrientation) {
-        let landscape = orientation.isLandscape
-        for _ in 0..<3 {
-            XCUIDevice.shared.orientation = orientation
-            for _ in 0..<10 {
-                if (app.frame.width > app.frame.height) == landscape { settle(); return }
-                Thread.sleep(forTimeInterval: 0.3)
-            }
-            // Wird eine Drehung verschluckt, bleibt der gemerkte Wert stehen: über Umwege neu setzen
-            XCUIDevice.shared.orientation = landscape ? .portrait : .landscapeRight
-            settle()
-        }
-        // Dreht eine Apple-App hier auch nicht, liegt es am Simulator und nicht an der App
-        shot("drehung-\(landscape ? "quer" : "hoch")-1")
-        let frame = app.frame
+        if Self.simulatorStuck, turnViaSafari(orientation) { return }
         XCUIDevice.shared.orientation = orientation
-        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
-        safari.launch()
+        if turned(app, orientation) { settle(); return }
+        // Wird eine Drehung verschluckt, bleibt der gemerkte Wert stehen: einmal über Umwege neu setzen
+        XCUIDevice.shared.orientation = orientation.isLandscape ? .portrait : .landscapeRight
         settle()
-        let reference = safari.frame
-        shot("drehung-\(landscape ? "quer" : "hoch")-2")
+        XCUIDevice.shared.orientation = orientation
+        if turned(app, orientation) { settle(); return }
+
+        // Gegenprobe: Dreht sich das laufende Safari hier, liegt es an der App, sonst am Simulator
+        let frame = app.frame
+        let opposite: UIDeviceOrientation = orientation.isLandscape ? .portrait : .landscapeLeft
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        XCUIDevice.shared.orientation = opposite
+        safari.launch()
+        let ready = turned(safari, opposite)
+        XCUIDevice.shared.orientation = orientation
+        let reference = turned(safari, orientation)
+        print("warning: App/ Drehung nach \(orientation.rawValue): App \(frame), Safari vorher bereit \(ready), gedreht \(reference)")
+        Self.simulatorStuck = ready && !reference
+        if Self.simulatorStuck, turnViaSafari(orientation) { return }
         app.activate()
         settle()
-        XCTFail("Fenster dreht nicht nach \(landscape ? "quer" : "hoch"): \(frame), Safari: \(reference), nach Rückkehr: \(app.frame)")
+        XCTFail("Fenster dreht nicht nach \(orientation.isLandscape ? "quer" : "hoch"): \(frame), Safari bereit \(ready), gedreht \(reference)")
+    }
+
+    /// Ein neu gestartetes Safari übernimmt die Lage, danach auch die App. Sie läuft dabei weiter, ihr Zustand muss bleiben.
+    private func turnViaSafari(_ orientation: UIDeviceOrientation) -> Bool {
+        XCUIDevice.shared.orientation = orientation
+        if turned(app, orientation) { settle(); return true }
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        safari.terminate()
+        safari.launch()
+        app.activate()
+        settle()
+        return turned(app, orientation)
+    }
+
+    private func turned(_ target: XCUIApplication, _ orientation: UIDeviceOrientation) -> Bool {
+        for _ in 0..<10 {
+            if (target.frame.width > target.frame.height) == orientation.isLandscape { return true }
+            Thread.sleep(forTimeInterval: 0.3)
+        }
+        return false
     }
 
     private func capture(_ name: String) throws {
