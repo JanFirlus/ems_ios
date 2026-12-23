@@ -28,6 +28,8 @@ struct DevicesView: View {
                     Text("Stromkreise").tag("circuits")
                 }
                 .pickerStyle(.segmented)
+                .frame(maxWidth: 480)
+                .fullRow(maxWidth: nil)
             }
             if view == "circuits", let tree = circuits.data {
                 circuitList(tree)
@@ -56,32 +58,38 @@ struct DevicesView: View {
             let info = infoById[d.id]
             return DeviceGroups.of(d.category, role: info?.role, vendor: d.vendor, effective: info?.effectiveGroup)
         }
-        if let e = status.error { ErrorNote(e) }
+        if let e = status.error { ErrorNote(e).fullRow(maxWidth: nil) }
         if status.data != nil && devices.isEmpty {
-            Muted("Keine Geräte angelegt. Geräte richtest du im Web-Dashboard unter Einstellungen ein.")
+            Muted("Keine Geräte angelegt. Geräte richtest du im Web-Dashboard unter Einstellungen ein.").fullRow()
         }
         let shown = DeviceGroups.order.filter { groups[$0.key] != nil }
         ForEach(Array(shown.enumerated()), id: \.element.key) { index, group in
             let list = (groups[group.key] ?? []).sorted { $0.name.lowercased() < $1.name.lowercased() }
             if let section = group.section, index == 0 || shown[index - 1].section != section {
-                Text(section).font(.headline).padding(.top, 6)
+                Text(section).font(.headline).padding(.top, 6).fullRow(maxWidth: nil)
             }
-            Text(group.title).font(.subheadline).foregroundStyle(EmsColor.muted)
-            ForEach(list, id: \.id) { device in
-                let info = infoById[device.id]
-                let circuit = info?.circuitId.flatMap { paths[$0] }.map { p in p + (info?.phase.map { " · \($0)" } ?? "") }
-                DeviceCard(api: api, device: device, circuit: circuit,
-                           expanded: Binding(get: { expanded.contains(device.id) },
-                                             set: { if $0 { expanded.insert(device.id) } else { expanded.remove(device.id) } }),
-                           onChanged: { Task { await status.reload() } })
+            // Gruppe als Block: so viele Spalten breit, wie sie Geräte hat, kleine Gruppen stehen nebeneinander
+            VStack(alignment: .leading, spacing: Adaptive.spacing) {
+                Text(group.title).font(.subheadline).foregroundStyle(EmsColor.muted)
+                CardGrid {
+                    ForEach(list, id: \.id) { device in
+                        let info = infoById[device.id]
+                        let circuit = info?.circuitId.flatMap { paths[$0] }.map { p in p + (info?.phase.map { " · \($0)" } ?? "") }
+                        DeviceCard(api: api, device: device, circuit: circuit,
+                                   expanded: Binding(get: { expanded.contains(device.id) },
+                                                     set: { if $0 { expanded.insert(device.id) } else { expanded.remove(device.id) } }),
+                                   onChanged: { Task { await status.reload() } })
+                    }
+                }
             }
+            .card(span: list.count)
         }
     }
 
     @ViewBuilder
     private func circuitList(_ tree: CircuitTree) -> some View {
         if tree.root.children.isEmpty {
-            Muted("Noch keine Stromkreise angelegt. Unterverteilungen, Räume und Absicherungen richtest du im Web-Dashboard unter Einstellungen → Lastmanagement ein.")
+            Muted("Noch keine Stromkreise angelegt. Unterverteilungen, Räume und Absicherungen richtest du im Web-Dashboard unter Einstellungen → Lastmanagement ein.").fullRow()
         }
         if !tree.events.isEmpty {
             SectionCard("Eingriffe des Lastmanagements") {
@@ -90,11 +98,39 @@ struct DevicesView: View {
                 }
             }
         }
-        ForEach(DeviceGroups.flatten(tree.root), id: \.node.id) { item in
-            CircuitCard(node: item.node)
-                .padding(.leading, CGFloat(item.depth * 12))
+        // Jeder Zweig bleibt als Block zusammen, mehrere Zweige stehen in breiten Fenstern nebeneinander
+        ForEach(Self.branches(tree.root)) { branch in
+            VStack(spacing: Adaptive.spacing) {
+                ForEach(branch.items, id: \.node.id) { item in
+                    CircuitCard(node: item.node)
+                        .padding(.leading, CGFloat(item.depth * 12))
+                }
+            }
+            .card(weight: Double(branch.items.count))
         }
-        if let age = tree.ageS { Muted("Stand vor \(Fmt.roundInt(age)) s · Regeltakt 10 s") }
+        if let age = tree.ageS { Muted("Stand vor \(Fmt.roundInt(age)) s · Regeltakt 10 s").fullRow() }
+    }
+
+    private struct Branch: Identifiable {
+        let id: String
+        var items: [(node: CircuitNode, depth: Int)]
+    }
+
+    /// Baum in Blöcke: an jeder Verzweigung beginnt für jeden Ast ein eigener Block.
+    private static func branches(_ root: CircuitNode) -> [Branch] {
+        var out: [Branch] = []
+        func walk(_ node: CircuitNode, _ depth: Int, _ current: Branch?) {
+            var branch = current ?? Branch(id: node.id, items: [])
+            branch.items.append((node, depth))
+            if node.children.count == 1 {
+                walk(node.children[0], depth + 1, branch)
+            } else {
+                out.append(branch)
+                node.children.forEach { walk($0, depth + 1, nil) }
+            }
+        }
+        walk(root, 0, nil)
+        return out
     }
 }
 
@@ -110,7 +146,7 @@ private struct CircuitCard: View {
         SectionCard {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(node.name).font(.headline).lineLimit(1)
+                    Text(node.name).font(.headline).lineLimit(2)
                     Text([node.isRoot ? nil : (DeviceGroups.kindLabels[node.kind] ?? node.kind),
                           DeviceGroups.stateLabels[live.state] ?? live.state].compactMap { $0 }.joined(separator: " · "))
                         .font(.caption).foregroundStyle(color)
@@ -140,7 +176,7 @@ private struct CircuitCard: View {
             if let w = node.meterWarning { Muted(w) }
             ForEach(node.devices, id: \.id) { d in
                 HStack {
-                    Text(d.name).font(.subheadline).lineLimit(1)
+                    Text(d.name).font(.subheadline).lineLimit(2)
                     Spacer()
                     let tags = [d.controllable ? "steuerbar" : nil, d.regulated ? "Ladeplanung" : nil, d.phase].compactMap { $0 }
                     if !tags.isEmpty {
@@ -155,6 +191,7 @@ private struct CircuitCard: View {
 }
 
 private struct DeviceCard: View {
+    @Environment(AppModel.self) private var model
     let api: EmsApi
     let device: DeviceStatus
     let circuit: String?
@@ -169,10 +206,12 @@ private struct DeviceCard: View {
                 HStack(spacing: 10) {
                     StatusDot(ok: device.online)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(device.name).font(.headline).lineLimit(1).foregroundStyle(EmsColor.onBackground)
+                        Text(device.name).font(.headline).lineLimit(2).multilineTextAlignment(.leading)
+                            .foregroundStyle(EmsColor.onBackground)
                         Muted([device.vendor, device.online ? nil : "offline"].compactMap { $0 }.joined(separator: " · "))
                         if let circuit {
-                            Text("⌁ \(circuit)").font(.caption2).foregroundStyle(EmsColor.muted).lineLimit(1)
+                            Text("⌁ \(circuit)").font(.caption2).foregroundStyle(EmsColor.muted).lineLimit(2)
+                                .multilineTextAlignment(.leading)
                         }
                     }
                     Spacer()
@@ -187,6 +226,7 @@ private struct DeviceCard: View {
             if let e = device.error { ErrorNote(e) }
 
             switch device.category {
+            case _ where model.readOnly: DeviceStateRows(device: device)
             case "switch": SwitchControls(api: api, device: device, onChanged: onChanged)
             case "wallbox": WallboxControls(api: api, device: device, onChanged: onChanged)
             case "battery": BatteryControls(api: api, device: device, onChanged: onChanged)
@@ -203,6 +243,24 @@ private struct DeviceCard: View {
                 if entries.isEmpty { Muted("Keine Detailwerte") }
                 ForEach(entries, id: \.0) { k, v in KeyValue(k, v) }
             }
+        }
+    }
+}
+
+/// Zustand statt Bedienung (Demo).
+private struct DeviceStateRows: View {
+    let device: DeviceStatus
+
+    var body: some View {
+        if device.category == "switch", let on = DeviceDetail.onOff(device.detail) {
+            KeyValue("Schalter", on ? "eingeschaltet" : "ausgeschaltet")
+        }
+        if device.category == "wallbox" {
+            if let released = DeviceDetail.wallboxReleased(device.detail) {
+                KeyValue("Laden", released ? "freigegeben" : "gesperrt")
+            }
+            if let phases = DeviceDetail.wallboxPhases(device.detail) { KeyValue("Phasen", "\(phases)-phasig") }
+            if let amps = device.detail.num("amp") { KeyValue("Ladestrom", "\(Fmt.roundInt(amps)) A") }
         }
     }
 }

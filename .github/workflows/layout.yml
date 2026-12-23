@@ -1,0 +1,78 @@
+name: Layout-Tests
+
+# Oberflächentests auf sechs Gerätegrößen, hoch und quer, gegen eine Attrappe des EMS (tools/mock_ems.py).
+# Screenshots liegen als Artefakt am Lauf.
+on:
+  pull_request:
+    paths: ["App/**", "UITests/**", "tools/mock*/**", "tools/mock_ems.py", "project*.yml", ".github/workflows/layout.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: layout-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  layout:
+    runs-on: macos-15
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { id: iphone-klein, device: "iPhone SE (3rd generation)" }
+          - { id: iphone-standard, device: "iPhone 16" }
+          - { id: iphone-pro-max, device: "iPhone 16 Pro Max" }
+          - { id: ipad-mini, device: "iPad mini (A17 Pro)" }
+          - { id: ipad-11, device: "iPad Pro 11-inch (M4)" }
+          - { id: ipad-13, device: "iPad Pro 13-inch (M4)" }
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Projekt mit Oberflächentests erzeugen
+        run: |
+          brew install xcodegen
+          xcodegen generate --spec project.uitests.yml
+
+      - name: Simulator starten
+        run: |
+          set -euo pipefail
+          ls /Applications | grep Xcode
+          xcrun simctl list runtimes
+          runtime=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x['isAvailable'] and x['platform']=='iOS' and x['version'].startswith('18')]; print(r[-1]['identifier'])")
+          udid=$(xcrun simctl create layout "${{ matrix.device }}" "$runtime")
+          echo "UDID=$udid" >> "$GITHUB_ENV"
+          xcrun simctl boot "$udid"
+          python3 tools/mock_ems.py 8099 & disown
+
+      - name: Tests
+        run: |
+          set -o pipefail
+          xcodebuild test -project EMS.xcodeproj -scheme EMSUITests \
+            -destination "id=$UDID" -resultBundlePath layout.xcresult \
+            EMS_DEMO_URL="http://localhost:8099" \
+            | grep -E "error:|warning: .*App/|Test Case|Executed|\*\* " | grep -v "started"
+
+      - name: Screenshots herausziehen
+        if: always()
+        run: |
+          xcrun xcresulttool export attachments --path layout.xcresult --output-path raw
+          mkdir -p shots
+          python3 - <<'PY'
+          import json, re, shutil
+          for test in json.load(open("raw/manifest.json")):
+              for a in test["attachments"]:
+                  name = re.sub(r"_\d+_[0-9A-F-]{36}", "", a["suggestedHumanReadableName"])
+                  if re.search(r"-(hoch|quer)-\d", name):
+                      shutil.copy("raw/" + a["exportedFileName"], "shots/" + name)
+          PY
+          ls shots | wc -l
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: layout-${{ matrix.id }}
+          path: shots
+          retention-days: 14

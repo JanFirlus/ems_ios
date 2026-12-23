@@ -43,12 +43,18 @@ final class AppModel {
     var releaseTick = 0
     let demo: Demo.Access?
 
-    init(store: SessionStore = KeychainSessionStore()) {
+    /// Angemeldet an der mitgelieferten Demo: alles ansehen, nichts ändern.
+    var readOnly: Bool { loggedIn && demo != nil && store.serverUrl == demo?.url }
+
+    init(store base: SessionStore = KeychainSessionStore()) {
+        let demo = Demo.configured()
+        let store = DemoAwareStore(base, demoUrl: demo?.url)
         self.store = store
-        demo = Demo.configured()
+        self.demo = demo
         loggedIn = store.refreshToken != nil && store.serverUrl != nil
         let relay = LogoutRelay()
-        api = EmsApi(store: store, onLoggedOut: { relay.fire() })
+        api = EmsApi(store: store, transport: DemoReadOnlyTransport(base: URLSessionTransport(), demoUrl: demo?.url),
+                     onLoggedOut: { relay.fire() })
         relay.model = self
     }
 
@@ -145,70 +151,43 @@ struct RootView: View {
     }
 }
 
+/// Alle Bereiche in einer TabView. In breiten Fenstern tritt statt der Tab-Leiste die Seitenleiste daneben;
+/// die TabView selbst bleibt dieselbe, deshalb überstehen Bereich, Navigation und Eingaben jede Größenänderung.
 struct MainView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var tab = AppTab.overview
+    // Getrennt gemerkt: in mittleren Fenstern (iPad hochkant) ist die schmale Leiste der Standard.
+    @SceneStorage("sidebar.expanded.wide") private var expandedWide = true
+    @SceneStorage("sidebar.expanded.medium") private var expandedMedium = false
 
     private var showHeating: Bool {
         FeatureFlags.isOn(model.features, FeatureFlags.heating) && model.heatingConfigured != false
     }
 
+    /// In der Demo gibt es keine Anfragen an einen KI-Anbieter.
+    private var showAssistant: Bool {
+        FeatureFlags.isOn(model.features, FeatureFlags.assistant) && !model.readOnly
+    }
+
+    private var tabs: [AppTab] {
+        [.overview, .charging] + (showHeating ? [.heating] : []) + [.devices] + (showAssistant ? [.assistant] : []) + [.account]
+    }
+
     var body: some View {
-        TabView(selection: $tab) {
-            NavigationStack {
-                OverviewView(api: model.api, onOpenCharging: { tab = .charging })
-                    .navigationTitle("Übersicht")
-                    .toolbar { HelpButton(context: HelpContext.overview) }
-            }
-            .tabItem { Label("Übersicht", systemImage: "house") }
-            .tag(AppTab.overview)
-
-            NavigationStack {
-                ChargingView(api: model.api)
-                    .navigationTitle("Ladeplanung")
-                    .toolbar { HelpButton(context: HelpContext.charging) }
-            }
-            .tabItem { Label("Laden", systemImage: "ev.charger") }
-            .tag(AppTab.charging)
-
-            if showHeating {
-                NavigationStack {
-                    HeatingView(api: model.api)
-                        .navigationTitle("Heizung")
-                        .toolbar { HelpButton(context: HelpContext.heating) }
+        GeometryReader { geo in
+            let sidebar = sizeClass == .regular && geo.size.width >= Adaptive.sidebarWidth
+            let wide = geo.size.width >= Adaptive.sidebarExpandedWidth
+            HStack(spacing: 0) {
+                if sidebar {
+                    Sidebar(tabs: tabs, selection: $tab, expanded: wide ? $expandedWide : $expandedMedium)
                 }
-                .tabItem { Label("Heizung", systemImage: "thermometer.medium") }
-                .tag(AppTab.heating)
+                content(tabBar: !sidebar)
             }
-
-            NavigationStack {
-                DevicesView(api: model.api)
-                    .navigationTitle("Geräte")
-                    .toolbar { HelpButton(context: HelpContext.devices) }
-            }
-            .tabItem { Label("Geräte", systemImage: "square.grid.2x2") }
-            .tag(AppTab.devices)
-
-            if FeatureFlags.isOn(model.features, FeatureFlags.assistant) {
-                NavigationStack {
-                    AssistantView(api: model.api)
-                        .navigationTitle("Assistent")
-                        .toolbar { HelpButton(context: HelpContext.assistant) }
-                }
-                .tabItem { Label("KI", systemImage: "bubble.left.and.bubble.right") }
-                .tag(AppTab.assistant)
-            }
-
-            NavigationStack {
-                AccountView(api: model.api)
-                    .navigationTitle("Konto")
-                    .toolbar { HelpButton(context: HelpContext.account) }
-            }
-            .tabItem { Label("Konto", systemImage: "person.crop.circle") }
-            .tag(AppTab.account)
         }
+        .background(EmsColor.background.ignoresSafeArea())
         .safeAreaInset(edge: .top, spacing: 0) {
-            if let info = model.demoInfo { DemoBanner(info: info) }
+            if let info = model.demoInfo { DemoBanner(info: info, readOnly: model.readOnly) }
         }
         .sheet(isPresented: Binding(get: { model.release != nil }, set: { if !$0 { model.dismissRelease() } })) {
             if let ui = model.release { ReleaseSheet(ui: ui) }
@@ -217,24 +196,63 @@ struct MainView: View {
             HelpView(api: model.api, context: request.context)
         }
         .onChange(of: showHeating) { _, shown in if !shown && tab == .heating { tab = .overview } }
-        .onChange(of: FeatureFlags.isOn(model.features, FeatureFlags.assistant)) { _, on in
-            if !on && tab == .assistant { tab = .overview }
-        }
+        .onChange(of: showAssistant) { _, on in if !on && tab == .assistant { tab = .overview } }
         .task {
             await model.loadFeatures()
             await model.loadHeatingConfigured()
             await model.loadDemo()
         }
     }
+
+    private func content(tabBar: Bool) -> some View {
+        TabView(selection: $tab) {
+            page(.overview, title: "Übersicht", help: HelpContext.overview, tabBar: tabBar) {
+                OverviewView(api: model.api, onOpenCharging: { tab = .charging })
+            }
+            page(.charging, title: "Ladeplanung", help: HelpContext.charging, tabBar: tabBar) {
+                ChargingView(api: model.api)
+            }
+            if showHeating {
+                page(.heating, title: "Heizung", help: HelpContext.heating, tabBar: tabBar) {
+                    HeatingView(api: model.api)
+                }
+            }
+            page(.devices, title: "Geräte", help: HelpContext.devices, tabBar: tabBar) {
+                DevicesView(api: model.api)
+            }
+            if showAssistant {
+                page(.assistant, title: "Assistent", help: HelpContext.assistant, tabBar: tabBar) {
+                    AssistantView(api: model.api)
+                }
+            }
+            page(.account, title: "Konto", help: HelpContext.account, tabBar: tabBar) {
+                AccountView(api: model.api)
+            }
+        }
+    }
+
+    private func page<Content: View>(_ item: AppTab, title: String, help: String, tabBar: Bool,
+                                     @ViewBuilder content: () -> Content) -> some View {
+        NavigationStack {
+            content()
+                .navigationTitle(title)
+                .toolbar { HelpButton(context: help) }
+        }
+        .toolbar(tabBar ? .automatic : .hidden, for: .tabBar)
+        .tabItem { Label(item.title, systemImage: item.icon) }
+        .tag(item)
+    }
 }
 
 /// Hinweis oben, solange die App mit einem Demo-Server verbunden ist (wie der Balken im Web).
 struct DemoBanner: View {
     let info: DemoInfo
+    var readOnly = false
 
     var body: some View {
         let hours = info.resetHours.flatMap { $0 > 0 ? $0 : nil }
-        let text = "Demo-Anlage: alle Geräte simuliert. Änderungen sehen alle Tester"
+        let text = readOnly ? "Demo-Anlage: alle Geräte simuliert, nur zum Ansehen."
+            : "Demo-Anlage: alle Geräte simuliert. Änderungen sehen alle Tester"
             + (hours.map { ", Reset alle \($0) h." } ?? ".")
         Text(text)
             .font(.caption.weight(.semibold))
@@ -243,7 +261,7 @@ struct DemoBanner: View {
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
-            .background(Brand.gold)
+            .background(Brand.gold.ignoresSafeArea())
     }
 }
 
@@ -258,6 +276,7 @@ struct ToastView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
                 .background(Color.black.opacity(0.85), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .frame(maxWidth: 520)
                 .padding(.horizontal, 16)
                 .padding(.bottom, 64)
                 .transition(.move(edge: .bottom).combined(with: .opacity))

@@ -25,11 +25,15 @@ struct EnergyFlowDiagram: View {
             Canvas { ctx, size in draw(&ctx, size: size, phase: phase) }
         }
         .aspectRatio(Self.viewW / Self.viewH, contentMode: .fit)
+        .frame(maxWidth: 620)
         .frame(maxWidth: .infinity)
         .opacity(dimmed ? 0.45 : 1)
         .accessibilityElement()
         .accessibilityLabel(description)
     }
+
+    /// Systemschrift größer als normal: Beschriftung im Diagramm wächst mit, soweit sie hineinpasst
+    @ScaledMetric(relativeTo: .caption) private var typeScale: CGFloat = 1
 
     private func draw(_ ctx: inout GraphicsContext, size: CGSize, phase: Double?) {
         let s = Double(size.width) / Self.viewW
@@ -58,10 +62,10 @@ struct EnergyFlowDiagram: View {
         node(&ctx, p(408, 200), 44 * s, EmsColor.purple, "Akku", battery.map { Fmt.power(abs($0)) } ?? "–", s)
 
         if let consumer = flow.consumerW, consumer > 0 {
-            centeredText(&ctx, "davon Verbraucher \(Fmt.power(consumer))", p(240, 268), 11 * s, EmsColor.muted)
+            centeredText(&ctx, "davon Verbraucher \(Fmt.power(consumer))", p(240, 267), 11 * s, EmsColor.muted, maxWidth: 200 * s)
         }
         if let soc = flow.batterySocPercent {
-            centeredText(&ctx, "\(Fmt.roundInt(soc)) % geladen", p(408, 260), 11 * s, EmsColor.muted)
+            centeredText(&ctx, "\(Fmt.roundInt(soc)) % geladen", p(408, 258), 11 * s, EmsColor.muted, maxWidth: 124 * s)
         }
     }
 
@@ -99,13 +103,21 @@ struct EnergyFlowDiagram: View {
         let circle = Path(ellipseIn: rect)
         ctx.fill(circle, with: .color(EmsColor.surfaceHigh))
         ctx.stroke(circle, with: .color(stroke), lineWidth: 3 * s)
-        centeredText(&ctx, label, CGPoint(x: center.x, y: center.y - 9 * s), 12 * s, EmsColor.muted)
+        centeredText(&ctx, label, CGPoint(x: center.x, y: center.y - 9 * s), 12 * s, EmsColor.muted,
+                     maxWidth: radius * 1.6)
         centeredText(&ctx, value, CGPoint(x: center.x, y: center.y + 11 * s), 15 * s, EmsColor.onBackground,
-                     weight: .semibold)
+                     weight: .semibold, maxWidth: radius * 1.75)
     }
 
     private func centeredText(_ ctx: inout GraphicsContext, _ text: String, _ center: CGPoint, _ size: Double,
-                              _ color: Color, weight: Font.Weight = .regular) {
-        ctx.draw(Text(text).font(.system(size: size, weight: weight)).foregroundColor(color), at: center, anchor: .center)
+                              _ color: Color, weight: Font.Weight = .regular, maxWidth: Double) {
+        // Auf schmalen Karten nicht unter 11 pt, bei großer Systemschrift größer, aber nie breiter als der Platz
+        let wanted = min(max(size, 11) * min(max(Double(typeScale), 1), 1.4), max(size * 1.25, 11))
+        func resolved(_ points: Double) -> GraphicsContext.ResolvedText {
+            ctx.resolve(Text(text).font(.system(size: points, weight: weight)).foregroundColor(color))
+        }
+        let big = CGSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
+        let width = Double(resolved(wanted).measure(in: big).width)
+        ctx.draw(resolved(width > maxWidth ? wanted * maxWidth / width : wanted), at: center, anchor: .center)
     }
 }

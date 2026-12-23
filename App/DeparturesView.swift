@@ -50,28 +50,33 @@ struct DeparturesView: View {
     var body: some View {
         let data = loader.data ?? nil
         ScreenList(onRefresh: { await loader.reload() }) {
-            FreshnessNote(freshness: loader.freshness(), error: loader.error)
+            FreshnessNote(freshness: loader.freshness(), error: loader.error).fullRow(maxWidth: nil)
             if let data {
-                if data.vehicles.isEmpty { Muted("Erst ein Fahrzeug anlegen, dann Abfahrtszeiten dafür.") }
+                if data.vehicles.isEmpty { Muted("Erst ein Fahrzeug anlegen, dann Abfahrtszeiten dafür.").fullRow() }
                 if let d = draft {
                     DepartureForm(draft: d, data: data, busy: busy,
                                   onChange: { draft = $0 }, onSave: save, onCancel: { draft = nil },
                                   onDelete: d.id.map { id in { delete(id) } })
-                } else if let first = data.vehicles.first {
+                        .card(weight: 3)
+                } else if !model.readOnly, let first = data.vehicles.first {
                     Button {
                         draft = DepartureDraft(vehicleId: first.vehicleId)
                     } label: {
                         Text("Abfahrt anlegen").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
+                    .frame(maxWidth: 420)
+                    .fullRow(maxWidth: nil)
                 }
                 ForEach(data.vehicles, id: \.vehicleId) { v in vehicleCard(v, data: data) }
                 DepartureConfigCard(api: api, config: data.config, admin: api.isAdmin) { loader.set($0) }
+                    .card(weight: 2.5)
                 Muted("Bis zum Spätstart lädt das Auto nur mit PV-Überschuss (über der Akkuschonungs-Grenze nicht weiter). "
                     + "Mit Octopus bleibt Smart Charging bis dahin pausiert und wird dann mit Ziel und Abfahrts-Uhrzeit aktiviert. "
                     + "Mit dynamischem Tarif oder Zeitfenstern lädt das EMS in den günstigsten Zeiten vor der Abfahrt.")
+                    .fullRow()
             } else if !loader.loading && loader.error == nil && loader.receivedAt != nil {
-                Muted("Abfahrtszeiten sind in diesem EMS nicht aktiviert (Einstellungen → Funktionen).")
+                Muted("Abfahrtszeiten sind in diesem EMS nicht aktiviert (Einstellungen → Funktionen).").fullRow()
             }
         }
         .navigationTitle("Abfahrtszeiten")
@@ -96,7 +101,9 @@ struct DeparturesView: View {
                     Text(Departures.itemText(item) + suffix)
                         .foregroundStyle(active ? EmsColor.onBackground : EmsColor.muted)
                     Spacer()
-                    Button("Bearbeiten") { draft = DepartureDraft.of(item) }.disabled(busy)
+                    if !model.readOnly {
+                        Button("Bearbeiten") { draft = DepartureDraft.of(item) }.disabled(busy)
+                    }
                 }
             }
         }

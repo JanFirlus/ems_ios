@@ -66,7 +66,9 @@ struct AssistantView: View {
                             }
                         }
                     }
+                    .frame(maxWidth: Adaptive.readableWidth)
                     .padding(16)
+                    .frame(maxWidth: .infinity)
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .onChange(of: chat.messages.count) { _, _ in scrollDown(proxy, chat) }
@@ -84,13 +86,15 @@ struct AssistantView: View {
                 Button {
                     send(chat.draft)
                 } label: {
-                    Image(systemName: "arrow.up.circle.fill").font(.system(size: 32))
+                    Image(systemName: "arrow.up.circle.fill").font(.largeTitle)
                 }
                 .disabled(chat.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || chat.sending
                           || st?.configured == false)
                 .accessibilityLabel("Senden")
             }
+            .frame(maxWidth: Adaptive.readableWidth)
             .padding(12)
+            .frame(maxWidth: .infinity)
         }
         .background(EmsColor.background.ignoresSafeArea())
         .toolbar {

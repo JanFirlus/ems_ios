@@ -89,20 +89,23 @@ struct StatTile: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
                 Circle().fill(accent).frame(width: 8, height: 8)
-                Text(label).font(.caption).foregroundStyle(EmsColor.muted).lineLimit(1)
+                Text(label).font(.caption).foregroundStyle(EmsColor.muted).lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Text(value).font(.title3.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
             if let sub {
-                Text(sub).font(.caption).foregroundStyle(EmsColor.muted).lineLimit(2)
+                Text(sub).font(.caption).foregroundStyle(EmsColor.muted).lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(14)
         .background(EmsColor.surfaceHigh, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 
 struct KeyValue: View {
+    @Environment(\.dynamicTypeSize) private var type
     let label: String
     let value: String
     var valueColor: Color? = nil
@@ -114,10 +117,15 @@ struct KeyValue: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        // Sehr große Schrift: Wert unter die Bezeichnung statt beides schmal nebeneinander
+        let stacked = type.isAccessibilitySize
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+        layout {
             Text(label).foregroundStyle(EmsColor.muted)
-            Spacer(minLength: 8)
-            Text(value).fontWeight(.medium).foregroundStyle(valueColor ?? EmsColor.onBackground).multilineTextAlignment(.trailing)
+            if !stacked { Spacer(minLength: 8) }
+            Text(value).fontWeight(.medium).foregroundStyle(valueColor ?? EmsColor.onBackground)
+                .multilineTextAlignment(stacked ? .leading : .trailing)
         }
         .font(.subheadline)
     }
@@ -181,15 +189,17 @@ struct StatusDot: View {
     }
 }
 
-/// Seitenhintergrund mit Karten-Stapel und Ziehen zum Aktualisieren.
+/// Seitenhintergrund mit Karten in Spalten (siehe Adaptive.swift) und Ziehen zum Aktualisieren.
 struct ScreenList<Content: View>: View {
     let onRefresh: () async -> Void
     @ViewBuilder let content: Content
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 12) { content }
-                .padding(16)
+            CardGrid { content }
+                .frame(maxWidth: Adaptive.maxContentWidth)
+                .padding(Adaptive.padding)
+                .frame(maxWidth: .infinity)
         }
         .background(EmsColor.background.ignoresSafeArea())
         .refreshable { await onRefresh() }

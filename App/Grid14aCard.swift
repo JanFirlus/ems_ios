@@ -20,6 +20,7 @@ extension EmsApi {
 /// §14a / Steuerbox (wie Grid14aCard.kt): Zustand und Quelle für alle, Quelle einstellen und
 /// Test-Begrenzung für Admin/Installateur (gleiche API wie die Weboberfläche).
 struct Grid14aCard: View {
+    @Environment(AppModel.self) private var model
     @State private var loader: Loader<Grid14aStatus?>
     @State private var editing = false
     private let api: EmsApi
@@ -42,7 +43,7 @@ struct Grid14aCard: View {
 
     private func card(_ data: Grid14aStatus) -> some View {
         SectionCard("§14a / Steuerbox", trailing: {
-            if data.canEdit && !editing {
+            if data.canEdit && !model.readOnly && !editing {
                 Button("Quelle ändern") { editing = true }.font(.subheadline)
             }
         }) {
@@ -65,7 +66,7 @@ struct Grid14aCard: View {
                     if let saved { loader.set(saved) }
                 }
             }
-            if data.canEdit {
+            if data.canEdit && !model.readOnly {
                 Divider()
                 Grid14aTestSection(api: api, data: data) { loader.set($0) }
             } else if let line = Grid14a.testLine(data.test) {

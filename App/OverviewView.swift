@@ -31,25 +31,29 @@ struct OverviewView: View {
             if let status = lm.data, status.active {
                 ErrorNote(Grid14a.headline(status.active, status.signalState, status.limitW, status.testActive,
                                            status.source?.label) ?? "§14a-Begrenzung aktiv")
+                    .fullRow(maxWidth: nil)
             }
 
-            NowCard(loader: flow)
+            NowCard(loader: flow).card(weight: 3, twoColumnOrder: 1)
 
-            if let t = tariff.data { PriceCard(tariff: t, loader: tariff) }
+            if let t = tariff.data { PriceCard(tariff: t, loader: tariff).card(weight: 1, twoColumnOrder: 2) }
 
             EnergyBalanceCard(api: api, refreshTick: balanceTick)
+                .card(span: 2, weight: 4, twoColumnOrder: 5)
 
             let c = charge.data ?? nil
             if (c != nil && !(c?.points.isEmpty ?? true)) || (c == nil && charge.error != nil) {
                 ChargeSummaryCard(loader: charge, octopus: octopus, lm: lm.data)
                     .contentShape(Rectangle())
                     .onTapGesture(perform: onOpenCharging)
+                    .card(weight: 1.5, twoColumnOrder: 3)
             }
 
             // Günstige Zeiten: mit Regeln für alle, ohne Regeln nur für Admins zum Einrichten
             if FeatureFlags.isOn(model.features, PriceControls.feature), let pc = price.data ?? nil, pc.enabled,
                !pc.rules.isEmpty || (api.isAdmin && !pc.devices.isEmpty) {
                 PriceControlCard(api: api, data: pc, onSaved: { price.set($0) })
+                    .card(weight: 2, twoColumnOrder: 4)
             }
         }
         .polling(flow, every: 5)

@@ -64,12 +64,13 @@ struct EnergyBalanceCard: View {
                 ForEach(EnergyPeriod.allCases, id: \.self) { p in Text(p.label).tag(p) }
             }
             .pickerStyle(.segmented)
+            .frame(maxWidth: 480)
 
-            HStack {
+            HStack(spacing: 4) {
                 Button {
                     date = EnergySankey.shift(date, period, -1)
                 } label: {
-                    Image(systemName: "chevron.left").frame(width: 36, height: 36)
+                    Image(systemName: "chevron.left").frame(width: 44, height: 44).contentShape(Rectangle())
                 }
                 .accessibilityLabel("Zurück")
                 Spacer()
@@ -78,11 +79,12 @@ struct EnergyBalanceCard: View {
                 Button {
                     date = next
                 } label: {
-                    Image(systemName: "chevron.right").frame(width: 36, height: 36)
+                    Image(systemName: "chevron.right").frame(width: 44, height: 44).contentShape(Rectangle())
                 }
                 .disabled(EnergySankey.isFuture(next, period, today: today))
                 .accessibilityLabel("Weiter")
             }
+            .frame(maxWidth: 480)
             if EnergySankey.title(date, period, today: today) != EnergySankey.title(today, period, today: today) {
                 Button("Zurück zu heute") { date = today }.font(.subheadline)
             }
@@ -110,6 +112,7 @@ struct EnergyBalanceCard: View {
 }
 
 private struct BalanceContent: View {
+    @Environment(\.dynamicTypeSize) private var type
     let summary: EnergySummary
 
     private func total(_ k: String) -> Double? { summary.totals[k] ?? nil }
@@ -120,20 +123,25 @@ private struct BalanceContent: View {
             ErrorNote("Unvollständig: \(c.percent) % des Zeitraums aufgezeichnet, "
                 + "\(Fmt.hours(c.missingHours)) fehlen. Die Werte gelten nur für die aufgezeichnete Zeit.")
         }
-        Grid(horizontalSpacing: 10, verticalSpacing: 10) {
-            GridRow {
-                StatTile(label: "PV-Ertrag", value: Fmt.kwh(total("pv")), accent: EmsColor.amber)
-                StatTile(label: "Verbrauch", value: Fmt.kwh(total("consumption")), accent: EmsColor.blue)
-            }
-            GridRow {
-                StatTile(label: "Netzbezug", value: Fmt.kwh(total("grid_import")), accent: EmsColor.red)
-                StatTile(label: "Einspeisung", value: Fmt.kwh(total("grid_export")), accent: EmsColor.green)
-            }
+        TileRow {
+            StatTile(label: "PV-Ertrag", value: Fmt.kwh(total("pv")), accent: EmsColor.amber)
+            StatTile(label: "Verbrauch", value: Fmt.kwh(total("consumption")), accent: EmsColor.blue)
+            StatTile(label: "Netzbezug", value: Fmt.kwh(total("grid_import")), accent: EmsColor.red)
+            StatTile(label: "Einspeisung", value: Fmt.kwh(total("grid_export")), accent: EmsColor.green)
         }
 
-        Text("Energiefluss").font(.subheadline.weight(.semibold)).padding(.top, 4)
-        SankeyDiagram(summary: s)
+        // Breite Karte: Kennzahlen neben dem Diagramm, sonst darunter
+        PairLayout(minWidth: 680 * Adaptive.typeFactor(type), leading: 0.62) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Energiefluss").font(.subheadline.weight(.semibold)).padding(.top, 4)
+                SankeyDiagram(summary: s)
+            }
+            VStack(alignment: .leading, spacing: 8) { figures(s) }
+        }
+    }
 
+    @ViewBuilder
+    private func figures(_ s: EnergySummary) -> some View {
         let cons = total("consumption") ?? 0
         if cons > 0 {
             let by = EnergySankey.consumptionBySource(s.flows)
@@ -155,17 +163,30 @@ private struct BalanceContent: View {
 /// Endverbrauchern (breakdown) kommt eine dritte Spalte dazu, Rest grau "nicht zugeordnet".
 private struct SankeyDiagram: View {
     let summary: EnergySummary
+    /// Beschriftung wächst mit der Systemschrift, begrenzt, damit das Diagramm lesbar bleibt
+    @ScaledMetric(relativeTo: .caption) private var typeScale: CGFloat = 1
+
+    private func layout(_ height: Double, _ scale: Double) -> EnergySankey.Layout? {
+        EnergySankey.layout(summary.flows, height: height, pad: 8, gap: 12, labelH: 32 * scale, breakdown: summary.breakdown)
+    }
 
     var body: some View {
         let rows = EnergySankey.maxColumn(summary.flows, summary.breakdown)
-        let height = Double(max(260, rows * 40 + 16))
-        if let layout = EnergySankey.layout(summary.flows, height: height, pad: 8, gap: 12, labelH: 32,
-                                            breakdown: summary.breakdown) {
-            Canvas { ctx, size in SankeyPainter(layout: layout).draw(&ctx, size: size) }
-                .frame(height: height)
-                .frame(maxWidth: .infinity)
+        let scale = Double(min(max(typeScale, 1), 1.5))
+        let minHeight = max(260, Double(rows) * 40 * scale + 16)
+        if let layout = layout(minHeight, scale) {
+            // Proportional: breitere Karte, höheres Diagramm
+            ProportionalHeight(ratio: 0.55, minHeight: minHeight, maxHeight: max(minHeight, 420)) {
+                Canvas { ctx, size in
+                    // Luft für die größere Schrift oben und unten
+                    let inset = 14 * (scale - 1)
+                    guard let fitted = self.layout(Double(size.height) - 2 * inset, scale) else { return }
+                    ctx.translateBy(x: 0, y: inset)
+                    SankeyPainter(layout: fitted, scale: scale).draw(&ctx, size: size)
+                }
                 .accessibilityElement()
                 .accessibilityLabel(Self.describe(layout))
+            }
             Muted("\(Fmt.kwh(layout.totalKwh)) bewegt")
             if layout.devices.contains(where: \.unassigned) {
                 Muted("Grau „nicht zugeordnet“: keinem einzelnen Gerät zuzuordnen, weil die Messung je Gerät fehlt.")
@@ -189,14 +210,16 @@ private struct SankeyDiagram: View {
 
 private struct SankeyPainter {
     let layout: EnergySankey.Layout
+    let scale: Double
     private let nodeW = 10.0
 
     func draw(_ ctx: inout GraphicsContext, size: CGSize) {
         let threeColumns = !layout.devices.isEmpty
-        let narrow = size.width < 420
-        // Mit Endverbrauchern: links nur Quellen (kurz), rechts Gerätenamen (länger)
-        let sideL: Double = threeColumns ? (narrow ? 72 : 96) : (narrow ? 84 : 112)
-        let sideR: Double = threeColumns ? (narrow ? 96 : 128) : sideL
+        // Platz für die Beschriftung: so breit wie der längste Name, höchstens ein Teil der Breite
+        let width = Double(size.width)
+        let rightNodes = threeColumns ? layout.devices.map { ($0.label, $0.kwh) } : layout.right.map { ($0.label, $0.kwh) }
+        let sideL = min(labelWidth(layout.left.map { ($0.label, $0.kwh) }, ctx) + 10, width * 0.28)
+        let sideR = min(labelWidth(rightNodes, ctx) + 10, width * 0.36)
         let xLeft = sideL
         let xRight = Double(size.width) - sideR - nodeW
         // Mitte weiter links, damit ihre Beschriftung vor der rechten Spalte Platz hat
@@ -242,6 +265,17 @@ private struct SankeyPainter {
         }
     }
 
+    private var labelFont: Font { .system(size: 12 * scale) }
+    private var valueFont: Font { .system(size: 13 * scale, weight: .semibold) }
+
+    private func labelWidth(_ nodes: [(String, Double)], _ ctx: GraphicsContext) -> Double {
+        let big = CGSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
+        return nodes.map { name, kwh in
+            max(Double(ctx.resolve(Text(name).font(labelFont)).measure(in: big).width),
+                Double(ctx.resolve(Text(Fmt.kwh(kwh)).font(valueFont)).measure(in: big).width))
+        }.max() ?? 0
+    }
+
     private func band(_ ctx: inout GraphicsContext, _ x0: Double, _ x1: Double, _ y0: Double, _ y1: Double,
                       _ h: Double, _ color: Color) {
         let xm = (x0 + x1) / 2
@@ -268,11 +302,11 @@ private struct SankeyPainter {
         ctx.fill(Path(CGRect(x: x, y: y, width: nodeW, height: h)), with: .color(color))
         let gap = 6.0
         let width = max(maxWidth, 1)
-        var labelFont = Font.system(size: 12)
+        var labelFont = self.labelFont
         if italic { labelFont = labelFont.italic() }
         let label = ctx.resolve(Text(fit(labelText, width: width, font: labelFont, ctx: ctx)).font(labelFont)
             .foregroundColor(labelColor))
-        let value = ctx.resolve(Text(Fmt.kwh(kwh)).font(.system(size: 13, weight: .semibold)).foregroundColor(valueColor))
+        let value = ctx.resolve(Text(Fmt.kwh(kwh)).font(valueFont).foregroundColor(valueColor))
         let big = CGSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
         let ls = label.measure(in: big)
         let vs = value.measure(in: big)

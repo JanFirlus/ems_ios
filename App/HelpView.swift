@@ -88,16 +88,16 @@ struct HelpView: View {
         let q = query.trimmingCharacters(in: .whitespaces)
         if let data = index.data {
             if !q.isEmpty {
-                HelpSearchResults(api: api, query: q, onOpen: open)
+                HelpSearchResults(api: api, query: q, onOpen: open).fullRow()
             } else if let current {
-                HelpPageView(api: api, id: current, onOpen: open).id(current)
+                HelpPageView(api: api, id: current, onOpen: open).id(current).fullRow()
             } else {
                 HelpToc(index: data, onOpen: open)
             }
         } else if let error = index.error {
-            ErrorNote("Hilfe konnte nicht geladen werden: \(error). Ältere EMS-Versionen haben noch keine Hilfe.")
+            ErrorNote("Hilfe konnte nicht geladen werden: \(error). Ältere EMS-Versionen haben noch keine Hilfe.").fullRow(maxWidth: nil)
         } else {
-            Muted("Wird geladen …")
+            Muted("Wird geladen …").fullRow()
         }
     }
 
@@ -118,7 +118,7 @@ private struct HelpToc: View {
     let onOpen: (String) -> Void
 
     var body: some View {
-        if index.sections.isEmpty { Muted("Keine Hilfeseiten vorhanden.") }
+        if index.sections.isEmpty { Muted("Keine Hilfeseiten vorhanden.").fullRow() }
         ForEach(Array(index.sections.enumerated()), id: \.offset) { _, section in
             SectionCard(section.title) {
                 ForEach(section.pages, id: \.id) { page in
@@ -139,6 +139,7 @@ private struct HelpToc: View {
                     .buttonStyle(.plain)
                 }
             }
+            .card(weight: Double(section.pages.count) + 1)
         }
     }
 }
@@ -254,7 +255,7 @@ private struct MarkdownBlocks: View {
             return AnyView(VStack(alignment: .leading, spacing: 4) {
                 ForEach(Array(items.enumerated()), id: \.offset) { i, item in
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(ordered ? "\(i + 1)." : "•").font(.subheadline).frame(width: 22, alignment: .leading)
+                        Text(ordered ? "\(i + 1)." : "•").font(.subheadline).frame(minWidth: 22, alignment: .leading)
                         inline(item).font(.subheadline)
                     }
                 }

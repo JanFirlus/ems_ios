@@ -1,0 +1,28 @@
+# Projekt mit Oberflächentests: `xcodegen generate --spec project.uitests.yml`.
+# Getrennt von project.yml, damit App-Build, Signierung und TestFlight das Test-Target nie sehen.
+include:
+  - project.yml
+
+targets:
+  EMSUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - UITests
+    dependencies:
+      - target: EMS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.firlus.ems.uitests
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  EMSUITests:
+    build:
+      targets:
+        EMS: [test]
+        EMSUITests: [test]
+    test:
+      targets:
+        - EMSUITests

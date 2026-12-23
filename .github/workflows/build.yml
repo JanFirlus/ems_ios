@@ -15,7 +15,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 30
     env:
-      EMS_DEMO_URL: ${{ vars.EMS_DEMO_URL }}
+      EMS_DEMO_URL: ${{ vars.EMS_DEMO_URL || 'https://ems-demo.webservice-firlus.de' }}
       EMS_DEMO_USER: ${{ vars.EMS_DEMO_USER || 'demo' }}
       EMS_DEMO_PASSWORD: ${{ vars.EMS_DEMO_PASSWORD || 'demo' }}
     steps:
