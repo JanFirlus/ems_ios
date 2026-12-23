@@ -166,21 +166,27 @@ private struct SankeyDiagram: View {
     /// Beschriftung wächst mit der Systemschrift, begrenzt, damit das Diagramm lesbar bleibt
     @ScaledMetric(relativeTo: .caption) private var typeScale: CGFloat = 1
 
-    private func layout(_ height: Double, _ scale: Double) -> EnergySankey.Layout? {
-        EnergySankey.layout(summary.flows, height: height, pad: 8, gap: 12, labelH: 40 * scale, breakdown: summary.breakdown)
+    /// labelH: Platz je Beschriftung, 32 für Name und Wert, 42 wenn ein Name zwei Zeilen braucht
+    private func layout(_ height: Double, _ scale: Double, labelH: Double = 32) -> EnergySankey.Layout? {
+        EnergySankey.layout(summary.flows, height: height, pad: 8, gap: 12, labelH: labelH * scale,
+                            breakdown: summary.breakdown)
     }
 
     var body: some View {
         let rows = EnergySankey.maxColumn(summary.flows, summary.breakdown)
         let scale = Double(min(max(typeScale, 1), 1.5))
-        let minHeight = max(260, Double(rows) * 40 * scale + 36)
+        let minHeight = max(260, Double(rows) * 42 * scale + 36)
         if let layout = layout(minHeight, scale) {
             // Proportional: breitere Karte, höheres Diagramm
             ProportionalHeight(ratio: 0.55, minHeight: minHeight, maxHeight: max(minHeight, 420)) {
                 Canvas { ctx, size in
                     // Luft für zweizeilige Namen und größere Schrift am Rand
                     let inset = 10 + 14 * (scale - 1)
-                    guard let fitted = self.layout(Double(size.height) - 2 * inset, scale) else { return }
+                    let height = Double(size.height) - 2 * inset
+                    guard var fitted = self.layout(height, scale) else { return }
+                    if SankeyPainter(layout: fitted, scale: scale).wrapsNames(ctx, width: Double(size.width)) {
+                        fitted = self.layout(height, scale, labelH: 42) ?? fitted
+                    }
                     ctx.translateBy(x: 0, y: inset)
                     SankeyPainter(layout: fitted, scale: scale).draw(&ctx, size: size)
                 }
@@ -217,9 +223,8 @@ private struct SankeyPainter {
         let threeColumns = !layout.devices.isEmpty
         // Platz für die Beschriftung: so breit wie der längste Name, höchstens ein Teil der Breite
         let width = Double(size.width)
-        let rightNodes = threeColumns ? layout.devices.map { ($0.label, $0.kwh) } : layout.right.map { ($0.label, $0.kwh) }
         let sideL = min(labelWidth(layout.left.map { ($0.label, $0.kwh) }, ctx) + 10, width * 0.28)
-        let sideR = min(labelWidth(rightNodes, ctx) + 10, width * 0.4)
+        let sideR = min(labelWidth(rightNodes, ctx) + 10, width * Self.rightShare)
         let xLeft = sideL
         let xRight = Double(size.width) - sideR - nodeW
         // Mitte weiter links, damit ihre Beschriftung vor der rechten Spalte Platz hat
@@ -263,6 +268,20 @@ private struct SankeyPainter {
                  valueColor: d.unassigned ? EmsColor.muted : EmsColor.onBackground,
                  italic: d.unassigned)
         }
+    }
+
+    private static let rightShare = 0.4
+    private var rightNodes: [(String, Double)] {
+        layout.devices.isEmpty ? layout.right.map { ($0.label, $0.kwh) } : layout.devices.map { ($0.label, $0.kwh) }
+    }
+
+    /// Passt rechts ein Name auch verkleinert nicht in eine Zeile?
+    func wrapsNames(_ ctx: GraphicsContext, width: Double) -> Bool {
+        let big = CGSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
+        let longest = rightNodes.map { name, _ in
+            Double(ctx.resolve(Text(name).font(.system(size: 10 * scale))).measure(in: big).width)
+        }.max() ?? 0
+        return longest > width * Self.rightShare - 8
     }
 
     private var labelFont: Font { .system(size: 12 * scale) }

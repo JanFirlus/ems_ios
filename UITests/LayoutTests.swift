@@ -50,8 +50,19 @@ final class LayoutTests: XCTestCase {
         create.tap()
         XCTAssertTrue(app.staticTexts["Neue Abfahrt"].waitForExistence(timeout: 5))
         settle()
-        app.buttons["Sa"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["Sa"].firstMatch.isSelected)
+        let saturday = app.buttons["Sa"].firstMatch
+        saturday.tap()
+        settle()
+        if !saturday.isSelected {
+            let before = saturday.debugDescription
+            app.buttons["So"].firstMatch.tap()
+            settle()
+            let sunday = app.buttons["So"].firstMatch.isSelected
+            saturday.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            settle()
+            XCTFail("Samstag nach dem Tippen nicht gewählt. So: \(sunday), Sa zweiter Versuch: \(saturday.isSelected) "
+                + before.replacingOccurrences(of: "\n", with: " | "))
+        }
         try capture("abfahrt")
         rotate(.landscapeLeft)
         XCTAssertTrue(app.staticTexts["Neue Abfahrt"].exists, "Formular nach dem Drehen weg")

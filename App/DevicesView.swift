@@ -97,6 +97,7 @@ struct DevicesView: View {
                     Muted([e.at.map { Fmt.time($0) }, e.text].compactMap { $0 }.joined(separator: " "))
                 }
             }
+            .fullRow(maxWidth: nil)
         }
         // Jeder Zweig bleibt als Block zusammen, mehrere Zweige stehen in breiten Fenstern nebeneinander
         ForEach(Self.branches(tree.root)) { branch in
