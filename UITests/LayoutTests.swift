@@ -178,7 +178,18 @@ final class LayoutTests: XCTestCase {
             XCUIDevice.shared.orientation = landscape ? .portrait : .landscapeRight
             settle()
         }
-        XCTFail("Fenster dreht nicht nach \(landscape ? "quer" : "hoch"): \(app.frame)")
+        // Dreht eine Apple-App hier auch nicht, liegt es am Simulator und nicht an der App
+        shot("drehung-\(landscape ? "quer" : "hoch")-1")
+        let frame = app.frame
+        XCUIDevice.shared.orientation = orientation
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        safari.launch()
+        settle()
+        let reference = safari.frame
+        shot("drehung-\(landscape ? "quer" : "hoch")-2")
+        app.activate()
+        settle()
+        XCTFail("Fenster dreht nicht nach \(landscape ? "quer" : "hoch"): \(frame), Safari: \(reference), nach Rückkehr: \(app.frame)")
     }
 
     private func capture(_ name: String) throws {
