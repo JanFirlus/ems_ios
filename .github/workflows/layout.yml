@@ -4,7 +4,7 @@ name: Layout-Tests
 # Screenshots liegen als Artefakt am Lauf.
 on:
   pull_request:
-    paths: ["App/**", "Legal/**", "UITests/**", "tools/mock*/**", "tools/mock_ems.py", "project*.yml", ".github/workflows/layout.yml"]
+    paths: ["App/**", "Legal/**", "Resources/**", "UITests/**", "tools/mock*/**", "tools/mock_ems.py", "project*.yml", ".github/workflows/layout.yml"]
   workflow_dispatch:
 
 permissions:
