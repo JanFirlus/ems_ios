@@ -8,7 +8,9 @@ extension AppTab {
         case .charging: return "Laden"
         case .heating: return "Heizung"
         case .devices: return "Geräte"
+        #if AI_ASSISTANT
         case .assistant: return "KI"
+        #endif
         case .account: return "Konto"
         }
     }
@@ -19,7 +21,9 @@ extension AppTab {
         case .charging: return "ev.charger"
         case .heating: return "thermometer.medium"
         case .devices: return "square.grid.2x2"
+        #if AI_ASSISTANT
         case .assistant: return "bubble.left.and.bubble.right"
+        #endif
         case .account: return "person.crop.circle"
         }
     }

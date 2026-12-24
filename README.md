@@ -26,6 +26,9 @@ REST-API des EMS (`/api/v1/...`), im LAN oder über einen Reverse-Proxy.
   - `Logic/` – 1:1-Port von `ems-android/app/src/main/java/de/firlus/ems/data/*.kt`, gleiche Texte wie App und Web.
   - `API/EmsApi.swift` – `actor`; Access-Token nur im Speicher, parallele Requests teilen sich einen Refresh,
     bei 401 einmal wiederholen, abgelehnter Refresh-Token meldet ab.
+  - `API/AssistantConsentApi.swift` – Zustimmung zum KI-Assistenten, einzige Stelle mit Pfaden und Feldnamen dieser
+    Schnittstelle. `Logic/AssistantChat.swift` ist der einzige Weg zum Chat und sendet nur mit gültiger Zustimmung;
+    ein EMS ohne diese Schnittstelle (404) lässt den Assistenten gesperrt.
   - `API/SessionStore.swift` – Refresh-Token im Schlüsselbund (`AfterFirstUnlockThisDeviceOnly`), nie das Passwort.
 - `App/` – SwiftUI-App (iOS 17+), eine App für iPhone und iPad.
   - `Adaptive.swift` – gemeinsames Layout: Karten in 1 bis 4 Spalten je nach Fensterbreite und Schriftgröße.
@@ -33,6 +36,12 @@ REST-API des EMS (`/api/v1/...`), im LAN oder über einen Reverse-Proxy.
   - `Navigation.swift` – Seitenleiste ab 700 pt Fensterbreite, darunter Tab-Leiste.
 - `Legal/` – Rechtstexte als Markdown, siehe unten.
 - `project.yml` – XcodeGen; das `.xcodeproj` wird nicht eingecheckt.
+
+## KI-Assistent
+
+`EMS_AI_ASSISTANT` in `project.yml` legt beim Bauen fest, ob die App den KI-Assistenten enthält. Standard ist `NO`: kein Bereich
+„KI“, keine Zustimmung im Konto, kein Schalter unter „Funktionen“ und keine Hilfeseite. EMS und Weboberfläche sind davon nicht
+betroffen. Zum Testen `xcodebuild … EMS_AI_ASSISTANT=YES`. Die Layout-Tests prüfen beide Zustände.
 
 ## Bauen
 

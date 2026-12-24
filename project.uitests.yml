@@ -16,6 +16,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: de.firlus.ems.uitests
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: YES
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) $(EMS_AI_CONDITION_$(EMS_AI_ASSISTANT))"
 
 schemes:
   EMSUITests:

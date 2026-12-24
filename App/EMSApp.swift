@@ -29,8 +29,10 @@ final class AppModel {
     var features: Features?
     /// Bereich Heizung eingerichtet (GET /api/v1/heating/configured), nil = unbekannt -> Tab zeigen.
     private(set) var heatingConfigured: Bool?
-    /// Chatverlauf überlebt Tab-Wechsel, nicht aber das Abmelden.
-    var chat = ChatState()
+    /// KI-Assistent mit Zustimmung und Gespräch: überlebt Tab-Wechsel, nicht aber das Abmelden.
+    #if AI_ASSISTANT
+    private(set) var assistant: AssistantChat
+    #endif
     /// Offene Hilfe (Kontext = Bereich, aus dem "?" gedrückt wurde).
     var help: HelpRequest?
     /// Offener Rechtstext, auch ohne Anmeldung.
@@ -48,6 +50,13 @@ final class AppModel {
     /// Angemeldet an der mitgelieferten Demo: alles ansehen, nichts ändern.
     var readOnly: Bool { loggedIn && demo != nil && store.serverUrl == demo?.url }
 
+    /// Funktion des EMS, die diese App nicht enthält: weder als Schalter noch in der Hilfe zeigen.
+    #if AI_ASSISTANT
+    static let excludedFeature: String? = nil
+    #else
+    static let excludedFeature: String? = FeatureFlags.assistant
+    #endif
+
     init(store base: SessionStore = KeychainSessionStore()) {
         let demo = Demo.configured()
         let store = DemoAwareStore(base, demoUrl: demo?.url)
@@ -57,6 +66,9 @@ final class AppModel {
         let relay = LogoutRelay()
         api = EmsApi(store: store, transport: DemoReadOnlyTransport(base: URLSessionTransport(), demoUrl: demo?.url),
                      onLoggedOut: { relay.fire() })
+        #if AI_ASSISTANT
+        assistant = AssistantChat(api: api)
+        #endif
         relay.model = self
     }
 
@@ -87,7 +99,10 @@ final class AppModel {
         demoInfo = nil
         release = nil
         heatingConfigured = nil
-        chat = ChatState()
+        #if AI_ASSISTANT
+        assistant.discardConversation()
+        assistant = AssistantChat(api: api)
+        #endif
         help = nil
     }
 
@@ -130,7 +145,10 @@ final class LogoutRelay: @unchecked Sendable {
 }
 
 enum AppTab: Hashable {
-    case overview, charging, heating, devices, assistant, account
+    case overview, charging, heating, devices, account
+    #if AI_ASSISTANT
+    case assistant
+    #endif
 }
 
 struct HelpRequest: Identifiable {
@@ -171,13 +189,21 @@ struct MainView: View {
         FeatureFlags.isOn(model.features, FeatureFlags.heating) && model.heatingConfigured != false
     }
 
+    #if AI_ASSISTANT
     /// In der Demo gibt es keine Anfragen an einen KI-Anbieter.
     private var showAssistant: Bool {
         FeatureFlags.isOn(model.features, FeatureFlags.assistant) && !model.readOnly
     }
+    #endif
 
     private var tabs: [AppTab] {
-        [.overview, .charging] + (showHeating ? [.heating] : []) + [.devices] + (showAssistant ? [.assistant] : []) + [.account]
+        var list: [AppTab] = [.overview, .charging]
+        if showHeating { list.append(.heating) }
+        list.append(.devices)
+        #if AI_ASSISTANT
+        if showAssistant { list.append(.assistant) }
+        #endif
+        return list + [.account]
     }
 
     var body: some View {
@@ -194,7 +220,9 @@ struct MainView: View {
             HelpView(api: model.api, context: request.context)
         }
         .onChange(of: showHeating) { _, shown in if !shown && tab == .heating { tab = .overview } }
+        #if AI_ASSISTANT
         .onChange(of: showAssistant) { _, on in if !on && tab == .assistant { tab = .overview } }
+        #endif
         .task {
             await model.loadFeatures()
             await model.loadHeatingConfigured()
@@ -271,11 +299,13 @@ struct MainView: View {
             page(.devices, title: "Geräte", help: HelpContext.devices, tabBar: tabBar) {
                 DevicesView(api: model.api)
             }
+            #if AI_ASSISTANT
             if showAssistant {
                 page(.assistant, title: "Assistent", help: HelpContext.assistant, tabBar: tabBar) {
-                    AssistantView(api: model.api)
+                    AssistantView()
                 }
             }
+            #endif
             page(.account, title: "Konto", help: HelpContext.account, tabBar: tabBar) {
                 AccountView(api: model.api)
             }

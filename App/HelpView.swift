@@ -86,11 +86,14 @@ struct HelpView: View {
     @ViewBuilder
     private var content: some View {
         let q = query.trimmingCharacters(in: .whitespaces)
-        if let data = index.data {
+        if let all = index.data {
+            // Funktionen, die diese App nicht enthält, auch in der Hilfe weglassen
+            let data = all.hiding(context: AppModel.excludedFeature)
+            let hidden = AppModel.excludedFeature.flatMap { all.contexts[$0] }.map { [$0] } ?? []
             if !q.isEmpty {
-                HelpSearchResults(api: api, query: q, onOpen: open).fullRow()
+                HelpSearchResults(api: api, query: q, hidden: hidden, onOpen: open).fullRow()
             } else if let current {
-                HelpPageView(api: api, id: current, onOpen: open).id(current).fullRow()
+                HelpPageView(api: api, id: current, hidden: hidden, onOpen: open).id(current).fullRow()
             } else {
                 HelpToc(index: data, onOpen: open)
             }
@@ -147,6 +150,7 @@ private struct HelpToc: View {
 private struct HelpSearchResults: View {
     let api: EmsApi
     let query: String
+    let hidden: [String]
     let onOpen: (String) -> Void
     @State private var result: HelpSearch?
     @State private var error: String?
@@ -154,7 +158,7 @@ private struct HelpSearchResults: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let error { ErrorNote(error) }
-            if let hits = result?.results {
+            if let hits = result?.results.filter({ !hidden.contains($0.id) }) {
                 if hits.isEmpty {
                     Muted("Nichts gefunden. Andere Begriffe versuchen oder im Inhaltsverzeichnis schauen.")
                 }
@@ -194,6 +198,7 @@ private struct HelpSearchResults: View {
 private struct HelpPageView: View {
     let api: EmsApi
     let id: String
+    let hidden: [String]
     let onOpen: (String) -> Void
     @State private var page: HelpPage?
     @State private var error: String?
@@ -205,11 +210,12 @@ private struct HelpPageView: View {
             } else if let p = page {
                 Muted(p.section)
                 Text(p.title).font(.title2.weight(.semibold))
-                MarkdownBlocks(blocks: HelpMarkdown.parse(p.markdown), hidden: p.hiddenLinks)
-                if !p.related.isEmpty {
+                MarkdownBlocks(blocks: HelpMarkdown.parse(p.markdown), hidden: p.hiddenLinks + hidden)
+                let related = p.related.filter { !hidden.contains($0.id) }
+                if !related.isEmpty {
                     Divider()
                     Text("Siehe auch").font(.headline)
-                    ForEach(p.related, id: \.id) { r in
+                    ForEach(related, id: \.id) { r in
                         Button(r.title) { onOpen(r.id) }
                             .foregroundStyle(EmsColor.primary)
                     }

@@ -28,6 +28,10 @@ jobs:
           - { id: ipad-mini, device: "iPad mini (A17 Pro)" }
           - { id: ipad-11, device: "iPad Pro 11-inch (M4)" }
           - { id: ipad-13, device: "iPad Pro 13-inch (M4)" }
+          # App mit KI-Assistent (EMS_AI_ASSISTANT = YES), ausgeliefert wird vorerst ohne
+          - { id: ki-iphone-klein, device: "iPhone SE (3rd generation)", ai: "YES" }
+          - { id: ki-iphone-standard, device: "iPhone 16", ai: "YES" }
+          - { id: ki-ipad-11, device: "iPad Pro 11-inch (M4)", ai: "YES" }
     steps:
       - uses: actions/checkout@v4
 
@@ -51,12 +55,19 @@ jobs:
         run: |
           set -o pipefail
           run() {
+            local name=$1; shift
             xcodebuild test -project EMS.xcodeproj -scheme EMSUITests \
-              -destination "id=$UDID" -resultBundlePath "$1.xcresult" "$2" \
-              EMS_DEMO_URL="http://localhost:8099" \
+              -destination "id=$UDID" -resultBundlePath "$name.xcresult" "$@" \
+              EMS_DEMO_URL="http://localhost:8099" EMS_AI_ASSISTANT="${{ matrix.ai || 'NO' }}" \
               | grep --line-buffered -E "error:|warning: .*App/|Test Case|Executed|\*\* " | grep --line-buffered -v "started"
           }
           failed=0
+          if [ "${{ matrix.ai }}" = YES ]; then
+            t=EMSUITests/LayoutTests
+            run hell "-only-testing:$t/testAssistantConsent" "-only-testing:$t/testAssistantLargeType" \
+              "-only-testing:$t/testOverflowTabSurvivesRotation" "-only-testing:$t/testDemoIsReadOnly"
+            exit
+          fi
           run hell -skip-testing:EMSUITests/LayoutTests/testDarkMode || failed=1
           xcrun simctl ui "$UDID" appearance dark
           run dunkel -only-testing:EMSUITests/LayoutTests/testDarkMode || failed=1
@@ -67,11 +78,13 @@ jobs:
         run: |
           mkdir -p shots
           for run in hell dunkel; do
+            [ -d $run.xcresult ] || continue
             xcrun xcresulttool export attachments --path $run.xcresult --output-path raw-$run
           done
           python3 - <<'PY'
-          import json, re, shutil
+          import json, os, re, shutil
           for raw in ("raw-hell/", "raw-dunkel/"):
+              if not os.path.exists(raw): continue
               for test in json.load(open(raw + "manifest.json")):
                   for a in test["attachments"]:
                       name = re.sub(r"_\d+_[0-9A-F-]{36}", "", a["suggestedHumanReadableName"])

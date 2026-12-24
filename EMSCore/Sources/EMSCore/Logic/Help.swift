@@ -10,6 +10,15 @@ public enum HelpContext {
     public static let account = "account"
 }
 
+public extension HelpIndex {
+    /// Ohne die Hilfeseite zu [context]; leere Abschnitte entfallen.
+    func hiding(context: String?) -> HelpIndex {
+        guard let context, let id = contexts[context] else { return self }
+        let kept = sections.map { HelpSection(title: $0.title, pages: $0.pages.filter { $0.id != id }) }
+        return HelpIndex(sections: kept.filter { !$0.pages.isEmpty }, contexts: contexts.filter { $0.value != id })
+    }
+}
+
 /// Kleiner Markdown-Leser für die Hilfeseiten, gleicher Umfang wie das Web (help.js):
 /// Überschriften, Absätze, Listen, Tabellen, Hinweise (>), Code.
 public enum HelpMarkdown {
