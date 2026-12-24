@@ -67,7 +67,9 @@ struct AccountView: View {
             if !model.readOnly { sessionsCard }
 
             // In der Demo gibt es keinen KI-Assistenten und damit nichts zu widerrufen
+            #if AI_ASSISTANT
             if !model.readOnly { PrivacyCard().card(weight: 1.5) }
+            #endif
 
             LegalCard().card(weight: 3)
 
@@ -139,17 +141,23 @@ struct AccountView: View {
         }
     }
 
+    #if AI_ASSISTANT
     private func loadConsent() async {
         if !model.readOnly { await model.assistant.reload() }
     }
+    #endif
 
     private func refresh() async {
         async let a: Void = me.reload()
         async let b: Void = sessions.reload()
         async let c: Void = health.reload()
         async let d: Void = model.loadFeatures()
+        #if AI_ASSISTANT
         async let e: Void = loadConsent()
         _ = await (a, b, c, d, e)
+        #else
+        _ = await (a, b, c, d)
+        #endif
     }
 }
 
@@ -166,7 +174,7 @@ private struct FeaturesCard: View {
         SectionCard("Funktionen") {
             Muted("Was dieses EMS nutzt. Abgeschaltetes verschwindet aus App und Dashboard, Zugangsdaten bleiben gespeichert.")
             ForEach(FeatureFlags.groups, id: \.0) { entry in
-                let items = features.features.filter { $0.group == entry.0 }
+                let items = features.features.filter { $0.group == entry.0 && $0.id != AppModel.excludedFeature }
                 if !items.isEmpty {
                     Text(entry.1).font(.subheadline.weight(.semibold)).padding(.top, 8)
                     ForEach(items, id: \.id) { f in

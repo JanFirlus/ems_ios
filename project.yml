@@ -21,6 +21,11 @@ settings:
     EMS_DEMO_URL: "https://ems-demo.webservice-firlus.de"
     EMS_DEMO_USER: "demo"
     EMS_DEMO_PASSWORD: "demo"
+    # KI-Assistent in der App. Nur zur Bauzeit: Bei NO wird der Code nicht mitgebaut, die App zeigt nichts davon.
+    # Erst auf YES stellen, wenn die Punkte in docs/rechtliches.md geklärt sind; danach neu bei Apple einreichen.
+    EMS_AI_ASSISTANT: "NO"
+    EMS_AI_CONDITION_YES: "AI_ASSISTANT"
+    EMS_AI_CONDITION_NO: ""
 
 targets:
   EMS:
@@ -72,4 +77,5 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         ENABLE_PREVIEWS: YES
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) $(EMS_AI_CONDITION_$(EMS_AI_ASSISTANT))"
         CODE_SIGN_STYLE: Automatic

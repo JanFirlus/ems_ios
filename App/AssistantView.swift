@@ -1,3 +1,5 @@
+// Nur mit EMS_AI_ASSISTANT = YES (project.yml)
+#if AI_ASSISTANT
 import EMSCore
 import SwiftUI
 
@@ -276,3 +278,4 @@ private struct Bubble: View {
         }
     }
 }
+#endif

@@ -42,7 +42,7 @@ Zustimmungstext bleibt richtig, die Datenschutztexte brauchen dann einen eigenen
 Überschrift „Nutzung externer KI-Dienste“, Schaltflächen „Zustimmen und KI-Assistent nutzen“ und „Ablehnen“. Den Text liefert das
 EMS; die Textversion muss mit dieser Änderung steigen.
 
-> Der KI-Assistent verwendet einen externen KI-Anbieter, den Ihr EMS-Betreiber mit eigenem Konto eingerichtet hat. Bei der Nutzung werden Ihre Anfragen, der bisherige Gesprächsverlauf sowie für die Beantwortung relevante Anlagen-, Verbrauchs-, Tarif- und Gerätedaten einschließlich Gerätenamen an diesen Anbieter übertragen.
+> Der KI-Assistent verwendet einen externen KI-Anbieter, den Ihr EMS-Betreiber mit eigenem Konto eingerichtet hat. Bei der Nutzung werden Ihre Anfragen, der bisherige Gesprächsverlauf sowie für die Beantwortung relevante Anlagen-, Verbrauchs-, Tarif- und Gerätedaten einschließlich Gerätenamen, Ladeständen, Zählerständen und Kontostand beim Stromanbieter an diesen Anbieter übertragen.
 >
 > Ihr EMS sendet KI-Anfragen direkt an den ausgewählten KI-Anbieter, nicht über Server von Webservice Firlus. Webservice Firlus stellt die Software mit dieser Schnittstelle bereit.
 >
@@ -78,4 +78,5 @@ Zusätzlich zu den Hinweisen zu Wanddisplay und Sprachaufnahme, die EMS Core sch
 
 ## Datenschutzerklärung
 
-Wortlaut: `Legal/datenschutz.md` Abschnitt 4, Absätze „KI-Assistent“ bis „Pflichten der Betreiber“.
+Wortlaut: `Legal/datenschutz.md` Abschnitt 4, Absätze „KI-Assistent im EMS“ bis „Pflichten der Betreiber“. „Verfügbarkeit in der App“ gilt nur für die Apps,
+im EMS selbst entfällt der Absatz.

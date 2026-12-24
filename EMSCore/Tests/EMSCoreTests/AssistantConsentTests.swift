@@ -319,3 +319,22 @@ final class AssistantConsentTests: XCTestCase {
         XCTAssertEqual(.failed("Störung"), chat.access)
     }
 }
+
+/// App ohne KI (EMS_AI_ASSISTANT = NO): Die Hilfeseite des Assistenten verschwindet, alles andere bleibt.
+final class HelpHidingTests: XCTestCase {
+    private let index = HelpIndex(
+        sections: [HelpSection(title: "Laden", pages: [HelpPageRef(id: "laden", title: "Laden")]),
+                   HelpSection(title: "Einstellungen", pages: [HelpPageRef(id: "assistent", title: "KI-Assistent")])],
+        contexts: ["charging": "laden", "assistant": "assistent", "settings/assistant": "assistent"])
+
+    func testHidesPageAndEmptySection() {
+        let shown = index.hiding(context: HelpContext.assistant)
+        XCTAssertEqual(["Laden"], shown.sections.map(\.title))
+        XCTAssertEqual(["charging": "laden"], shown.contexts)
+    }
+
+    func testKeepsEverythingOtherwise() {
+        XCTAssertEqual(index, index.hiding(context: nil))
+        XCTAssertEqual(index, index.hiding(context: "gibt-es-nicht"))
+    }
+}

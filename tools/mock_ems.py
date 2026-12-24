@@ -18,12 +18,15 @@ RECORDED = datetime.fromisoformat("2026-12-23T19:49:05+00:00")
 CONSENT_PATH = "/api/v1/assistant/consent"
 STAMP = re.compile(r'"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?)(Z|[+-]\d\d:\d\d)?"')
 FIXTURES = json.loads((Path(__file__).parent / "mock" / "fixtures.json").read_text(encoding="utf-8"))
+FIXTURES["/api/v1/help"]["sections"].append({"title": "Einstellungen", "pages": [
+    {"id": "assistent", "title": "KI-Assistent", "summary": "Fragen zu deinen Energiedaten stellen."}]})
+FIXTURES["/api/v1/help"]["contexts"]["assistant"] = "assistent"
 CONSENT_TEXT = {
     "text_version": "1", "title": "Nutzung externer KI-Dienste",
     "accept_label": "Zustimmen und KI-Assistent nutzen", "decline_label": "Ablehnen",
     # Wortlaut aus docs/ki-anbieter.md
     "paragraphs": [
-        "Der KI-Assistent verwendet einen externen KI-Anbieter, den Ihr EMS-Betreiber mit eigenem Konto eingerichtet hat. Bei der Nutzung werden Ihre Anfragen, der bisherige Gesprächsverlauf sowie für die Beantwortung relevante Anlagen-, Verbrauchs-, Tarif- und Gerätedaten einschließlich Gerätenamen an diesen Anbieter übertragen.",
+        "Der KI-Assistent verwendet einen externen KI-Anbieter, den Ihr EMS-Betreiber mit eigenem Konto eingerichtet hat. Bei der Nutzung werden Ihre Anfragen, der bisherige Gesprächsverlauf sowie für die Beantwortung relevante Anlagen-, Verbrauchs-, Tarif- und Gerätedaten einschließlich Gerätenamen, Ladeständen, Zählerständen und Kontostand beim Stromanbieter an diesen Anbieter übertragen.",
         "Ihr EMS sendet KI-Anfragen direkt an den ausgewählten KI-Anbieter, nicht über Server von Webservice Firlus. Webservice Firlus stellt die Software mit dieser Schnittstelle bereit.",
         "Der KI-Anbieter verarbeitet die Daten nach seinen Vertrags- und Datenschutzbedingungen, gegebenenfalls auch außerhalb der EU. Welche Bedingungen gelten, hängt vom Konto Ihres EMS-Betreibers ab. Ihr EMS-Betreiber wählt den Anbieter aus, schließt die nötigen Verträge und beantwortet Fragen zur Verarbeitung.",
         "Geben Sie keine vertraulichen Angaben und keine unnötigen personenbezogenen Daten ein, auch nicht über andere Personen.",

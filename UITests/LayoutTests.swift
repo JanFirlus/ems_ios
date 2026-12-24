@@ -19,7 +19,7 @@ final class LayoutTests: XCTestCase {
     func testAllScreensAsAdmin() throws {
         login()
         for (tab, name) in [("Übersicht", "uebersicht"), ("Laden", "laden"), ("Heizung", "heizung"), ("Geräte", "geraete"),
-                            ("KI", "assistent"), ("Konto", "konto")] {
+                            ("Konto", "konto")] {
             open(tab)
             try capture(name)
         }
@@ -65,7 +65,12 @@ final class LayoutTests: XCTestCase {
     /// Bereiche, die mit Tableiste unter „Mehr“ liegen, müssen den Wechsel zur Seitenleiste und zurück überstehen.
     func testOverflowTabSurvivesRotation() throws {
         login()
-        for (tab, marker) in [("Konto", "Angemeldet als"), ("KI", "Assistent")] {
+        #if AI_ASSISTANT
+        let pages = [("Konto", "Angemeldet als"), ("KI", "Assistent")]
+        #else
+        let pages = [("Konto", "Angemeldet als")]
+        #endif
+        for (tab, marker) in pages {
             open(tab)
             let page = tab == "KI" ? app.navigationBars[marker] : app.staticTexts[marker]
             XCTAssertTrue(page.waitForExistence(timeout: 10), "\(tab) nicht offen")
@@ -78,6 +83,33 @@ final class LayoutTests: XCTestCase {
         }
     }
 
+    #if !AI_ASSISTANT
+    /// Ohne EMS_AI_ASSISTANT gibt es die KI in der App nicht, auch wenn das EMS sie eingeschaltet hat.
+    func testAppWithoutAssistant() throws {
+        login()
+        open("Konto")
+        XCTAssertTrue(app.staticTexts["Funktionen"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Ladeabrechnung'")).firstMatch
+            .waitForExistence(timeout: 10))
+        checkNoAssistant("Konto")
+        XCTAssertFalse(app.staticTexts["Datenschutz"].exists)
+        app.buttons["Hilfe"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Laden: Seite 1"].waitForExistence(timeout: 10))
+        checkNoAssistant("Hilfe")
+        app.buttons["Fertig"].tap()
+        settle()
+        XCTAssertFalse(app.buttons["nav.KI"].exists)
+        XCTAssertFalse(app.tabBars.buttons["KI"].exists)
+        XCTAssertFalse(app.tabBars.buttons["Mehr"].exists, "Fünf Bereiche passen in die Tab-Leiste")
+    }
+
+    private func checkNoAssistant(_ place: String) {
+        let hits = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'KI-' OR label CONTAINS 'Assistent'"))
+        XCTAssertEqual(0, hits.count, "\(place): \(hits.firstMatch.exists ? hits.firstMatch.label : "")")
+    }
+    #endif
+
+    #if AI_ASSISTANT
     /// Zustimmung zum KI-Assistenten: ablehnen, zustimmen, fragen, Anbieter wechseln, widerrufen.
     func testAssistantConsent() throws {
         login()
@@ -87,10 +119,11 @@ final class LayoutTests: XCTestCase {
         XCTAssertTrue(title.waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["Beispielfirma A GmbH"].exists)
         XCTAssertFalse(input.exists, "Eingabe vor der Zustimmung")
+        try capture("ki-hinweis")
         tapWhenVisible(app.buttons["consent.decline"])
         XCTAssertTrue(app.staticTexts["KI-Assistent gesperrt"].waitForExistence(timeout: 5))
         XCTAssertFalse(input.exists, "Eingabe nach Ablehnung")
-        try capture("ki-abgelehnt")
+        shot("ki-abgelehnt-hoch-1")
         tapWhenVisible(app.buttons["consent.reconsider"])
         tapWhenVisible(app.buttons["consent.accept"])
         XCTAssertTrue(input.waitForExistence(timeout: 10), "Assistent nach Zustimmung gesperrt")
@@ -115,6 +148,15 @@ final class LayoutTests: XCTestCase {
         XCTAssertTrue(title.waitForExistence(timeout: 10))
         XCTAssertFalse(app.staticTexts["Antwort der Attrappe"].exists, "Gespräch nach Widerruf noch da")
     }
+
+    func testAssistantLargeType() throws {
+        login()
+        relaunchWithLargeType()
+        open("KI")
+        XCTAssertTrue(app.staticTexts["Nutzung externer KI-Dienste"].waitForExistence(timeout: 10))
+        try capture("gross-ki-hinweis")
+    }
+    #endif
 
     func testDemoIsReadOnly() throws {
         launch()
@@ -188,19 +230,20 @@ final class LayoutTests: XCTestCase {
 
     func testLargeType() throws {
         login()
+        relaunchWithLargeType()
+        try capture("gross-uebersicht")
+        open("Laden")
+        try capture("gross-laden")
+    }
+
+    // MARK: Hilfen
+
+    private func relaunchWithLargeType() {
         app.terminate()
         app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
         app.launch()
         XCTAssertTrue(app.staticTexts["Energiefluss"].firstMatch.waitForExistence(timeout: 20))
-        try capture("gross-uebersicht")
-        open("Laden")
-        try capture("gross-laden")
-        open("KI")
-        XCTAssertTrue(app.staticTexts["Nutzung externer KI-Dienste"].waitForExistence(timeout: 10))
-        try capture("gross-ki-hinweis")
     }
-
-    // MARK: Hilfen
 
     private func launch() {
         // Eigener Server über 127.0.0.1, die Demo über localhost: für die App zwei verschiedene Server

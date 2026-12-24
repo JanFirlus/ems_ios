@@ -37,6 +37,12 @@ REST-API des EMS (`/api/v1/...`), im LAN oder über einen Reverse-Proxy.
 - `Legal/` – Rechtstexte als Markdown, siehe unten.
 - `project.yml` – XcodeGen; das `.xcodeproj` wird nicht eingecheckt.
 
+## KI-Assistent
+
+`EMS_AI_ASSISTANT` in `project.yml` legt beim Bauen fest, ob die App den KI-Assistenten enthält. Standard ist `NO`: kein Bereich
+„KI“, keine Zustimmung im Konto, kein Schalter unter „Funktionen“ und keine Hilfeseite. EMS und Weboberfläche sind davon nicht
+betroffen. Zum Testen `xcodebuild … EMS_AI_ASSISTANT=YES`. Die Layout-Tests prüfen beide Zustände.
+
 ## Bauen
 
 Lokal (Mac mit Xcode 16):
