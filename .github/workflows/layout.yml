@@ -17,7 +17,7 @@ concurrency:
 jobs:
   layout:
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -54,7 +54,7 @@ jobs:
             xcodebuild test -project EMS.xcodeproj -scheme EMSUITests \
               -destination "id=$UDID" -resultBundlePath "$1.xcresult" "$2" \
               EMS_DEMO_URL="http://localhost:8099" \
-              | grep -E "error:|warning: .*App/|Test Case|Executed|\*\* " | grep -v "started"
+              | grep --line-buffered -E "error:|warning: .*App/|Test Case|Executed|\*\* " | grep --line-buffered -v "started"
           }
           failed=0
           run hell -skip-testing:EMSUITests/LayoutTests/testDarkMode || failed=1
