@@ -26,7 +26,8 @@ final class WatchLink {
         let session = WCSession.default
         let active = session.activationState == .activated
         paired = active && session.isPaired
-        installed = active && session.isWatchAppInstalled
+        // Erreichbar heißt, die Uhren-App läuft dort. Das iPhone kennt ihre Installation manchmal erst später.
+        installed = active && (session.isWatchAppInstalled || session.isReachable)
     }
 
     nonisolated static func send(_ login: WatchLogin) async throws -> WatchLoginReply {
@@ -62,6 +63,7 @@ final class WatchLink {
 
         func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) { changed() }
         func sessionWatchStateDidChange(_ session: WCSession) { changed() }
+        func sessionReachabilityDidChange(_ session: WCSession) { changed() }
         func sessionDidBecomeInactive(_ session: WCSession) { changed() }
         /// Nutzer hat die Uhr gewechselt: mit der neuen verbinden.
         func sessionDidDeactivate(_ session: WCSession) { session.activate() }
