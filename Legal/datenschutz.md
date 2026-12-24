@@ -1,12 +1,12 @@
-Fassung vom 23. Dezember 2026
+Fassung vom 24. Dezember 2026
 
 ## 1 Verantwortlicher und Kontakt
 
-Jan Niklas Firlus, handelnd unter Webservice Firlus\
+Jan Firlus, handelnd unter Webservice Firlus\
 Fricken Garten 22, 38539 Müden (Aller), Deutschland\
 info@webservice-firlus.de; Telefon: +49 1523 1383872
 
-Diese Erklärung betrifft die kostenlose Firlus EMS-Begleit-App für iPhone und iPad und die vom Anbieter tatsächlich betriebenen Zusatzangebote. Für die Verarbeitung in einem kundeneigenen EMS ist grundsätzlich der jeweilige Betreiber verantwortlich; rein persönliche oder familiäre Tätigkeiten können vom Anwendungsbereich der DSGVO ausgenommen sein. Bei betrieblichem Einsatz muss der Betreiber die Datenschutzpflichten gegenüber seinen Nutzern erfüllen. Webservice Firlus ist für eigene Verarbeitungen verantwortlich; bei weisungsgebundener Unterstützung eines Geschäftskunden kann eine Auftragsverarbeitung vorliegen.
+Diese Erklärung betrifft die kostenlose Firlus EMS-Begleit-App für iPhone und iPad sowie die öffentliche Demo, den Support und die öffentlich zugängliche Datenschutzerklärung. Kauf und Lizenz der EMS-Software sind nicht Gegenstand dieser Erklärung; über die Datenverarbeitung dabei informieren wir gesondert. Für die Verarbeitung in einem kundeneigenen EMS ist grundsätzlich der jeweilige Betreiber verantwortlich; rein persönliche oder familiäre Tätigkeiten können vom Anwendungsbereich der DSGVO ausgenommen sein. Bei betrieblichem Einsatz muss der Betreiber die Datenschutzpflichten gegenüber seinen Nutzern erfüllen. Webservice Firlus ist für eigene Verarbeitungen verantwortlich; bei weisungsgebundener Unterstützung eines Geschäftskunden kann eine Auftragsverarbeitung vorliegen.
 
 ## 2 Verbindung mit dem eigenen EMS
 
@@ -32,7 +32,7 @@ KI-Assistent: Wenn eingerichtet, übermittelt das EMS die eingegebenen Fragen un
 
 ## 5 Öffentliche Demo
 
-Die Demo ist ein separater Nur-Lese-Zugang zu einer Beispielanlage. Die Demo dient der Ansicht; es können keine Steuerbefehle, Regeländerungen oder Konfigurationsänderungen an realen oder simulierten Anlagen vorgenommen werden. Geben Sie keine persönlichen oder produktiven Zugangsdaten ein. Der Demo-Zugang arbeitet ausschließlich mit Beispieldaten. Die App meldet sich mit einer gemeinsamen, öffentlichen Kennung an. Dabei werden technisch erforderliche Verbindungsdaten (z. B. IP-Adresse und Zeitpunkt) und die Gerätebezeichnung verarbeitet. Zweck: Bereitstellung, Stabilität und Missbrauchsschutz, Art. 6 Abs. 1 Buchst. f DSGVO (berechtigtes Interesse an einer sicheren Demonstration).
+Die Demo ist ein separater Nur-Lese-Zugang zu einer Beispielanlage. Die Demo dient der Ansicht; es können keine Steuerbefehle, Regeländerungen oder Konfigurationsänderungen an realen oder simulierten Anlagen vorgenommen werden. Geben Sie keine persönlichen oder produktiven Zugangsdaten ein. Der Demo-Zugang arbeitet ausschließlich mit Beispieldaten. Die App meldet sich mit einer gemeinsamen, öffentlichen Kennung an. Dabei werden technisch erforderliche Verbindungsdaten (z. B. IP-Adresse und Zeitpunkt) und die Gerätebezeichnung verarbeitet. Die Gerätebezeichnung wird bei der Anmeldung übertragen, auf dem Demo-Server aber nicht gespeichert. Zweck: Bereitstellung, Stabilität und Missbrauchsschutz, Art. 6 Abs. 1 Buchst. f DSGVO (berechtigtes Interesse an einer sicheren Demonstration).
 
 Der Demo-Server läuft im Rechenzentrum Nürnberg der netcup GmbH, Emmy-Noether-Straße 10, 76131 Karlsruhe, die die Daten als Auftragsverarbeiter nach Art. 28 DSGVO für uns verarbeitet. Protokolliert werden nur technische Zugriffsdaten; sie werden nach spätestens 30 Tagen gelöscht.
 
@@ -48,7 +48,13 @@ Wenn Sie Kontakt aufnehmen, verarbeiten wir Namen, Kontaktdaten, Nachricht und f
 
 ## 8 Webseite, Endgerätezugriff und Speicherdauer
 
-Beim Aufruf der öffentlich zugänglichen Datenschutzerklärung fallen technisch erforderliche Verbindungsdaten an. Zweck ist der sichere Seitenbetrieb (Art. 6 Abs. 1 Buchst. f DSGVO). Für weitere Angaben gilt die aktuelle Website-Datenschutzerklärung des Anbieters: [Webservice Firlus](https://webservice-firlus.de/). Endgerätezugriffe, die zur ausdrücklich gewünschten App-Funktion unbedingt erforderlich sind, richten sich nach § 25 Abs. 2 TDDDG; andere einwilligungspflichtige Zugriffe nur nach vorheriger wirksamer Einwilligung. Die konkrete Speicherung auf dem kundeneigenen Server richtet sich nach dessen Konfiguration und Betreiberpflichten. Die gesetzlichen Auskunfts- und Löschpflichten bleiben unberührt.
+Beim Aufruf der öffentlich zugänglichen Datenschutzerklärung fallen technisch erforderliche Verbindungsdaten an. Zweck ist der sichere Seitenbetrieb (Art. 6 Abs. 1 Buchst. f DSGVO). Für weitere Angaben gilt die aktuelle Website-Datenschutzerklärung des Anbieters: [Webservice Firlus](https://webservice-firlus.de/). Endgerätezugriffe, die zur ausdrücklich gewünschten App-Funktion unbedingt erforderlich sind, richten sich nach § 25 Abs. 2 TDDDG; andere einwilligungspflichtige Zugriffe nur nach vorheriger wirksamer Einwilligung.
+
+Daten im eigenen EMS: Wie lange Daten im kundeneigenen EMS gespeichert bleiben, bestimmt und verantwortet dessen Betreiber. Webservice Firlus gibt dafür keine Aufbewahrungsfristen vor. Das EMS kann Daten nach voreingestellten Fristen löschen; welche Fristen sich ändern lassen, hängt von der eingesetzten Version ab. Energiedaten aus Kundenanlagen speichern wir nicht; ausgenommen sind Angaben, die Sie uns selbst für den Support senden (Abschnitt 7).
+
+Demo-Server und Webseite: Anmelde- und Zugriffsdaten (z. B. IP-Adresse und Zeitpunkt) löschen wir nach spätestens 30 Tagen. Beide liegen bei der netcup GmbH, die als Auftragsverarbeiter nach Art. 28 DSGVO für uns tätig ist (Anschrift in Abschnitt 5).
+
+Die gesetzlichen Auskunfts- und Löschpflichten bleiben unberührt.
 
 ## 9 Ihre Rechte
 

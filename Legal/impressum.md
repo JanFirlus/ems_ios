@@ -1,7 +1,7 @@
 ## Angaben gemäß § 5 DDG
 
 **Webservice Firlus**\
-Inhaber: Jan Niklas Firlus (Einzelunternehmer)\
+Inhaber: Jan Firlus (Einzelunternehmer)\
 Fricken Garten 22\
 38539 Müden (Aller)\
 Deutschland

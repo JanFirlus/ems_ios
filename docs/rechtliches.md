@@ -4,21 +4,30 @@ Grundlage sind Jans Dokumente „Firlus EMS“, Entwurf 0.9 vom 23.12.2026. Inte
 
 | Datei | Quelle |
 |---|---|
-| `Legal/nutzungsbedingungen.md` | 01 Lizenzbedingungen, ohne die Relay-Sätze in § 5 |
+| `Legal/nutzungsbedingungen.md` | 01 Lizenzbedingungen, auf App und Demo gekürzt (nichts zu Kauf und Lizenz des EMS) |
 | `Legal/datenschutz.md` | 03 App-Datenschutz, auf die iOS-App gekürzt und gegen den Code geprüft |
 | `Legal/sicherheit.md` | 04 Sicherheits- und Betriebshinweise, ohne internen Abschnitt 8 |
-| `Legal/impressum.md` | Android-App, Name wie in den Dokumenten |
+| `Legal/impressum.md` | Android-App, Name „Jan Firlus“ nach Jans Vorgabe vom 24.12.2026 |
 | `Legal/lizenzen.md`, `Legal/support.md` | für die App geschrieben |
 
 02 Servicevertrag und 05 Widerruf gehören nicht in die App: Sie sind vor Vertragsschluss per E-Mail oder PDF zu übergeben,
 und die App enthält keine Käufe.
 
-Jan hat alle Texte am 23.12.2026 freigegeben.
+Jan hat alle Texte am 23.12.2026 freigegeben. Die Speicherdauer in `datenschutz.md` Abschnitt 8 folgt Jans Vorgabe vom
+24.12.2026: EMS-Daten bestimmt der Betreiber, Demo-Server und Website höchstens 30 Tage.
+
+Die Texte beschränken sich auf App, Demo, Support und Website (Jan, 24.12.2026). Kauf, Lizenz, Lizenzserver und
+Vertragsdaten (bis ein Jahr nach Vertragsende, gesetzliche Aufbewahrungsfristen gehen vor) gehören in die Unterlagen zum EMS.
 
 ## Vor der Veröffentlichung offen
 
 - Demo-Server so einrichten, wie es in `datenschutz.md` Abschnitt 5 steht: netcup Nürnberg, nur technische Zugriffslogs,
-  Löschung nach höchstens 30 Tagen. Das gilt auch für die Gerätebezeichnung aus der Anmeldung.
+  Löschung nach höchstens 30 Tagen. Die Gerätebezeichnung aus der Anmeldung speichert er nicht (ems-stack PR 200).
+- Die 30 Tage gelten laut Abschnitt 8 für Demo-Server und Website.
+- `datenschutz.md` kündigt an, dass Käufer des EMS gesondert über Vertragsdaten und Lizenzserver informiert werden. Einen
+  solchen Text gibt es noch nicht. Er muss vor dem ersten EMS-Verkauf fertig sein.
+- „Energiedaten aus Kundenanlagen speichern wir nicht“ stimmt heute: Das Firmen-Monitoring ist nur geplant
+  (Jan, 24.12.2026). Vor dessen Start den Satz anpassen.
 - Öffentliche Datenschutz-URL, danach `LegalDoc.webURL` ergänzen.
 - `Resources/PrivacyInfo.xcprivacy` nennt nur den Zugriff auf UserDefaults (Grund CA92.1) und keine erhobenen Daten.
   Wegen der Demo-Protokolle vor dem Upload `NSPrivacyCollectedDataTypes` und die Angaben in App Store Connect prüfen.
