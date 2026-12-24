@@ -11,11 +11,19 @@ final class PairingTests: XCTestCase {
         let demo = app.buttons["login.demo"]
         XCTAssertTrue(demo.waitForExistence(timeout: 20))
         demo.tap()
-        let account = app.tabBars.buttons["Konto"]
-        XCTAssertTrue(account.waitForExistence(timeout: 20))
-        account.tap()
         let connect = app.buttons["watch.connect"]
-        let found = connect.waitForExistence(timeout: 30)
+        var found = false
+        // Nach der Installation dauert es, bis das iPhone die App auf der Uhr kennt
+        for _ in 0..<4 where !found {
+            let account = app.tabBars.buttons["Konto"]
+            XCTAssertTrue(account.waitForExistence(timeout: 20))
+            account.tap()
+            found = connect.waitForExistence(timeout: 30)
+            if !found {
+                app.terminate()
+                app.launch()
+            }
+        }
         for _ in 0..<12 where found && !connect.isHittable { app.swipeUp(velocity: .slow) }
         shot("iphone-konto")
         XCTAssertTrue(found, "Keine gekoppelte Uhr mit App gefunden")
