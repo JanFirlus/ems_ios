@@ -13,7 +13,7 @@ workflows:
         script: |
           set -e
           command -v xcodegen >/dev/null || HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
-          xcodegen generate
+          xcodegen generate --spec project.watch.yml
       - name: Release-Gerätebuild ohne Signierung
         script: |
           set -euo pipefail
@@ -45,7 +45,7 @@ workflows:
           set -euo pipefail
           command -v xcodegen >/dev/null || HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
           sed -i '' "s/^    CURRENT_PROJECT_VERSION:.*/    CURRENT_PROJECT_VERSION: \"$BUILD_NUMBER\"/" project.yml
-          xcodegen generate
+          xcodegen generate --spec project.watch.yml
       - name: Signatur und Profile anwenden
         script: xcode-project use-profiles --project EMS.xcodeproj
       - name: Signierte IPA erstellen
