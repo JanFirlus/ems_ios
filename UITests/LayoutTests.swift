@@ -127,7 +127,10 @@ final class LayoutTests: XCTestCase {
         tapWhenVisible(app.buttons["consent.reconsider"])
         tapWhenVisible(app.buttons["consent.accept"])
         XCTAssertTrue(input.waitForExistence(timeout: 10), "Assistent nach Zustimmung gesperrt")
-        app.buttons["Wann ist Strom heute am günstigsten?"].tap()
+        let suggestion = app.buttons["Wann ist Strom heute am günstigsten?"]
+        XCTAssertTrue(suggestion.waitForExistence(timeout: 5), "Vorschläge nach Zustimmung nicht sichtbar, Texte: "
+            + app.staticTexts.allElementsBoundByIndex.map { "\($0.label.prefix(40)) \($0.frame)" }.joined(separator: ", "))
+        suggestion.tap()
         XCTAssertTrue(app.staticTexts["Antwort der Attrappe"].waitForExistence(timeout: 10))
         shot("ki-chat-hoch-1")
 

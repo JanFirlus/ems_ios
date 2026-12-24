@@ -19,6 +19,17 @@ struct AssistantView: View {
         return false
     }
 
+    private enum Stage { case notice, declined, conversation, other }
+
+    private var stage: Stage {
+        switch model.assistant.access {
+        case .needsConsent: .notice
+        case .declined: .declined
+        case .allowed: .conversation
+        default: .other
+        }
+    }
+
     var body: some View {
         let chat = model.assistant
         VStack(spacing: 0) {
@@ -30,6 +41,8 @@ struct AssistantView: View {
                         .padding(16)
                         .frame(maxWidth: .infinity)
                 }
+                // Hinweis, Ablehnung und Gespräch sind verschieden lang: jede Ansicht beginnt oben, nicht an der alten Stelle
+                .id(stage)
                 .scrollDismissesKeyboard(.interactively)
                 .onChange(of: chat.messages.count) { _, _ in scrollDown(proxy, chat) }
                 .onChange(of: chat.sending) { _, _ in scrollDown(proxy, chat) }
