@@ -11,7 +11,7 @@ Auftragsverarbeitung für ein bestimmtes EMS gilt, hängt vom Konto des Betreibe
 | Auftragsverarbeitung | [DPA](https://openai.com/policies/data-processing-addendum/), Bestandteil des Services Agreement | [DPA](https://www.anthropic.com/legal/data-processing-addendum), Bestandteil der Commercial Terms | [DPA](https://business.safety.google/processorterms/), laut API-Bedingungen für bezahlte Dienste |
 | Training mit API-Daten | nein, außer der Kunde stimmt ausdrücklich zu | nein („may not train models on Customer Content“) | bezahlt: nein; unbezahlt: ja, mit menschlicher Durchsicht. Im EWR gelten die Datenregeln der bezahlten Dienste auch für unbezahlte |
 | Speicherung | bis 30 Tage, länger bei gesetzlicher Pflicht oder zum Schutz vor Schaden | 30 Tage; bei Regelverstößen bis 2 Jahre, Bewertungen bis 7 Jahre | [55 Tage](https://ai.google.dev/gemini-api/docs/usage-policies), Durchsicht durch Mitarbeiter möglich |
-| Privatkunden | Vertrag gilt für die API; ein Ausschluss privater Kontoinhaber steht dort nicht ausdrücklich | „Services under these Terms are not for consumer use“ | „for professional or business purposes, not for consumer use“ |
+| Privatkunden | Vertrag gilt für die API und richtet sich an „businesses and developers“; Nutzung in Privathaushalten nicht eindeutig geregelt | „Services under these Terms are not for consumer use“ | „for professional or business purposes, not for consumer use“ |
 | Minderjährige | nur mit Zustimmung der Erziehungsberechtigten (3.3 c) | erlaubt mit zusätzlichen [Schutzmaßnahmen](https://support.claude.com/en/articles/9307344-responsible-use-of-anthropic-s-models-guidelines-for-organizations-serving-minors) des Anbieters der Anwendung | ab 18; auch nicht in Anwendungen, die wahrscheinlich von Minderjährigen genutzt werden |
 | Kostenloser Zugang | keine eigene Regel gefunden | keine eigene Regel gefunden | für Anwendungen mit Nutzern im EWR nur bezahlte Dienste, also Cloud-Projekt mit aktiver Abrechnung |
 | Bedingungen | [Services Agreement](https://openai.com/policies/services-agreement/), gültig ab 1.1.2026 | [Commercial Terms](https://www.anthropic.com/legal/commercial-terms), 17.6.2025 | [Gemini API Terms](https://ai.google.dev/gemini-api/terms), gültig ab 23.3.2026 |
@@ -24,9 +24,9 @@ Weitere Quellen: [OpenAI: Your data](https://developers.openai.com/api/docs/guid
 ## Pflichten der Betreiber
 
 - Konto auf den eigenen Namen, Vertrag samt Auftragsverarbeitung prüfen, Nutzung im eigenen Fall erlaubt.
-- Gemini: nur mit aktiver Abrechnung, nur beruflich oder geschäftlich, nicht für EMS mit minderjährigen Benutzern.
+- Gemini: nur mit aktiver Abrechnung, nur beruflich oder geschäftlich, nicht für EMS, die wahrscheinlich auch Minderjährige nutzen.
 - Anthropic: nicht für Verbraucher; bei Minderjährigen die zusätzlichen Schutzmaßnahmen.
-- OpenAI: Minderjährige nur mit Zustimmung der Erziehungsberechtigten; Datenfreigabe fürs Training ausgeschaltet lassen.
+- OpenAI: vor der Nutzung im Privathaushalt klären, ob die Bedingungen sie erlauben; Minderjährige nur mit Zustimmung der Erziehungsberechtigten; Datenfreigabe fürs Training ausgeschaltet lassen.
 
 ## Datenweg laut Code
 
@@ -60,6 +60,8 @@ Zusätzlich zu den Hinweisen zu Wanddisplay und Sprachaufnahme, die EMS Core sch
 
 > Laut OpenAI (Stand 24.12.2026) werden Daten aus der API ohne ausdrückliche Freigabe des Kontoinhabers nicht zum Training verwendet und zur Missbrauchserkennung in der Regel bis zu 30 Tage gespeichert, in Ausnahmefällen länger.
 >
+> OpenAI richtet die API-Bedingungen an Unternehmen und Entwickler. Ob sie die Nutzung in Privathaushalten erlauben, geht daraus nicht eindeutig hervor.
+>
 > Minderjährige dürfen den Dienst nach den Bedingungen von OpenAI nur mit Zustimmung ihrer Erziehungsberechtigten nutzen.
 
 **Anthropic**
@@ -72,7 +74,7 @@ Zusätzlich zu den Hinweisen zu Wanddisplay und Sprachaufnahme, die EMS Core sch
 
 > Laut Google (Stand 24.12.2026) werden Daten aus der Gemini API bei Nutzern im Europäischen Wirtschaftsraum nicht zur Verbesserung von Google-Produkten verwendet und zur Missbrauchserkennung 55 Tage gespeichert.
 >
-> Die Gemini API ist nach den Bedingungen von Google nur für Personen ab 18 Jahren und nur für berufliche oder geschäftliche Zwecke bestimmt, nicht für Verbraucher.
+> Die Gemini API ist nach den Bedingungen von Google nur für Personen ab 18 Jahren und nur für berufliche oder geschäftliche Zwecke bestimmt, nicht für Verbraucher. Sie darf nicht in Anwendungen eingesetzt werden, die wahrscheinlich von Minderjährigen genutzt werden.
 
 ## Datenschutzerklärung
 

@@ -34,6 +34,7 @@ Vertragsdaten (bis ein Jahr nach Vertragsende, gesetzliche Aufbewahrungsfristen 
 
 - KI-Zustimmung: `datenschutz.md` Abschnitte 3, 4 und 9 beschreiben Speicherung, Widerruf und Sperre im EMS. Das stimmt
   erst mit der EMS-Version, die `/api/v1/assistant/consent` mitbringt; vorher bleibt der Assistent in der App gesperrt.
+- „Übermittelt keine weiteren Daten“ nach dem Widerruf stimmt auch für laufende Anfragen erst mit ems-stack PR 207.
 - KI-Anbieter: Bedingungen und gemeinsamer Wortlaut für alle Apps stehen in `ki-anbieter.md`; rechtliche Prüfung steht aus.
 
 ## Später
