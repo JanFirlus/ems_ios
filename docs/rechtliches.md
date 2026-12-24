@@ -26,7 +26,8 @@ Vertragsende, Lizenzdaten solange die Lizenz besteht. Die gesetzlichen Fristen (
   Lizenzservers noch einmal vergleichen.
 - Der Lizenzserver löscht Zahlungsdaten nie automatisch. Abschnitt 8 sagt die Löschung nach Ablauf der gesetzlichen Frist
   zu, sie muss also von Hand oder per Funktion erfolgen.
-- „Energiedaten aus Kundenanlagen speichern wir nicht“ gilt nur, solange kein Firmen-Monitoring Messwerte speichert.
+- „Energiedaten aus Kundenanlagen speichern wir nicht“ stimmt heute: Das Firmen-Monitoring ist nur geplant
+  (Jan, 24.12.2026). Vor dessen Start den Satz anpassen.
 - Öffentliche Datenschutz-URL, danach `LegalDoc.webURL` ergänzen.
 - `Resources/PrivacyInfo.xcprivacy` nennt nur den Zugriff auf UserDefaults (Grund CA92.1) und keine erhobenen Daten.
   Wegen der Demo-Protokolle vor dem Upload `NSPrivacyCollectedDataTypes` und die Angaben in App Store Connect prüfen.

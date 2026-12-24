@@ -52,7 +52,7 @@ Beim Aufruf der öffentlich zugänglichen Datenschutzerklärung fallen technisch
 
 Daten im eigenen EMS: Wie lange Daten im kundeneigenen EMS gespeichert bleiben, bestimmt und verantwortet dessen Betreiber. Webservice Firlus gibt dafür keine Aufbewahrungsfristen vor. Das EMS kann Daten nach voreingestellten Fristen löschen; welche Fristen sich ändern lassen, hängt von der eingesetzten Version ab. Energiedaten aus Kundenanlagen speichern wir nicht; ausgenommen sind Angaben, die Sie uns selbst für den Support senden (Abschnitt 7).
 
-Unsere öffentlichen Server: Anmelde-, Zugriffs- und Verlaufsdaten (z. B. IP-Adresse und Zeitpunkt) löschen wir nach spätestens 30 Tagen.
+Unsere öffentlichen Server: Anmelde-, Zugriffs- und Verlaufsdaten (z. B. IP-Adresse und Zeitpunkt) löschen wir nach spätestens 30 Tagen. Unsere Server und die Webseite liegen bei der netcup GmbH, die als Auftragsverarbeiter nach Art. 28 DSGVO für uns tätig ist (Anschrift in Abschnitt 5).
 
 Vertragsdaten: Daten unserer Kunden, die wir für einen Vertrag verarbeiten (Art. 6 Abs. 1 Buchst. b DSGVO), löschen wir ein Jahr nach Vertragsende. Unterlagen mit längerer gesetzlicher Aufbewahrungspflicht bewahren wir bis zu deren Ablauf auf (Art. 6 Abs. 1 Buchst. c DSGVO), derzeit nach § 147 AO und § 257 HGB in der Regel Geschäftsbriefe sechs, Rechnungen und andere Buchungsbelege acht und Bücher zehn Jahre, jeweils ab Ende des Kalenderjahres.
 
