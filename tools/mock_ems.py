@@ -21,15 +21,19 @@ FIXTURES = json.loads((Path(__file__).parent / "mock" / "fixtures.json").read_te
 CONSENT_TEXT = {
     "text_version": "1", "title": "Nutzung externer KI-Dienste",
     "accept_label": "Zustimmen und KI-Assistent nutzen", "decline_label": "Ablehnen",
+    # Wortlaut aus docs/ki-anbieter.md
     "paragraphs": [
-        "Der KI-Assistent verwendet einen externen KI-Anbieter, den Ihr EMS-Betreiber eingerichtet hat. Bei der Nutzung "
-        "können Ihre Anfragen sowie für deren Beantwortung relevante Anlagen-, Verbrauchs-, Tarif- und Gerätedaten an "
-        "diesen Anbieter übertragen werden.",
-        "Die Verarbeitung erfolgt entsprechend den Bedingungen und Datenschutzbestimmungen des ausgewählten KI-Anbieters. "
-        "Webservice Firlus stellt ausschließlich die technische Schnittstelle bereit und hat keinen Einfluss auf die "
-        "Datenverarbeitung durch den KI-Anbieter.",
-        "Die Nutzung ist freiwillig. Sie können Ihre Zustimmung jederzeit widerrufen."],
+        "Der KI-Assistent verwendet einen externen KI-Anbieter, den Ihr EMS-Betreiber mit eigenem Konto eingerichtet hat. Bei der Nutzung werden Ihre Anfragen, der bisherige Gesprächsverlauf sowie für die Beantwortung relevante Anlagen-, Verbrauchs-, Tarif- und Gerätedaten einschließlich Gerätenamen an diesen Anbieter übertragen.",
+        "Ihr EMS sendet KI-Anfragen direkt an den ausgewählten KI-Anbieter, nicht über Server von Webservice Firlus. Webservice Firlus stellt die Software mit dieser Schnittstelle bereit.",
+        "Der KI-Anbieter verarbeitet die Daten nach seinen Vertrags- und Datenschutzbedingungen, gegebenenfalls auch außerhalb der EU. Welche Bedingungen gelten, hängt vom Konto Ihres EMS-Betreibers ab. Ihr EMS-Betreiber wählt den Anbieter aus, schließt die nötigen Verträge und beantwortet Fragen zur Verarbeitung.",
+        "Geben Sie keine vertraulichen Angaben und keine unnötigen personenbezogenen Daten ein, auch nicht über andere Personen.",
+        "Die Nutzung ist freiwillig. Ohne Zustimmung bleibt nur der KI-Assistent gesperrt. Sie können Ihre Zustimmung jederzeit unter Konto → Datenschutz mit Wirkung für die Zukunft widerrufen. Für bereits übermittelte Daten gelten die Löschregelungen des KI-Anbieters.",
+    ],
 }
+CONSENT_NOTES = [
+    "Laut Anthropic (Stand 24.12.2026) werden Inhalte aus der API nicht zum Training verwendet und in der Regel innerhalb von 30 Tagen gelöscht. Bei Verdacht auf Regelverstöße können sie bis zu 2 Jahre gespeichert bleiben, zugehörige Bewertungen bis zu 7 Jahre.",
+    "Die API ist nach den Bedingungen von Anthropic nicht für die Nutzung durch Verbraucher bestimmt.",
+]
 # Zustimmungen des Admins: Anbieter -> Zeitpunkt. Jede Anmeldung beginnt ohne.
 CONSENTS: dict[str, str] = {}
 READ_ONLY = "Die Demo ist nur zum Ansehen."
@@ -75,7 +79,7 @@ class Handler(BaseHTTPRequestHandler):
         return {"available": True, "unavailable_reason": None, **CONSENT_TEXT, "default_provider": "a", "providers": [
             {"id": p, "label": f"Anbieter {p.upper()}", "company": f"Beispielfirma {p.upper()} GmbH", "configured": True,
              "privacy_url": "https://example.com/privacy", "terms_url": "https://example.com/terms",
-             "notes": ["Beispielhinweis: Der Anbieter verarbeitet Daten auch außerhalb der EU."],
+             "notes": CONSENT_NOTES,
              "state": "granted" if p in CONSENTS else "missing", "consented_at": CONSENTS.get(p),
              "consented_version": "1" if p in CONSENTS else None} for p in "ab"]}
 

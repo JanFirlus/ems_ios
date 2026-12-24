@@ -34,13 +34,13 @@ Vertragsdaten (bis ein Jahr nach Vertragsende, gesetzliche Aufbewahrungsfristen 
 
 - KI-Zustimmung: `datenschutz.md` Abschnitte 3, 4 und 9 beschreiben Speicherung, Widerruf und Sperre im EMS. Das stimmt
   erst mit der EMS-Version, die `/api/v1/assistant/consent` mitbringt; vorher bleibt der Assistent in der App gesperrt.
-- App Review Guideline 5.1.1(i) verlangt, dass die Datenschutzerklärung bei Empfängern von Nutzerdaten gleichwertigen Schutz
-  bestätigt. Der Text verweist stattdessen auf die Bedingungen des vom Betreiber gewählten KI-Anbieters. Rechtlich prüfen.
+- KI-Anbieter: Bedingungen und gemeinsamer Wortlaut für alle Apps stehen in `ki-anbieter.md`; rechtliche Prüfung steht aus.
 
 ## Später
 
 Der Relay-Server hat noch keine Nutzer und kommt als eigenes Fernzugriffspaket (Jan, 23.12.2026). Deshalb steht er in keinem
-Text der App. Vor dem Start Datenschutz und Bedingungen dafür ergänzen.
+Text der App. Vor dem Start Datenschutz und Bedingungen dafür ergänzen, auch für Fragen und Antworten
+des KI-Assistenten (siehe `ki-anbieter.md`).
 
 ## Datenflüsse laut Code
 
