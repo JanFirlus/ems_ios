@@ -28,7 +28,7 @@ final class WatchTests: XCTestCase {
         launch(login("admin"))
         XCTAssertTrue(text("8,4 kW").waitForExistence(timeout: 30), "PV fehlt")
         shot("start-1")
-        let car = app.buttons["vehicle.demo-vehicle-elroq"]
+        let car = element("vehicle.demo-vehicle-elroq")
         reach(car)
         shot("start-2")
         car.tap()
@@ -48,7 +48,7 @@ final class WatchTests: XCTestCase {
 
     func testStopAndConnectionTest() {
         launch(login("admin"))
-        let car = app.buttons["vehicle.demo-vehicle-elroq"]
+        let car = element("vehicle.demo-vehicle-elroq")
         reach(car)
         car.tap()
         let stop = app.buttons["Laden stoppen"]
@@ -67,7 +67,7 @@ final class WatchTests: XCTestCase {
     func testDemoIsReadOnly() {
         launch(login("demo"))
         XCTAssertTrue(text("Demo – nur Ansicht").waitForExistence(timeout: 20))
-        let car = app.buttons["vehicle.demo-vehicle-elroq"]
+        let car = element("vehicle.demo-vehicle-elroq")
         reach(car)
         shot("demo")
         car.tap()
@@ -83,11 +83,14 @@ final class WatchTests: XCTestCase {
         app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
     }
 
+    /// Zeilen mit Link meldet watchOS je nach Version als Knopf oder Zelle.
+    private func element(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id].firstMatch }
+
     /// Listen legen Zeilen erst beim Scrollen an.
     private func reach(_ element: XCUIElement) {
-        _ = element.waitForExistence(timeout: 15)
+        _ = element.waitForExistence(timeout: 5)
         for _ in 0..<10 where !(element.exists && element.isHittable) { app.swipeUp(velocity: .slow) }
-        XCTAssertTrue(element.exists && element.isHittable, "\(element) nicht erreichbar")
+        XCTAssertTrue(element.exists && element.isHittable, "\(element) nicht erreichbar, zu sehen: \(app.debugDescription)")
     }
 
     private func shot(_ name: String) {

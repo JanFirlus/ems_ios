@@ -31,9 +31,11 @@ struct HomeView: View {
             if snapshot.loggedIn {
                 if snapshot.demo { Note(Self.demoNotice) }
                 if let energy = snapshot.energy {
-                    Section {
+                    // Eine Zeile für alle Werte, damit sie ohne Scrollen auf den Bildschirm passen
+                    VStack(spacing: 4) {
                         ForEach(WatchLines.energy(energy)) { EnergyRow(line: $0) }
                     }
+                    .padding(.vertical, 6)
                 }
                 if let vehicles = snapshot.vehicles, !vehicles.isEmpty {
                     Section {
