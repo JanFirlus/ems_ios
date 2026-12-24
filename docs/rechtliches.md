@@ -32,8 +32,7 @@ Vertragsdaten (bis ein Jahr nach Vertragsende, gesetzliche Aufbewahrungsfristen 
 - „Energiedaten aus Kundenanlagen speichern wir nicht“ stimmt heute: Das Firmen-Monitoring ist nur geplant
   (Jan, 24.12.2026). Vor dessen Start den Satz anpassen.
 - Öffentliche Datenschutz-URL, danach `LegalDoc.webURL` ergänzen.
-- `Resources/PrivacyInfo.xcprivacy` nennt nur den Zugriff auf UserDefaults (Grund CA92.1) und keine erhobenen Daten.
-  Wegen der Demo-Protokolle vor dem Upload `NSPrivacyCollectedDataTypes` und die Angaben in App Store Connect prüfen.
+- App Store Connect → App-Datenschutz ausfüllen, siehe unten.
 
 - KI-Assistent in der App: ab Werk nicht enthalten (`EMS_AI_ASSISTANT: "NO"` in `project.yml`). Erst einschalten, wenn die
   rechtlichen Fragen und Apples Vorgaben zur Weitergabe an KI-Anbieter geklärt sind (Jan, 24.12.2026). Dann neu einreichen und
@@ -43,6 +42,31 @@ Vertragsdaten (bis ein Jahr nach Vertragsende, gesetzliche Aufbewahrungsfristen 
   erst mit der EMS-Version, die `/api/v1/assistant/consent` mitbringt; vorher bleibt der Assistent in der App gesperrt.
 - „Übermittelt keine weiteren Daten“ nach dem Widerruf stimmt auch für laufende Anfragen erst mit ems-stack PR 207.
 - KI-Anbieter: Bedingungen und gemeinsamer Wortlaut für alle Apps stehen in `ki-anbieter.md`; rechtliche Prüfung steht aus.
+
+## Datenschutzangaben für Apple
+
+Muss mit `Resources/PrivacyInfo.xcprivacy` übereinstimmen. Stand 24.12.2026, App ohne KI-Assistent.
+
+Apple meint mit „erheben“, dass Webservice Firlus oder ein Partner Daten länger behalten kann, als die Anfrage dauert
+([App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/)). Das trifft nur auf das
+Zugriffsprotokoll der Demo zu (Zeitpunkt, IP-Adresse, Methode, Pfad, Statuscode; 14 Tage, `ems-stack` `demo/access_log.py`).
+IP-Adressen ordnet Apple nach ihrer Verwendung ein. Hier dienen sie der Abwehr von Missbrauch, nicht der Ortung.
+
+| Frage | Antwort |
+|---|---|
+| Werden Daten erhoben? | Ja |
+| Datentypen | Kennungen → Geräte-ID (IP-Adresse); Diagnose → Andere Diagnosedaten (Pfad, Statuscode, Zeitpunkt) |
+| Zweck, für beide | App-Funktionalität |
+| Mit der Identität verknüpft? | Ja, für beide: IP-Adressen sind personenbezogene Daten |
+| Tracking? | Nein, für beide |
+
+Nicht anzugeben:
+
+- Daten im eigenen EMS (Anmeldung, Energie, Fahrzeuge): Webservice Firlus hat darauf keinen Zugriff.
+- Gerätebezeichnung in der Demo: wird übertragen, aber nicht gespeichert.
+- Support: Die App öffnet nur einen E-Mail-Entwurf, gesendet wird im Mailprogramm des Nutzers.
+
+Neu prüfen, sobald der KI-Assistent, der Relay-Server oder ein Firmen-Monitoring dazukommt oder der Demo-Server mehr speichert.
 
 ## Später
 
