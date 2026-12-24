@@ -90,7 +90,14 @@ final class WatchTests: XCTestCase {
     private func reach(_ element: XCUIElement) {
         _ = element.waitForExistence(timeout: 5)
         for _ in 0..<10 where !(element.exists && element.isHittable) { app.swipeUp(velocity: .slow) }
-        XCTAssertTrue(element.exists && element.isHittable, "\(element) nicht erreichbar, zu sehen: \(app.debugDescription)")
+        if !(element.exists && element.isHittable) { shot("fehler") }
+        XCTAssertTrue(element.exists && element.isHittable, "\(element) nicht erreichbar, zu sehen: \(tree())")
+    }
+
+    /// Elemente mit Kennung oder Text in einer Zeile, damit sie im CI-Protokoll stehen bleiben.
+    private func tree() -> String {
+        app.debugDescription.split(separator: "\n").filter { $0.contains("label: ") || $0.contains("identifier: ") }
+            .map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: " | ")
     }
 
     private func shot(_ name: String) {
