@@ -86,12 +86,22 @@ final class WatchTests: XCTestCase {
     /// Zeilen mit Link meldet watchOS je nach Version als Knopf oder Zelle.
     private func element(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id].firstMatch }
 
-    /// Listen legen Zeilen erst beim Scrollen an.
+    /// In den mittleren Teil des Bildschirms scrollen. Listen legen Zeilen erst dabei an, und app.swipeUp() springt
+    /// auf der Uhr über mehrere Zeilen hinweg.
     private func reach(_ element: XCUIElement) {
         _ = element.waitForExistence(timeout: 5)
-        for _ in 0..<10 where !(element.exists && element.isHittable) { app.swipeUp(velocity: .slow) }
-        if !(element.exists && element.isHittable) { shot("fehler") }
-        XCTAssertTrue(element.exists && element.isHittable, "\(element) nicht erreichbar, zu sehen: \(tree())")
+        let height = app.frame.height
+        var ok = false
+        for _ in 0..<15 {
+            let y = element.exists ? element.frame.midY / height : 1
+            ok = (0.3...0.88).contains(y) && element.isHittable
+            if ok { break }
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+            let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y < 0.3 ? 0.85 : 0.35))
+            from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.2)
+        }
+        if !ok { shot("fehler") }
+        XCTAssertTrue(ok, "\(element) nicht erreichbar, zu sehen: \(tree())")
     }
 
     /// Elemente mit Kennung oder Text in einer Zeile, damit sie im CI-Protokoll stehen bleiben.
