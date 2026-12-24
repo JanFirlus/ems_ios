@@ -28,7 +28,7 @@ final class LegalTextTests: XCTestCase {
 
     func testImprintHasAddressAndContact() throws {
         let md = try text("impressum")
-        for part in ["§ 5 DDG", "Jan Niklas Firlus", "38539 Müden (Aller)", "info@webservice-firlus.de", "+49 1523 1383872"] {
+        for part in ["§ 5 DDG", "Jan Firlus", "38539 Müden (Aller)", "info@webservice-firlus.de", "+49 1523 1383872"] {
             XCTAssertTrue(md.contains(part), part)
         }
     }

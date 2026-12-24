@@ -2,7 +2,7 @@ Fassung vom 24. Dezember 2026
 
 ## 1 Verantwortlicher und Kontakt
 
-Jan Niklas Firlus, handelnd unter Webservice Firlus\
+Jan Firlus, handelnd unter Webservice Firlus\
 Fricken Garten 22, 38539 Müden (Aller), Deutschland\
 info@webservice-firlus.de; Telefon: +49 1523 1383872
 

@@ -7,7 +7,7 @@ Grundlage sind Jans Dokumente „Firlus EMS“, Entwurf 0.9 vom 23.12.2026. Inte
 | `Legal/nutzungsbedingungen.md` | 01 Lizenzbedingungen, ohne die Relay-Sätze in § 5 |
 | `Legal/datenschutz.md` | 03 App-Datenschutz, auf die iOS-App gekürzt und gegen den Code geprüft |
 | `Legal/sicherheit.md` | 04 Sicherheits- und Betriebshinweise, ohne internen Abschnitt 8 |
-| `Legal/impressum.md` | Android-App, Name wie in den Dokumenten |
+| `Legal/impressum.md` | Android-App, Name „Jan Firlus“ nach Jans Vorgabe vom 24.12.2026 |
 | `Legal/lizenzen.md`, `Legal/support.md` | für die App geschrieben |
 
 02 Servicevertrag und 05 Widerruf gehören nicht in die App: Sie sind vor Vertragsschluss per E-Mail oder PDF zu übergeben,
