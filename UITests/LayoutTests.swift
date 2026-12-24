@@ -137,6 +137,14 @@ final class LayoutTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Beispielfirma B GmbH"].waitForExistence(timeout: 5))
         XCTAssertFalse(input.exists, "Eingabe ohne Zustimmung für Anbieter B")
 
+        // Zurück zu Anbieter A; der Knopf in der Navigationsleiste muss antippbar sein
+        app.buttons["Anbieter B"].firstMatch.tap()
+        app.buttons["Anbieter A · demo"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Antwort der Attrappe"].waitForExistence(timeout: 5))
+        let restart = app.buttons["Neues Gespräch"].firstMatch
+        XCTAssertTrue(restart.isHittable, "„Neues Gespräch“ nicht antippbar: \(restart.frame), Leisten: "
+            + app.navigationBars.allElementsBoundByIndex.map { "\($0.identifier) \($0.frame)" }.joined(separator: ", "))
+
         open("Konto")
         let revoke = app.buttons["consent.revoke"]
         tapWhenVisible(revoke)

@@ -22,6 +22,7 @@ struct AssistantView: View {
     var body: some View {
         let chat = model.assistant
         VStack(spacing: 0) {
+            providerPicker(chat)
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 10) { content(chat) }
@@ -40,7 +41,6 @@ struct AssistantView: View {
         }
         .background(EmsColor.background.ignoresSafeArea())
         .toolbar {
-            ToolbarItemGroup(placement: .topBarLeading) { providerPicker(chat) }
             ToolbarItem(placement: .topBarTrailing) {
                 if allowed {
                     Button {
@@ -140,17 +140,20 @@ struct AssistantView: View {
         }
     }
 
-    /// Auch vor der Zustimmung: Sie gilt je Anbieter, der Hinweis wechselt mit.
+    /// Auch vor der Zustimmung: Sie gilt je Anbieter, der Hinweis wechselt mit. Nicht in der Navigationsleiste:
+    /// Dort ließ sich das Menü in den Oberflächentests auf iPhone und iPad nicht antippen (Ursache ungeklärt).
     @ViewBuilder
     private func providerPicker(_ chat: AssistantChat) -> some View {
         let configured = chat.configuredProviders
         if configured.count >= 2, let current = chat.provider {
-            Menu(current.label) {
-                ForEach(configured, id: \.id) { p in
-                    Button("\(p.label) · \(p.model)") { chat.select(p.id) }
-                }
-            }
-            .disabled(chat.sending || chat.saving)
+            PickerRow(label: "KI-Anbieter", current: current.label, options: configured,
+                      optionLabel: { "\($0.label) · \($0.model)" }, enabled: !chat.sending && !chat.saving) { chat.select($0.id) }
+                .font(.subheadline)
+                .frame(maxWidth: Adaptive.readableWidth)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity)
+            Divider()
         }
     }
 }
