@@ -176,6 +176,7 @@ struct LoginView: View {
 
             Muted("Das Passwort wird nicht gespeichert. Die App merkt sich nur eine widerrufbare Anmeldung "
                 + "(EMS → Mein Konto → Angemeldete Apps).")
+            LegalLinks()
         }
     }
 

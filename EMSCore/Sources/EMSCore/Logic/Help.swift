@@ -65,7 +65,17 @@ public enum HelpMarkdown {
         var out: [Block] = []
         var para: [String] = []
         func flush() {
-            if !para.isEmpty { out.append(.paragraph(para.joined(separator: " "))) }
+            // "\" am Zeilenende = harter Umbruch (Anschrift im Impressum), sonst Leerzeichen
+            var text = ""
+            for (n, line) in para.enumerated() {
+                let last = n == para.count - 1
+                if line.hasSuffix("\\") {
+                    text += String(line.dropLast()) + (last ? "" : "\n")
+                } else {
+                    text += line + (last ? "" : " ")
+                }
+            }
+            if !para.isEmpty { out.append(.paragraph(text)) }
             para.removeAll()
         }
         var i = 0

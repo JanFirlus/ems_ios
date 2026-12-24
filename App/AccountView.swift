@@ -2,7 +2,7 @@ import EMSCore
 import SwiftUI
 
 /// Konto (wie AccountScreen.kt): Verbindung, Rolle, Zwei-Faktor-Anmeldung, Hilfe, Funktionen,
-/// angemeldete Geräte und Abmelden.
+/// angemeldete Geräte, Rechtliches und Abmelden.
 struct AccountView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openURL) private var openURL
@@ -66,6 +66,8 @@ struct AccountView: View {
 
             if !model.readOnly { sessionsCard }
 
+            LegalCard().card(weight: 3)
+
             Button(role: .destructive) {
                 confirmLogout = true
             } label: {
@@ -75,8 +77,6 @@ struct AccountView: View {
             .tint(EmsColor.error)
             .frame(maxWidth: 420)
             .fullRow(maxWidth: nil)
-
-            Muted("App-Version \(Self.version)").fullRow()
         }
         .task { await refresh() }
         .polling(health, every: 30)
@@ -134,13 +134,6 @@ struct AccountView: View {
                     .buttonStyle(.bordered)
             }
         }
-    }
-
-    private static var version: String {
-        let info = Bundle.main.infoDictionary
-        let v = info?["CFBundleShortVersionString"] as? String ?? "?"
-        let b = info?["CFBundleVersion"] as? String ?? "?"
-        return "\(v) (\(b))"
     }
 
     private func refresh() async {

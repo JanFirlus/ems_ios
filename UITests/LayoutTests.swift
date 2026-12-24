@@ -101,6 +101,42 @@ final class LayoutTests: XCTestCase {
         try capture("demo-konto")
     }
 
+    /// Rechtstexte: alle ohne Anmeldung lesbar und unter Konto → Rechtliches.
+    func testLegal() throws {
+        launch()
+        let docs = [("impressum", "Kontakt"), ("datenschutz", "1 Verantwortlicher und Kontakt"),
+                    ("nutzungsbedingungen", "§ 1 Vertragspartner und Geltung"), ("sicherheit", "1 Zweck und Grenzen"),
+                    ("lizenzen", "In dieser App"), ("support", "Damit wir schnell helfen können")]
+        for (doc, text) in docs {
+            tapWhenVisible(app.buttons["login.\(doc)"])
+            closeLegal(expecting: text)
+        }
+        login()
+        open("Konto")
+        for (doc, text) in docs {
+            tapWhenVisible(app.buttons["legal.\(doc)"])
+            XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: 10), "\(doc): Text fehlt")
+            for (orientation, suffix) in [(UIDeviceOrientation.portrait, "hoch"), (.landscapeLeft, "quer")] {
+                rotate(orientation)
+                shot("recht-\(doc)-\(suffix)-1")
+                try checkTexts("\(doc) \(suffix)")
+            }
+            rotate(.portrait)
+            closeLegal(expecting: text)
+        }
+        for label in ["App-Version", "Buildnummer"] {
+            XCTAssertTrue(app.staticTexts[label].exists, "\(label) fehlt")
+        }
+        shot("recht-liste-hoch-1")
+        try checkTexts("Rechtliches")
+    }
+
+    private func closeLegal(expecting text: String) {
+        XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: 10), "\(text) fehlt")
+        app.buttons["Fertig"].tap()
+        settle()
+    }
+
     /// Läuft in layout.yml als eigener Durchgang mit dunkel gestelltem Simulator.
     func testDarkMode() throws {
         login()

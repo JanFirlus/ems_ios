@@ -122,6 +122,10 @@ final class HelpMarkdownTests: XCTestCase {
         XCTAssertEqual(7, blocks.count)
     }
 
+    func testHardLineBreak() {
+        XCTAssertEqual([.paragraph("**Firma**\nStraße 1\nOrt weiter")], HelpMarkdown.parse("**Firma**\\\nStraße 1\\\nOrt\nweiter\\"))
+    }
+
     func testSpans() {
         let s = HelpMarkdown.spans("Ein **fetter**, *kursiver* `code` [Seite](help:lademodi) 3 * 4")
         XCTAssertEqual([.plain("Ein "), .bold("fetter"), .plain(", "), .italic("kursiver"), .plain(" "), .inlineCode("code"),
