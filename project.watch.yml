@@ -1,5 +1,6 @@
 # iPhone-App mit Uhren-App: `xcodegen generate --spec project.watch.yml`.
-# Codemagic baut damit für TestFlight. project.yml allein ergibt die App ohne Uhr, etwa für die Layout-Tests.
+# Vorbereitet: Codemagic baut für TestFlight weiter project.yml, also ohne Uhr. Umstellen, sobald es die Profile für
+# beide Bundle-IDs der Uhr gibt (siehe README, Apple Watch).
 include:
   - project.yml
 

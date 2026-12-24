@@ -15,7 +15,7 @@ REST-API des EMS (`/api/v1/...`), im LAN oder über einen Reverse-Proxy.
 | 4 | Laden (Ladepunkte, Freigabe, Abfahrten) | ✓ |
 | 5 | Geräte/Stromkreise, Heizung, Abrechnung, Assistent, Hilfe, Konto | ✓ (inkl. §14a, Günstige Zeiten, PDF/CSV-Export) |
 | 6 | iPad und Querformat (0.2.0), Demo ohne Passwort | ✓ |
-| 7 | Apple Watch: App und Komplikation | gebaut, Profile offen |
+| 7 | Apple Watch: App und Komplikation | vorbereitet, noch nicht in TestFlight |
 | 8 | NFC-Freigabe, Feinschliff | offen |
 
 ## Aufbau
@@ -57,14 +57,15 @@ Statt der Kachel gibt es die Komplikation „EMS Energie“ für Zifferblatt und
 - Anmeldung und letzter Stand liegen im Schlüsselbund der Uhr, in einer Gruppe mit der Komplikation. Eine App-Gruppe braucht es nicht.
 - Die Komplikation fragt alle 15 Minuten nach neuen Werten, wann genau entscheidet watchOS.
 
-Bauen mit `xcodegen generate --spec project.watch.yml`, so auch in Codemagic; `project.yml` allein baut nur die iPhone-App.
-Der signierte Build braucht einmalig:
+Bauen mit `xcodegen generate --spec project.watch.yml`. Vorerst nur vorbereitet (Jan, 24.12.2026): `project.yml` und damit
+Codemagic bauen weiter die iPhone-App ohne Uhr. Für TestFlight mit Uhr, in dieser Reihenfolge:
 
 1. Bei Apple die App-IDs `de.firlus.ems.watchkitapp` und `de.firlus.ems.watchkitapp.widgets` (keine Zusatzfunktionen nötig) und
    je ein App-Store-Profil mit dem vorhandenen Verteilungszertifikat.
 2. Beide Profile in Codemagic unter **Code signing identities → iOS provisioning profiles** abrufen. `bundle_identifier: de.firlus.ems`
    in `codemagic.yaml` erfasst sie mit.
-3. In App Store Connect Screenshots der Uhren-App hochladen (erst für die Veröffentlichung).
+3. In `codemagic.yaml` beide `xcodegen generate` um `--spec project.watch.yml` ergänzen.
+4. In App Store Connect Screenshots der Uhren-App hochladen (erst für die Veröffentlichung).
 
 `.github/workflows/watch.yml` baut die App mit Uhr, testet die Oberfläche auf zwei Uhrengrößen und die Anmeldung mit gekoppelten
 Simulatoren.
