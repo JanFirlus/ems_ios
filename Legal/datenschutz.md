@@ -56,6 +56,8 @@ Unsere öffentlichen Server: Anmelde- und Zugriffsdaten (z. B. IP-Adresse und Ze
 
 Vertragsdaten: Daten unserer Kunden, die wir für einen Vertrag verarbeiten (Art. 6 Abs. 1 Buchst. b DSGVO), löschen wir ein Jahr nach Vertragsende. Unterlagen mit längerer gesetzlicher Aufbewahrungspflicht bewahren wir bis zu deren Ablauf auf (Art. 6 Abs. 1 Buchst. c DSGVO), derzeit nach § 147 AO und § 257 HGB in der Regel Geschäftsbriefe sechs, Rechnungen und andere Buchungsbelege acht und Bücher zehn Jahre, jeweils ab Ende des Kalenderjahres.
 
+Lizenznachweis: Solange eine unbefristete Lizenz besteht, speichern wir, wem sie zugeordnet ist, wann sie ausgestellt wurde und für welche Version sie gilt. So bleibt die Lizenz zuordenbar und wird nicht doppelt vergeben (Art. 6 Abs. 1 Buchst. b und f DSGVO).
+
 Die gesetzlichen Auskunfts- und Löschpflichten bleiben unberührt.
 
 ## 9 Ihre Rechte
