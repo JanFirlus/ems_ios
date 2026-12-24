@@ -32,6 +32,11 @@ Vertragsdaten (bis ein Jahr nach Vertragsende, gesetzliche Aufbewahrungsfristen 
 - `Resources/PrivacyInfo.xcprivacy` nennt nur den Zugriff auf UserDefaults (Grund CA92.1) und keine erhobenen Daten.
   Wegen der Demo-Protokolle vor dem Upload `NSPrivacyCollectedDataTypes` und die Angaben in App Store Connect prüfen.
 
+- KI-Zustimmung: `datenschutz.md` Abschnitte 3, 4 und 9 beschreiben Speicherung, Widerruf und Sperre im EMS. Das stimmt
+  erst mit der EMS-Version, die `/api/v1/assistant/consent` mitbringt; vorher bleibt der Assistent in der App gesperrt.
+- App Review Guideline 5.1.1(i) verlangt, dass die Datenschutzerklärung bei Empfängern von Nutzerdaten gleichwertigen Schutz
+  bestätigt. Der Text verweist stattdessen auf die Bedingungen des vom Betreiber gewählten KI-Anbieters. Rechtlich prüfen.
+
 ## Später
 
 Der Relay-Server hat noch keine Nutzer und kommt als eigenes Fernzugriffspaket (Jan, 23.12.2026). Deshalb steht er in keinem
@@ -47,7 +52,8 @@ Text der App. Vor dem Start Datenschutz und Bedingungen dafür ergänzen.
 | Export PDF/CSV | temporärer Ordner | Teilen | nächster Export oder iOS | `BillingView.swift` |
 | Seitenleiste auf/zu | Szenenzustand von iOS | Oberfläche | iOS | `EMSApp.swift` |
 | Benutzername, Passwort, 2FA-Code, Gerätebezeichnung | EMS des Nutzers oder Demo | Anmeldung | EMS-Betreiber | `LoginView.swift` |
-| Fragen an den Assistenten | EMS, von dort KI-Anbieter | Antwort | Gespräch im EMS 1 h nach letzter Nutzung | `AssistantView.swift` |
+| Fragen an den Assistenten | EMS, nach Zustimmung von dort KI-Anbieter | Antwort | Gespräch im EMS 1 h nach letzter Nutzung oder bei Widerruf | `AssistantChat.swift` |
+| Zustimmung zum KI-Assistenten (Benutzer, Anbieter, Textversion, Zeitpunkt) | EMS | Nachweis, Sperre | EMS-Betreiber | `AssistantConsentApi.swift` |
 | App-, iOS-Version, Modell | E-Mail-Entwurf des Nutzers | Support | nach Bearbeitung | `LegalView.swift` |
 
 Berechtigung: nur lokales Netzwerk. NFC ist noch nicht eingebaut. Keine Bibliotheken Dritter, keine Analyse.

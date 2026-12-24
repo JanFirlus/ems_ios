@@ -26,6 +26,9 @@ REST-API des EMS (`/api/v1/...`), im LAN oder über einen Reverse-Proxy.
   - `Logic/` – 1:1-Port von `ems-android/app/src/main/java/de/firlus/ems/data/*.kt`, gleiche Texte wie App und Web.
   - `API/EmsApi.swift` – `actor`; Access-Token nur im Speicher, parallele Requests teilen sich einen Refresh,
     bei 401 einmal wiederholen, abgelehnter Refresh-Token meldet ab.
+  - `API/AssistantConsentApi.swift` – Zustimmung zum KI-Assistenten, einzige Stelle mit Pfaden und Feldnamen dieser
+    Schnittstelle. `Logic/AssistantChat.swift` ist der einzige Weg zum Chat und sendet nur mit gültiger Zustimmung;
+    ein EMS ohne diese Schnittstelle (404) lässt den Assistenten gesperrt.
   - `API/SessionStore.swift` – Refresh-Token im Schlüsselbund (`AfterFirstUnlockThisDeviceOnly`), nie das Passwort.
 - `App/` – SwiftUI-App (iOS 17+), eine App für iPhone und iPad.
   - `Adaptive.swift` – gemeinsames Layout: Karten in 1 bis 4 Spalten je nach Fensterbreite und Schriftgröße.

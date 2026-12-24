@@ -29,8 +29,8 @@ final class AppModel {
     var features: Features?
     /// Bereich Heizung eingerichtet (GET /api/v1/heating/configured), nil = unbekannt -> Tab zeigen.
     private(set) var heatingConfigured: Bool?
-    /// Chatverlauf überlebt Tab-Wechsel, nicht aber das Abmelden.
-    var chat = ChatState()
+    /// KI-Assistent mit Zustimmung und Gespräch: überlebt Tab-Wechsel, nicht aber das Abmelden.
+    private(set) var assistant: AssistantChat
     /// Offene Hilfe (Kontext = Bereich, aus dem "?" gedrückt wurde).
     var help: HelpRequest?
     /// Offener Rechtstext, auch ohne Anmeldung.
@@ -57,6 +57,7 @@ final class AppModel {
         let relay = LogoutRelay()
         api = EmsApi(store: store, transport: DemoReadOnlyTransport(base: URLSessionTransport(), demoUrl: demo?.url),
                      onLoggedOut: { relay.fire() })
+        assistant = AssistantChat(api: api)
         relay.model = self
     }
 
@@ -87,7 +88,8 @@ final class AppModel {
         demoInfo = nil
         release = nil
         heatingConfigured = nil
-        chat = ChatState()
+        assistant.discardConversation()
+        assistant = AssistantChat(api: api)
         help = nil
     }
 
@@ -273,7 +275,7 @@ struct MainView: View {
             }
             if showAssistant {
                 page(.assistant, title: "Assistent", help: HelpContext.assistant, tabBar: tabBar) {
-                    AssistantView(api: model.api)
+                    AssistantView()
                 }
             }
             page(.account, title: "Konto", help: HelpContext.account, tabBar: tabBar) {

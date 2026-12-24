@@ -78,6 +78,44 @@ final class LayoutTests: XCTestCase {
         }
     }
 
+    /// Zustimmung zum KI-Assistenten: ablehnen, zustimmen, fragen, Anbieter wechseln, widerrufen.
+    func testAssistantConsent() throws {
+        login()
+        open("KI")
+        let title = app.staticTexts["Nutzung externer KI-Dienste"]
+        let input = app.descendants(matching: .any)["assistant.input"].firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Beispielfirma A GmbH"].exists)
+        XCTAssertFalse(input.exists, "Eingabe vor der Zustimmung")
+        tapWhenVisible(app.buttons["consent.decline"])
+        XCTAssertTrue(app.staticTexts["KI-Assistent gesperrt"].waitForExistence(timeout: 5))
+        XCTAssertFalse(input.exists, "Eingabe nach Ablehnung")
+        try capture("ki-abgelehnt")
+        tapWhenVisible(app.buttons["consent.reconsider"])
+        tapWhenVisible(app.buttons["consent.accept"])
+        XCTAssertTrue(input.waitForExistence(timeout: 10), "Assistent nach Zustimmung gesperrt")
+        app.buttons["Wann ist Strom heute am günstigsten?"].tap()
+        XCTAssertTrue(app.staticTexts["Antwort der Attrappe"].waitForExistence(timeout: 10))
+        shot("ki-chat-hoch-1")
+
+        // Zustimmung gilt je Anbieter
+        app.buttons["Anbieter A"].firstMatch.tap()
+        app.buttons["Anbieter B · demo"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Beispielfirma B GmbH"].waitForExistence(timeout: 5))
+        XCTAssertFalse(input.exists, "Eingabe ohne Zustimmung für Anbieter B")
+
+        open("Konto")
+        let revoke = app.buttons["consent.revoke"]
+        tapWhenVisible(revoke)
+        app.alerts.buttons["Widerrufen"].tap()
+        XCTAssertTrue(revoke.waitForNonExistence(timeout: 10), "Zustimmung nach Widerruf noch da")
+        shot("ki-widerrufen-hoch-1")
+        try checkTexts("Datenschutz nach Widerruf")
+        open("KI")
+        XCTAssertTrue(title.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.staticTexts["Antwort der Attrappe"].exists, "Gespräch nach Widerruf noch da")
+    }
+
     func testDemoIsReadOnly() throws {
         launch()
         try capture("anmeldung")
@@ -97,6 +135,8 @@ final class LayoutTests: XCTestCase {
         XCTAssertEqual(0, app.sliders.count)
         open("Konto")
         XCTAssertTrue(app.staticTexts["Demo, nur ansehen"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.staticTexts["Zustimmung zum KI-Assistenten"].exists)
+        XCTAssertFalse(app.buttons["nav.KI"].exists || app.tabBars.buttons["KI"].exists, "KI-Assistent in der Demo")
         XCTAssertTrue(notice.exists)
         try capture("demo-konto")
     }
@@ -155,6 +195,9 @@ final class LayoutTests: XCTestCase {
         try capture("gross-uebersicht")
         open("Laden")
         try capture("gross-laden")
+        open("KI")
+        XCTAssertTrue(app.staticTexts["Nutzung externer KI-Dienste"].waitForExistence(timeout: 10))
+        try capture("gross-ki-hinweis")
     }
 
     // MARK: Hilfen

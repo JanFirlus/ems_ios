@@ -66,6 +66,9 @@ struct AccountView: View {
 
             if !model.readOnly { sessionsCard }
 
+            // In der Demo gibt es keinen KI-Assistenten und damit nichts zu widerrufen
+            if !model.readOnly { PrivacyCard().card(weight: 1.5) }
+
             LegalCard().card(weight: 3)
 
             Button(role: .destructive) {
@@ -136,12 +139,17 @@ struct AccountView: View {
         }
     }
 
+    private func loadConsent() async {
+        if !model.readOnly { await model.assistant.reload() }
+    }
+
     private func refresh() async {
         async let a: Void = me.reload()
         async let b: Void = sessions.reload()
         async let c: Void = health.reload()
         async let d: Void = model.loadFeatures()
-        _ = await (a, b, c, d)
+        async let e: Void = loadConsent()
+        _ = await (a, b, c, d, e)
     }
 }
 

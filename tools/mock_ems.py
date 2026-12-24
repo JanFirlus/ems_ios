@@ -15,8 +15,23 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 RECORDED = datetime.fromisoformat("2026-12-23T19:49:05+00:00")
+CONSENT_PATH = "/api/v1/assistant/consent"
 STAMP = re.compile(r'"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?)(Z|[+-]\d\d:\d\d)?"')
 FIXTURES = json.loads((Path(__file__).parent / "mock" / "fixtures.json").read_text(encoding="utf-8"))
+CONSENT_TEXT = {
+    "text_version": "1", "title": "Nutzung externer KI-Dienste",
+    "accept_label": "Zustimmen und KI-Assistent nutzen", "decline_label": "Ablehnen",
+    "paragraphs": [
+        "Der KI-Assistent verwendet einen externen KI-Anbieter, den Ihr EMS-Betreiber eingerichtet hat. Bei der Nutzung "
+        "können Ihre Anfragen sowie für deren Beantwortung relevante Anlagen-, Verbrauchs-, Tarif- und Gerätedaten an "
+        "diesen Anbieter übertragen werden.",
+        "Die Verarbeitung erfolgt entsprechend den Bedingungen und Datenschutzbestimmungen des ausgewählten KI-Anbieters. "
+        "Webservice Firlus stellt ausschließlich die technische Schnittstelle bereit und hat keinen Einfluss auf die "
+        "Datenverarbeitung durch den KI-Anbieter.",
+        "Die Nutzung ist freiwillig. Sie können Ihre Zustimmung jederzeit widerrufen."],
+}
+# Zustimmungen des Admins: Anbieter -> Zeitpunkt. Jede Anmeldung beginnt ohne.
+CONSENTS: dict[str, str] = {}
 READ_ONLY = "Die Demo ist nur zum Ansehen."
 
 
@@ -54,8 +69,20 @@ class Handler(BaseHTTPRequestHandler):
         return {"access_token": "access-demo" if user == "demo" else "access-admin", "expires_in": 1800,
                 "refresh_token": f"refresh-{user}", "username": user, "role": "user" if user == "demo" else "admin"}
 
+    def consent(self) -> dict:
+        if self.is_demo:
+            return {"available": False, "unavailable_reason": "demo", "providers": []}
+        return {"available": True, "unavailable_reason": None, **CONSENT_TEXT, "default_provider": "a", "providers": [
+            {"id": p, "label": f"Anbieter {p.upper()}", "company": f"Beispielfirma {p.upper()} GmbH", "configured": True,
+             "privacy_url": "https://example.com/privacy", "terms_url": "https://example.com/terms",
+             "notes": ["Beispielhinweis: Der Anbieter verarbeitet Daten auch außerhalb der EU."],
+             "state": "granted" if p in CONSENTS else "missing", "consented_at": CONSENTS.get(p),
+             "consented_version": "1" if p in CONSENTS else None} for p in "ab"]}
+
     def do_GET(self) -> None:
         url = urlsplit(self.path)
+        if url.path == CONSENT_PATH:
+            return self.reply(200, self.consent())
         if url.path == "/api/v1/demo" and not self.is_demo:
             return self.reply(200, {"demo": False})
         if url.path == "/api/v1/auth/me" and self.is_demo:
@@ -72,11 +99,23 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         data = self.body()
         if self.path == "/api/v1/auth/app-login":
+            CONSENTS.clear()
             return self.reply(200, self.token(data.get("username", "")))
         if self.path == "/api/v1/auth/refresh":
             return self.reply(200, self.token(data.get("refresh_token", "").removeprefix("refresh-")))
         if self.path == "/api/v1/auth/app-logout":
             return self.reply(200, {})
+        if not self.is_demo and self.path == CONSENT_PATH:
+            if self.command == "DELETE":
+                CONSENTS.clear()
+            else:
+                CONSENTS[data["provider"]] = RECORDED.isoformat()  # wird auf "jetzt" verschoben
+            return self.reply(200, self.consent())
+        if not self.is_demo and self.path == "/api/v1/assistant/chat":
+            if data.get("provider") not in CONSENTS:
+                return self.reply(403, {"detail": "Zustimmung fehlt", "code": "ai_consent_required"})
+            return self.reply(200, {"conversation_id": "c1", "reply": "Antwort der Attrappe", "provider": data["provider"],
+                                    "provider_label": f"Anbieter {data['provider'].upper()}"})
         return self.reply(403, {"detail": READ_ONLY})
 
     do_PUT = do_PATCH = do_DELETE = do_POST
