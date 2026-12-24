@@ -1,4 +1,4 @@
-Fassung vom 23. Dezember 2026
+Fassung vom 24. Dezember 2026
 
 ## 1 Verantwortlicher und Kontakt
 
@@ -48,7 +48,15 @@ Wenn Sie Kontakt aufnehmen, verarbeiten wir Namen, Kontaktdaten, Nachricht und f
 
 ## 8 Webseite, Endgerätezugriff und Speicherdauer
 
-Beim Aufruf der öffentlich zugänglichen Datenschutzerklärung fallen technisch erforderliche Verbindungsdaten an. Zweck ist der sichere Seitenbetrieb (Art. 6 Abs. 1 Buchst. f DSGVO). Für weitere Angaben gilt die aktuelle Website-Datenschutzerklärung des Anbieters: [Webservice Firlus](https://webservice-firlus.de/). Endgerätezugriffe, die zur ausdrücklich gewünschten App-Funktion unbedingt erforderlich sind, richten sich nach § 25 Abs. 2 TDDDG; andere einwilligungspflichtige Zugriffe nur nach vorheriger wirksamer Einwilligung. Die konkrete Speicherung auf dem kundeneigenen Server richtet sich nach dessen Konfiguration und Betreiberpflichten. Die gesetzlichen Auskunfts- und Löschpflichten bleiben unberührt.
+Beim Aufruf der öffentlich zugänglichen Datenschutzerklärung fallen technisch erforderliche Verbindungsdaten an. Zweck ist der sichere Seitenbetrieb (Art. 6 Abs. 1 Buchst. f DSGVO). Für weitere Angaben gilt die aktuelle Website-Datenschutzerklärung des Anbieters: [Webservice Firlus](https://webservice-firlus.de/). Endgerätezugriffe, die zur ausdrücklich gewünschten App-Funktion unbedingt erforderlich sind, richten sich nach § 25 Abs. 2 TDDDG; andere einwilligungspflichtige Zugriffe nur nach vorheriger wirksamer Einwilligung.
+
+Daten im eigenen EMS: Wie lange Daten im kundeneigenen EMS gespeichert bleiben, bestimmt und verantwortet dessen Betreiber. Webservice Firlus gibt dafür keine Aufbewahrungsfristen vor. Das EMS kann Daten nach voreingestellten Fristen löschen; welche Fristen sich ändern lassen, hängt von der eingesetzten Version ab. Energiedaten aus Kundenanlagen speichern wir nicht; ausgenommen sind Angaben, die Sie uns selbst für den Support senden (Abschnitt 7).
+
+Unsere öffentlichen Server: Anmelde- und Zugriffsdaten (z. B. IP-Adresse und Zeitpunkt) löschen wir nach spätestens 30 Tagen.
+
+Vertragsdaten: Daten unserer Kunden, die wir für einen Vertrag verarbeiten (Art. 6 Abs. 1 Buchst. b DSGVO), löschen wir ein Jahr nach Vertragsende. Unterlagen mit längerer gesetzlicher Aufbewahrungspflicht bewahren wir bis zu deren Ablauf auf (Art. 6 Abs. 1 Buchst. c DSGVO), derzeit nach § 147 AO und § 257 HGB in der Regel Geschäftsbriefe sechs, Rechnungen und andere Buchungsbelege acht und Bücher zehn Jahre, jeweils ab Ende des Kalenderjahres.
+
+Die gesetzlichen Auskunfts- und Löschpflichten bleiben unberührt.
 
 ## 9 Ihre Rechte
 

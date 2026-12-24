@@ -13,12 +13,15 @@ Grundlage sind Jans Dokumente „Firlus EMS“, Entwurf 0.9 vom 23.12.2026. Inte
 02 Servicevertrag und 05 Widerruf gehören nicht in die App: Sie sind vor Vertragsschluss per E-Mail oder PDF zu übergeben,
 und die App enthält keine Käufe.
 
-Jan hat alle Texte am 23.12.2026 freigegeben.
+Jan hat alle Texte am 23.12.2026 freigegeben. Die Speicherdauer in `datenschutz.md` Abschnitt 8 folgt Jans Vorgabe vom
+24.12.2026: EMS-Daten bestimmt der Betreiber, öffentliche Server höchstens 30 Tage, Vertragsdaten bis ein Jahr nach
+Vertragsende. Die gesetzlichen Fristen (§ 147 AO, § 257 HGB) sind ergänzt, Stand Dezember 2026.
 
 ## Vor der Veröffentlichung offen
 
 - Demo-Server so einrichten, wie es in `datenschutz.md` Abschnitt 5 steht: netcup Nürnberg, nur technische Zugriffslogs,
   Löschung nach höchstens 30 Tagen. Das gilt auch für die Gerätebezeichnung aus der Anmeldung.
+- Die 30 Tage gelten laut Abschnitt 8 für alle öffentlichen Server, also auch für Website und später den Lizenzserver.
 - Öffentliche Datenschutz-URL, danach `LegalDoc.webURL` ergänzen.
 - `Resources/PrivacyInfo.xcprivacy` nennt nur den Zugriff auf UserDefaults (Grund CA92.1) und keine erhobenen Daten.
   Wegen der Demo-Protokolle vor dem Upload `NSPrivacyCollectedDataTypes` und die Angaben in App Store Connect prüfen.
