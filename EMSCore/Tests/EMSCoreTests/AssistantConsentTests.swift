@@ -16,6 +16,7 @@ private final class ConsentServer: @unchecked Sendable {
     private var _linksPresent = true
     private var _statusCode: Int?
     private var _unavailable: String?
+    private var _unconfirmed: Set<String> = []
 
     var version: String { get { lock.withLock { _version } } set { lock.withLock { _version = newValue } } }
     var defaultProvider: String { get { lock.withLock { _defaultProvider } } set { lock.withLock { _defaultProvider = newValue } } }
@@ -23,6 +24,8 @@ private final class ConsentServer: @unchecked Sendable {
     var supported: Bool { get { lock.withLock { _supported } } set { lock.withLock { _supported = newValue } } }
     var linksPresent: Bool { get { lock.withLock { _linksPresent } } set { lock.withLock { _linksPresent = newValue } } }
     var unavailableReason: String? { get { lock.withLock { _unavailable } } set { lock.withLock { _unavailable = newValue } } }
+    /// Anbieter, deren Bedingungen der Admin nicht bestätigt hat: Das EMS behandelt sie als nicht eingerichtet.
+    var unconfirmed: Set<String> { get { lock.withLock { _unconfirmed } } set { lock.withLock { _unconfirmed = newValue } } }
     /// Fehler für alle Abrufe der Zustimmung.
     var failure: Int? { get { lock.withLock { _statusCode } } set { lock.withLock { _statusCode = newValue } } }
 
@@ -48,20 +51,23 @@ private final class ConsentServer: @unchecked Sendable {
             return .init(status: 200, body: #"{"access_token":"t","expires_in":1800,"username":"jan","role":"admin"}"#)
         case ("GET", "/api/v1/assistant/status"):
             return .init(status: 200, body: """
-            {"configured":true,"model":"m","default_provider":"\(defaultProvider)","providers":[
-            {"id":"a","label":"Anbieter A","configured":true,"model":"m"},{"id":"b","label":"Anbieter B","configured":true,"model":"m"}]}
+            {"configured":\(unconfirmed.count < 2),"model":"m","default_provider":"\(defaultProvider)","providers":[
+            {"id":"a","label":"Anbieter A","configured":\(!unconfirmed.contains("a")),"terms_pending":\(unconfirmed.contains("a")),"model":"m"},
+            {"id":"b","label":"Anbieter B","configured":\(!unconfirmed.contains("b")),"terms_pending":\(unconfirmed.contains("b")),"model":"m"}]}
             """)
         case (let method, Self.consent):
             if let failure { return .init(status: failure, body: #"{"detail":"Störung"}"#) }
             guard supported else { return nil }
             if method == "DELETE" { granted = [:]; return .init(status: 204, body: "") }
             if method == "POST" {
+                if unconfirmed.contains(provider) { return Self.termsPending }
                 guard body["text_version"]?.stringValue == version else { return .init(status: 409, body: #"{"detail":"Text geändert","code":"ai_consent_text_outdated"}"#) }
                 granted[provider] = version
                 return .init(status: 200, body: "{}")
             }
             return .init(status: 200, body: state)
         case ("POST", Self.chat):
+            if unconfirmed.contains(provider) { return Self.termsPending }
             guard !supported || granted[provider] == version else {
                 return .init(status: 403, body: #"{"detail":"Zustimmung fehlt","code":"ai_consent_required","provider":"\#(provider)","text_version":"1"}"#)
             }
@@ -70,16 +76,20 @@ private final class ConsentServer: @unchecked Sendable {
         }
     }
 
+    /// 409 wie bei geändertem Text, aber ohne `code`.
+    private static let termsPending = FakeTransport.Reply(status: 409, body: #"{"detail":"Ein Admin muss die Bedingungen bestätigen"}"#)
+
     private var state: String {
         if let unavailableReason {
             return #"{"available":false,"unavailable_reason":"\#(unavailableReason)","providers":[]}"#
         }
-        let providers = ["a", "b"].map { id in
+        let providers = ["a", "b"].filter { !unconfirmed.contains($0) || granted[$0] != nil }.map { id in
             let state = granted[id].map { $0 == version ? "granted" : "outdated" } ?? "missing"
             let links = linksPresent ? #""privacy_url":"https://\#(id).example/privacy","terms_url":"https://\#(id).example/terms","# : ""
-            return #"{"id":"\#(id)","label":"Anbieter \#(id.uppercased())","company":"Firma \#(id)","configured":true,"notes":["Hinweis \#(id)"],\#(links)"state":"\#(state)","consented_at":null}"#
+            return #"{"id":"\#(id)","label":"Anbieter \#(id.uppercased())","company":"Firma \#(id)","configured":\#(!unconfirmed.contains(id)),"notes":["Hinweis \#(id)"],\#(links)"state":"\#(state)","consented_at":null}"#
         }
-        return #"{"available":true,"text_version":"\#(version)","title":"Nutzung externer KI-Dienste","paragraphs":["Text \#(version)"],"providers":[\#(providers.joined(separator: ","))]}"#
+        let available = unconfirmed.count < 2 ? #""available":true"# : #""available":false,"unavailable_reason":"not_configured""#
+        return #"{\#(available),"text_version":"\#(version)","title":"Nutzung externer KI-Dienste","paragraphs":["Text \#(version)"],"providers":[\#(providers.joined(separator: ","))]}"#
     }
 }
 
@@ -266,6 +276,38 @@ final class AssistantConsentTests: XCTestCase {
         XCTAssertEqual("Hallo", chat.draft)
         XCTAssertTrue(chat.messages.isEmpty)
         XCTAssertFalse(chat.sending)
+    }
+
+    /// Admin zieht die Bestätigung zurück, während die App offen ist: 409 ohne `code`, der Text des EMS erscheint.
+    func testUnconfirmedProviderShowsServerMessage() async throws {
+        let server = ConsentServer()
+        let chat = await start(server)
+        let n = try notice(chat)
+        server.unconfirmed = ["a", "b"]
+        do {
+            try await chat.accept(n)
+            XCTFail("409 erwartet")
+        } catch {
+            XCTAssertEqual("Ein Admin muss die Bedingungen bestätigen", error.localizedDescription)
+        }
+        XCTAssertTrue(server.granted.isEmpty)
+        XCTAssertEqual(.notConfigured, chat.access)
+
+        server.unconfirmed = []
+        await chat.reload()
+        try await chat.accept(notice(chat))
+        server.unconfirmed = ["a", "b"]
+        chat.send("Hallo")
+        await chat.finishSending()
+        XCTAssertEqual(["Hallo", "Ein Admin muss die Bedingungen bestätigen"], chat.messages.map(\.text))
+        XCTAssertEqual(true, chat.messages.last?.isError)
+
+        // Gesperrt, aber die gespeicherte Zustimmung bleibt widerrufbar
+        await chat.reload()
+        XCTAssertEqual(.notConfigured, chat.access)
+        XCTAssertEqual(["a"], chat.consent?.stored.map(\.id))
+        try await chat.revoke()
+        XCTAssertEqual([], chat.consent?.stored.map(\.id))
     }
 
     func testOldServerStaysLocked() async {

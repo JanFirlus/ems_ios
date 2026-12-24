@@ -78,7 +78,7 @@ struct AssistantView: View {
             ErrorNote(message)
             Button("Erneut versuchen") { Task { await chat.reload() } }.buttonStyle(.bordered)
         case .notConfigured:
-            Muted("Kein KI-Anbieter eingerichtet. Ein Admin hinterlegt den API-Key im Web-Dashboard unter Einstellungen → KI-Assistent.")
+            Muted("Kein KI-Anbieter eingerichtet. Ein Admin richtet ihn im Web-Dashboard unter Einstellungen → KI-Assistent ein.")
         case .unavailable:
             Muted("Der KI-Assistent ist auf diesem EMS nicht verfügbar.")
         case .serverTooOld:

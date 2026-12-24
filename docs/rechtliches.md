@@ -16,6 +16,9 @@ und die App enthält keine Käufe.
 Jan hat alle Texte am 23.12.2026 freigegeben. Die Speicherdauer in `datenschutz.md` Abschnitt 8 folgt Jans Vorgabe vom
 24.12.2026: EMS-Daten bestimmt der Betreiber, Demo-Server und Website höchstens 30 Tage.
 
+Die KI-Texte (`datenschutz.md` Abschnitte 3, 4 und 9, gemeinsamer Wortlaut in `ki-anbieter.md`) hat Jan am 24.12.2026
+freigegeben.
+
 Die Texte beschränken sich auf App, Demo, Support und Website (Jan, 24.12.2026). Kauf, Lizenz, Lizenzserver und
 Vertragsdaten (bis ein Jahr nach Vertragsende, gesetzliche Aufbewahrungsfristen gehen vor) gehören in die Unterlagen zum EMS.
 
