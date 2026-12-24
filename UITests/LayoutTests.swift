@@ -105,7 +105,7 @@ final class LayoutTests: XCTestCase {
     func testLegal() throws {
         launch()
         let docs = [("impressum", "Kontakt"), ("datenschutz", "1 Verantwortlicher und Kontakt"),
-                    ("nutzungsbedingungen", "§ 1 Vertragspartner und Geltung"), ("sicherheit", "1 Zweck und Grenzen"),
+                    ("nutzungsbedingungen", "§ 1 Anbieter und Geltung"), ("sicherheit", "1 Zweck und Grenzen"),
                     ("lizenzen", "In dieser App"), ("support", "Damit wir schnell helfen können")]
         for (doc, text) in docs {
             tapWhenVisible(app.buttons["login.\(doc)"])
