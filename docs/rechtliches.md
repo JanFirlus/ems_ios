@@ -20,7 +20,7 @@ Vertragsende, Lizenznachweis (Kunde, Ausstellungsdatum, Version) solange die Liz
 ## Vor der Veröffentlichung offen
 
 - Demo-Server so einrichten, wie es in `datenschutz.md` Abschnitt 5 steht: netcup Nürnberg, nur technische Zugriffslogs,
-  Löschung nach höchstens 30 Tagen. Das gilt auch für die Gerätebezeichnung aus der Anmeldung.
+  Löschung nach höchstens 30 Tagen. Die Gerätebezeichnung aus der Anmeldung speichert er nicht (ems-stack PR 200).
 - Die 30 Tage gelten laut Abschnitt 8 für alle öffentlichen Server, also auch für Website und später den Lizenzserver.
 - Vor dem Start des Lizenzservers prüfen, ob er mehr speichert als den Lizenznachweis in Abschnitt 8 (z. B. die
   Gerätekennung aus der Aktivierung), und den Text dann ergänzen.
