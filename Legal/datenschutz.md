@@ -52,11 +52,11 @@ Beim Aufruf der öffentlich zugänglichen Datenschutzerklärung fallen technisch
 
 Daten im eigenen EMS: Wie lange Daten im kundeneigenen EMS gespeichert bleiben, bestimmt und verantwortet dessen Betreiber. Webservice Firlus gibt dafür keine Aufbewahrungsfristen vor. Das EMS kann Daten nach voreingestellten Fristen löschen; welche Fristen sich ändern lassen, hängt von der eingesetzten Version ab. Energiedaten aus Kundenanlagen speichern wir nicht; ausgenommen sind Angaben, die Sie uns selbst für den Support senden (Abschnitt 7).
 
-Unsere öffentlichen Server: Anmelde- und Zugriffsdaten (z. B. IP-Adresse und Zeitpunkt) löschen wir nach spätestens 30 Tagen.
+Unsere öffentlichen Server: Anmelde-, Zugriffs- und Verlaufsdaten (z. B. IP-Adresse und Zeitpunkt) löschen wir nach spätestens 30 Tagen.
 
 Vertragsdaten: Daten unserer Kunden, die wir für einen Vertrag verarbeiten (Art. 6 Abs. 1 Buchst. b DSGVO), löschen wir ein Jahr nach Vertragsende. Unterlagen mit längerer gesetzlicher Aufbewahrungspflicht bewahren wir bis zu deren Ablauf auf (Art. 6 Abs. 1 Buchst. c DSGVO), derzeit nach § 147 AO und § 257 HGB in der Regel Geschäftsbriefe sechs, Rechnungen und andere Buchungsbelege acht und Bücher zehn Jahre, jeweils ab Ende des Kalenderjahres.
 
-Lizenznachweis: Solange eine unbefristete Lizenz besteht, speichern wir, wem sie zugeordnet ist, wann sie ausgestellt wurde und für welche Version sie gilt. So bleibt die Lizenz zuordenbar und wird nicht doppelt vergeben (Art. 6 Abs. 1 Buchst. b und f DSGVO).
+Lizenz: Zu jeder EMS-Lizenz speichern wir Lizenznummer, Name und E-Mail-Adresse des Kunden, Art der Lizenz, Ausstellungsdatum, Angaben zum Vertrag, zur Bereitstellung und zu einem Servicevertrag, Sperren, freigegebene Gerätewechsel und Notizen dazu. Den Lizenzschlüssel speichern wir nur als Prüfwert mit den letzten fünf Zeichen. Wird die Lizenz in einem EMS aktiviert, kommen Gerätekennung, EMS-Version, Aktivierungsdatum und ein Prüfwert für den Zugang hinzu. So bleibt die Lizenz zuordenbar und wird nicht doppelt vergeben (Art. 6 Abs. 1 Buchst. b und f DSGVO). Diese Daten bleiben gespeichert, solange die Lizenz gültig ist. Eine gesperrte Lizenz gilt für die Löschung als beendet; dann gilt die Frist für Vertragsdaten. Die App selbst braucht keine Lizenz und übermittelt dafür keine Daten.
 
 Die gesetzlichen Auskunfts- und Löschpflichten bleiben unberührt.
 

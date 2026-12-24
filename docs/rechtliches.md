@@ -15,15 +15,18 @@ und die App enthält keine Käufe.
 
 Jan hat alle Texte am 23.12.2026 freigegeben. Die Speicherdauer in `datenschutz.md` Abschnitt 8 folgt Jans Vorgabe vom
 24.12.2026: EMS-Daten bestimmt der Betreiber, öffentliche Server höchstens 30 Tage, Vertragsdaten bis ein Jahr nach
-Vertragsende, Lizenznachweis (Kunde, Ausstellungsdatum, Version) solange die Lizenz besteht. Die gesetzlichen Fristen (§ 147 AO, § 257 HGB) sind ergänzt, Stand Dezember 2026.
+Vertragsende, Lizenzdaten solange die Lizenz besteht. Die gesetzlichen Fristen (§ 147 AO, § 257 HGB) sind ergänzt, Stand Dezember 2026.
 
 ## Vor der Veröffentlichung offen
 
 - Demo-Server so einrichten, wie es in `datenschutz.md` Abschnitt 5 steht: netcup Nürnberg, nur technische Zugriffslogs,
   Löschung nach höchstens 30 Tagen. Die Gerätebezeichnung aus der Anmeldung speichert er nicht (ems-stack PR 200).
 - Die 30 Tage gelten laut Abschnitt 8 für alle öffentlichen Server, also auch für Website und später den Lizenzserver.
-- Vor dem Start des Lizenzservers prüfen, ob er mehr speichert als den Lizenznachweis in Abschnitt 8 (z. B. die
-  Gerätekennung aus der Aktivierung), und den Text dann ergänzen.
+- Lizenzdaten in Abschnitt 8 folgen der Feldliste von ems-relay PR 9 (dort noch nicht gemergt). Vor dem Start des
+  Lizenzservers noch einmal vergleichen.
+- Der Lizenzserver löscht Zahlungsdaten nie automatisch. Abschnitt 8 sagt die Löschung nach Ablauf der gesetzlichen Frist
+  zu, sie muss also von Hand oder per Funktion erfolgen.
+- „Energiedaten aus Kundenanlagen speichern wir nicht“ gilt nur, solange kein Firmen-Monitoring Messwerte speichert.
 - Öffentliche Datenschutz-URL, danach `LegalDoc.webURL` ergänzen.
 - `Resources/PrivacyInfo.xcprivacy` nennt nur den Zugriff auf UserDefaults (Grund CA92.1) und keine erhobenen Daten.
   Wegen der Demo-Protokolle vor dem Upload `NSPrivacyCollectedDataTypes` und die Angaben in App Store Connect prüfen.
