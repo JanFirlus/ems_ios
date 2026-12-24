@@ -70,6 +70,9 @@ public actor EmsApi {
     private var accessValidUntil = Date.distantPast
     private var refreshTask: Task<String, Error>?
 
+    /// Anfang der Meldung, wenn gar keine Antwort kam.
+    static let unreachable = "EMS nicht erreichbar"
+
     public static let decoder = JSONDecoder()
     public static let encoder: JSONEncoder = {
         let e = JSONEncoder()
@@ -254,7 +257,7 @@ public actor EmsApi {
         } catch let e as URLError where e.code == .cancelled {
             throw CancellationError()
         } catch {
-            throw ApiException(0, "EMS nicht erreichbar: \(error.localizedDescription)")
+            throw ApiException(0, "\(EmsApi.unreachable): \(error.localizedDescription)")
         }
         guard (200..<300).contains(response.statusCode) else {
             let text = String(data: data, encoding: .utf8) ?? ""

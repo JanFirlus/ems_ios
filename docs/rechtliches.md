@@ -19,6 +19,9 @@ Jan hat alle Texte am 23.12.2026 freigegeben. Die Speicherdauer in `datenschutz.
 Die KI-Texte (`datenschutz.md` Abschnitte 3, 4 und 9, gemeinsamer Wortlaut in `ki-anbieter.md`) hat Jan am 24.12.2026
 freigegeben.
 
+Der Absatz „Apple Watch“ in `datenschutz.md` Abschnitt 3 (und „Apple Watch“ in Abschnitt 1) ist neu und noch nicht
+freigegeben. Vorlage ist der freigegebene Absatz zur Wear-OS-Uhr in der Android-App.
+
 Die Texte beschränken sich auf App, Demo, Support und Website (Jan, 24.12.2026). Kauf, Lizenz, Lizenzserver und
 Vertragsdaten (bis ein Jahr nach Vertragsende, gesetzliche Aufbewahrungsfristen gehen vor) gehören in die Unterlagen zum EMS.
 
@@ -86,6 +89,8 @@ des KI-Assistenten (siehe `ki-anbieter.md`).
 | Benutzername, Passwort, 2FA-Code, Gerätebezeichnung | EMS des Nutzers oder Demo | Anmeldung | EMS-Betreiber | `LoginView.swift` |
 | Fragen an den Assistenten | EMS, nach Zustimmung von dort KI-Anbieter | Antwort | Gespräch im EMS 1 h nach letzter Nutzung oder bei Widerruf | `AssistantChat.swift` |
 | Zustimmung zum KI-Assistenten (Benutzer, Anbieter, Textversion, Zeitpunkt) | EMS | Nachweis, Sperre | EMS-Betreiber | `AssistantConsentApi.swift` |
+| Anmeldung der Uhr (Server, Benutzername, Rolle, eigener Token) | per WatchConnectivity an die Uhr, dort Schlüsselbund | Uhren-App | Abmelden der Uhr unter „Angemeldete Geräte“ | `WatchSession.swift`, `WatchCard.swift` |
+| Letzte Energie- und Fahrzeugwerte der Uhr | Schlüsselbund der Uhr | sofortige Anzeige, Komplikation | nächster Abruf oder Abmelden | `WatchData.swift` |
 | App-, iOS-Version, Modell | E-Mail-Entwurf des Nutzers | Support | nach Bearbeitung | `LegalView.swift` |
 
 Berechtigung: nur lokales Netzwerk. NFC ist noch nicht eingebaut. Keine Bibliotheken Dritter, keine Analyse.

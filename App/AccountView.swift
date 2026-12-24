@@ -13,6 +13,7 @@ struct AccountView: View {
     @State private var confirmLogout = false
     @State private var revoke: AppSession?
     @State private var confirmOthers = false
+    @State private var watch = WatchLink()
 
     init(api: EmsApi) {
         self.api = api
@@ -64,6 +65,10 @@ struct AccountView: View {
                 FeaturesCard(api: api, features: features).card(weight: 3)
             }
 
+            if watch.paired {
+                WatchCard(api: api, installed: watch.installed) { Task { await sessions.reload() } }
+            }
+
             if !model.readOnly { sessionsCard }
 
             // In der Demo gibt es keinen KI-Assistenten und damit nichts zu widerrufen
@@ -83,7 +88,10 @@ struct AccountView: View {
             .frame(maxWidth: 420)
             .fullRow(maxWidth: nil)
         }
-        .task { await refresh() }
+        .task {
+            watch.start()
+            await refresh()
+        }
         .polling(health, every: 30)
         .alert("Abmelden?", isPresented: $confirmLogout) {
             Button("Abmelden", role: .destructive) { Task { await model.logout() } }
