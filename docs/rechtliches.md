@@ -19,7 +19,7 @@ Jan hat alle Texte am 23.12.2026 freigegeben. Die Speicherdauer in `datenschutz.
 Die KI-Texte (`datenschutz.md` Abschnitte 3, 4 und 9, gemeinsamer Wortlaut in `ki-anbieter.md`) hat Jan am 24.12.2026
 freigegeben.
 
-Der Absatz „Apple Watch“ in `datenschutz.md` Abschnitt 3 (und „Apple Watch“ in Abschnitt 1) ist neu und noch nicht
+Den Absatz „Apple Watch“ in `datenschutz.md` Abschnitt 3 (und „Apple Watch“ in Abschnitt 1) hat Jan am 25.12.2026
 freigegeben. Vorlage ist der freigegebene Absatz zur Wear-OS-Uhr in der Android-App.
 
 Die Texte beschränken sich auf App, Demo, Support und Website (Jan, 24.12.2026). Kauf, Lizenz, Lizenzserver und
