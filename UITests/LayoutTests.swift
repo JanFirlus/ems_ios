@@ -258,7 +258,7 @@ final class LayoutTests: XCTestCase {
 
     private func launch() {
         // Eigener Server über 127.0.0.1, die Demo über localhost: für die App zwei verschiedene Server
-        app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
+        app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-EMSStill"]
         app.launch()
         // Anmeldung eines früheren Tests
         if !app.buttons["login.submit"].waitForExistence(timeout: 5) {
