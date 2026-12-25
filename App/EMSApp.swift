@@ -6,6 +6,17 @@ import UIKit
 struct EMSApp: App {
     @State private var model = AppModel()
 
+    #if DEBUG
+    /// Oberflächentests ohne Bewegung: XCUITest wartet vor jedem Schritt bis zu 60 Sekunden auf das Ende laufender Animationen.
+    static let still = ProcessInfo.processInfo.arguments.contains("-EMSStill")
+
+    init() {
+        if Self.still { UIView.setAnimationsEnabled(false) }
+    }
+    #else
+    static let still = false
+    #endif
+
     var body: some Scene {
         WindowGroup {
             RootView()

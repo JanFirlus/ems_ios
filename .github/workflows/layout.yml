@@ -75,19 +75,6 @@ jobs:
       - name: Tests
         run: |
           set -o pipefail
-          # testLegal hängt selten (unter iOS 18 und 27 gesehen), Ursache offen. Lastet die App einen Kern über eine Minute
-          # aus, landet ein Aufrufprotokoll im Artefakt. Bei einem Abbruch stehen die letzten Testschritte im Log.
-          mkdir -p shots
-          (
-            hot=0
-            while sleep 15; do
-              pid=$(pgrep -f 'EMS.app/EMS$' | head -1) || true
-              cpu=$([ -n "$pid" ] && ps -o %cpu= -p "$pid" | tr -d ' ' || echo 0)
-              if [ "${cpu%[.,]*}" -ge 80 ]; then hot=$((hot + 1)); else hot=0; fi
-              [ $hot -eq 5 ] && sudo sample "$pid" 4 -mayDie -file "shots/haenger-$(date +%H%M%S).txt" > /dev/null 2>&1
-            done
-          ) & watcher=$!
-          trap 'kill $watcher || true' EXIT
           run() {
             local name=$1; shift
             xcodebuild test -project EMS.xcodeproj -scheme EMSUITests \
@@ -107,10 +94,11 @@ jobs:
           run hell -skip-testing:EMSUITests/LayoutTests/testDarkMode || failed=1
           xcrun simctl ui "$UDID" appearance dark
           run dunkel -only-testing:EMSUITests/LayoutTests/testDarkMode || failed=1
-          if [ $failed = 1 ]; then
-            grep -hE -B 40 "exceeded execution time" hell.log dunkel.log | cut -c1-240 || true
-            for f in shots/haenger-*.txt; do [ -f "$f" ] && head -c 40000 "$f"; done
-          fi
+          # Wartet XCUITest vergeblich auf das Ende einer Animation, kostet jeder Schritt 60 Sekunden bis zum Abbruch
+          for log in hell.log dunkel.log; do
+            echo "$log: $(grep -c "animations complete notification not received" "$log" || true)-mal vergeblich gewartet"
+            grep -m1 -B 60 "animations complete notification not received" "$log" | cut -c1-240 || true
+          done
           exit $failed
 
       - name: Screenshots herausziehen
