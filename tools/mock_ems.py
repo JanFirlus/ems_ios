@@ -39,6 +39,13 @@ CONSENT_NOTES = [
 ]
 # Zustimmungen des Admins: Anbieter -> Zeitpunkt. Jede Anmeldung beginnt ohne.
 CONSENTS: dict[str, str] = {}
+# Für die Uhr: Ausschnitt aus GET /api/v1/vehicles/summary
+FIXTURES["/api/v1/vehicles/summary"] = {"vehicles": [
+    {"id": "demo-vehicle-elroq", "name": "Škoda Elroq", "enabled": True, "soc_percent": 64.0, "soc_estimated": True,
+     "charge_point_id": "demo-wallbox-carport", "charge_point_name": "Carport", "power_w": 11000.0, "charging": True},
+    {"id": "demo-vehicle-second", "name": "Zweitwagen", "enabled": True, "soc_percent": None, "soc_estimated": False,
+     "charge_point_id": "demo-wallbox-garage", "charge_point_name": "Garage", "power_w": 0.0, "charging": False}]}
+WALLBOXES = {"demo-wallbox-garage": "Garage", "demo-wallbox-carport": "Carport"}
 READ_ONLY = "Die Demo ist nur zum Ansehen."
 
 
@@ -123,6 +130,18 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(403, {"detail": "Zustimmung fehlt", "code": "ai_consent_required"})
             return self.reply(200, {"conversation_id": "c1", "reply": "Antwort der Attrappe", "provider": data["provider"],
                                     "provider_label": f"Anbieter {data['provider'].upper()}"})
+        if not self.is_demo and self.path == "/api/v1/auth/me/app-sessions":
+            return self.reply(200, {"id": "uhr", "device_name": data["device_name"], "refresh_token": "refresh-admin"})
+        if not self.is_demo and self.path == "/api/v1/vehicles/authorize":
+            box = data.get("wallbox_id")
+            if box is None:
+                return self.reply(409, {"detail": {"message": "Wallbox wählen", "wallboxes": [
+                    {"id": i, "name": n, "state": "assigned" if n == "Carport" else "free", "vehicle_name": "Škoda Elroq",
+                     "plugged_for_s": 1200} for i, n in WALLBOXES.items()]}})
+            return self.reply(200, {"result": "started", "wallbox_id": box, "wallbox_name": WALLBOXES[box],
+                                    "vehicle_id": data["vehicle_id"], "vehicle_name": "Škoda Elroq"})
+        if not self.is_demo and self.path.startswith("/api/v1/charging/points/") and self.path.endswith(("/pause", "/resume")):
+            return self.reply(200, FIXTURES["/api/v1/charging"])
         return self.reply(403, {"detail": READ_ONLY})
 
     do_PUT = do_PATCH = do_DELETE = do_POST

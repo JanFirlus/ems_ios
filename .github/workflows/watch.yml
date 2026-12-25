@@ -1,0 +1,87 @@
+name: Apple Watch
+
+# Uhren-App: Release-Build mit eingebetteter Uhr und Oberflächentests auf zwei Größen gegen tools/mock_ems.py. Screenshots
+# liegen als Artefakt am Lauf. Die Anmeldung vom iPhone aus fehlt hier: Mit simctl gekoppelte Simulatoren melden die
+# Uhren-App als nicht installiert ("counterpart app not installed"), WatchConnectivity lässt sich so nicht prüfen.
+on:
+  pull_request:
+    paths: ["Watch/**", "App/**", "EMSCore/**", "tools/mock*/**", "tools/mock_ems.py", "project*.yml", ".github/workflows/watch.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: watch-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Release-Gerätebuild ohne Signierung
+        run: |
+          set -o pipefail
+          brew install xcodegen
+          xcodegen generate --spec project.watch.yml
+          xcodebuild build -project EMS.xcodeproj -scheme EMS -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            | grep --line-buffered -E "error:|warning: |\*\* "
+      - name: Uhr und Komplikation eingebettet
+        run: |
+          app=build/Build/Products/Release-iphoneos/EMS.app
+          watch=$app/Watch/EMSWatch.app
+          widgets=$watch/PlugIns/EMSWatchWidgets.appex
+          for p in "$app" "$watch" "$widgets"; do
+            plutil -extract CFBundleIdentifier raw "$p/Info.plist"
+            plutil -extract CFBundleVersion raw "$p/Info.plist"
+          done
+          test "$(plutil -extract WKCompanionAppBundleIdentifier raw "$watch/Info.plist")" = de.firlus.ems
+
+  ui:
+    runs-on: macos-15
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { id: klein, size: "40mm" }
+          - { id: gross, size: "46mm" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Simulator starten
+        run: |
+          set -euo pipefail
+          brew install xcodegen
+          xcodegen generate --spec project.watch.uitests.yml
+          xcrun simctl list runtimes
+          python3 tools/watch_simulator.py "${{ matrix.size }}" >> "$GITHUB_ENV"
+          python3 tools/mock_ems.py 8099 & disown
+      - name: Tests
+        run: |
+          set -o pipefail
+          xcrun simctl bootstatus "$WATCH" -b
+          xcodebuild test -project EMS.xcodeproj -scheme EMSWatchUITests -destination "id=$WATCH" \
+            -resultBundlePath uhr.xcresult \
+            | grep --line-buffered -E "error:|warning: .*Watch/|Test Case|Executed|\*\* "
+      - name: Screenshots herausziehen
+        if: always()
+        run: |
+          mkdir -p shots
+          [ -d uhr.xcresult ] || exit 0
+          xcrun xcresulttool export attachments --path uhr.xcresult --output-path raw
+          python3 - <<'PY'
+          import json, re, shutil
+          for test in json.load(open("raw/manifest.json")):
+              for a in test["attachments"]:
+                  name = re.sub(r"_\d+_[0-9A-F-]{36}", "", a["suggestedHumanReadableName"])
+                  if name.startswith("uhr-"): shutil.copy("raw/" + a["exportedFileName"], "shots/" + name)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uhr-${{ matrix.id }}
+          path: shots
+          retention-days: 14

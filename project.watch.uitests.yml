@@ -1,0 +1,27 @@
+# Uhren-App mit Oberflächentests, siehe .github/workflows/watch.yml. Getrennt wie project.uitests.yml.
+include:
+  - project.watch.yml
+
+targets:
+  EMSWatchUITests:
+    type: bundle.ui-testing
+    platform: watchOS
+    sources:
+      - Watch/UITests
+    dependencies:
+      - target: EMSWatch
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.firlus.ems.watchkitapp.uitests
+        TARGETED_DEVICE_FAMILY: "4"
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  EMSWatchUITests:
+    build:
+      targets:
+        EMSWatch: [test]
+        EMSWatchUITests: [test]
+    test:
+      targets:
+        - EMSWatchUITests

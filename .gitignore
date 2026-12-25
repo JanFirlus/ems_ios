@@ -5,3 +5,7 @@ DerivedData/
 .swiftpm/
 *.xcodeproj
 build/
+# erzeugt XcodeGen
+App/Info.plist
+Watch/*/Info.plist
+Watch/*/*.entitlements

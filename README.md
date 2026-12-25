@@ -15,7 +15,8 @@ REST-API des EMS (`/api/v1/...`), im LAN oder über einen Reverse-Proxy.
 | 4 | Laden (Ladepunkte, Freigabe, Abfahrten) | ✓ |
 | 5 | Geräte/Stromkreise, Heizung, Abrechnung, Assistent, Hilfe, Konto | ✓ (inkl. §14a, Günstige Zeiten, PDF/CSV-Export) |
 | 6 | iPad und Querformat (0.2.0), Demo ohne Passwort | ✓ |
-| 7 | NFC-Freigabe, Feinschliff | offen |
+| 7 | Apple Watch: App und Komplikation | vorbereitet, noch nicht in TestFlight |
+| 8 | NFC-Freigabe, Feinschliff | offen |
 
 ## Aufbau
 
@@ -34,6 +35,7 @@ REST-API des EMS (`/api/v1/...`), im LAN oder über einen Reverse-Proxy.
   - `Adaptive.swift` – gemeinsames Layout: Karten in 1 bis 4 Spalten je nach Fensterbreite und Schriftgröße.
     Neue Karten einfach in `ScreenList` setzen, `.card(span:weight:)` und `.fullRow()` steuern die Verteilung.
   - `Navigation.swift` – Seitenleiste ab 700 pt Fensterbreite, darunter Tab-Leiste.
+- `Watch/` – Uhren-App (watchOS 10+), siehe unten.
 - `Legal/` – Rechtstexte als Markdown, siehe unten.
 - `project.yml` – XcodeGen; das `.xcodeproj` wird nicht eingecheckt.
 
@@ -42,6 +44,31 @@ REST-API des EMS (`/api/v1/...`), im LAN oder über einen Reverse-Proxy.
 `EMS_AI_ASSISTANT` in `project.yml` legt beim Bauen fest, ob die App den KI-Assistenten enthält. Standard ist `NO`: kein Bereich
 „KI“, keine Zustimmung im Konto, kein Schalter unter „Funktionen“ und keine Hilfeseite. EMS und Weboberfläche sind davon nicht
 betroffen. Zum Testen `xcodebuild … EMS_AI_ASSISTANT=YES`. Die Layout-Tests prüfen beide Zustände.
+
+## Apple Watch
+
+Funktionen wie die Wear-OS-App: Energiewerte, Fahrzeuge, Laden freigeben, starten, stoppen und fortsetzen, Verbindungstest.
+Statt der Kachel gibt es die Komplikation „EMS Energie“ für Zifferblatt und Smart-Stapel.
+
+- `Watch/App`, `Watch/Widgets` (Komplikation), `Watch/Shared`. Texte und Abruf liegen in `EMSCore/…/Logic/WatchData.swift`.
+- Anmelden: App auf der Uhr öffnen, am iPhone **Konto → Apple Watch → Verbinden**. Die Uhr bekommt eine eigene Sitzung im EMS
+  (`API/WatchSession.swift`), einzeln abmeldbar unter „Angemeldete Geräte“. In der Demo teilt sie sich deren Anmeldung.
+- Danach fragt die Uhr das EMS selbst ab. Den Weg (iPhone, WLAN, Mobilfunk) wählt watchOS.
+- Anmeldung und letzter Stand liegen im Schlüsselbund der Uhr, in einer Gruppe mit der Komplikation. Eine App-Gruppe braucht es nicht.
+- Die Komplikation fragt alle 15 Minuten nach neuen Werten, wann genau entscheidet watchOS.
+
+Bauen mit `xcodegen generate --spec project.watch.yml`. Vorerst nur vorbereitet (Jan, 24.12.2026): `project.yml` und damit
+Codemagic bauen weiter die iPhone-App ohne Uhr. Für TestFlight mit Uhr, in dieser Reihenfolge:
+
+1. Bei Apple die App-IDs `de.firlus.ems.watchkitapp` und `de.firlus.ems.watchkitapp.widgets` (keine Zusatzfunktionen nötig) und
+   je ein App-Store-Profil mit dem vorhandenen Verteilungszertifikat.
+2. Beide Profile in Codemagic unter **Code signing identities → iOS provisioning profiles** abrufen. `bundle_identifier: de.firlus.ems`
+   in `codemagic.yaml` erfasst sie mit.
+3. In `codemagic.yaml` beide `xcodegen generate` um `--spec project.watch.yml` ergänzen.
+4. In App Store Connect Screenshots der Uhren-App hochladen (erst für die Veröffentlichung).
+
+`.github/workflows/watch.yml` baut die App mit Uhr und testet die Oberfläche auf zwei Uhrengrößen. Die Anmeldung vom iPhone
+an die Uhr und die Komplikation auf dem Zifferblatt sind noch auf echten Geräten zu prüfen.
 
 ## Bauen
 
