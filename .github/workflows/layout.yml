@@ -1,6 +1,8 @@
 name: Layout-Tests
 
 # Oberflächentests auf sechs Gerätegrößen, hoch und quer, gegen eine Attrappe des EMS (tools/mock_ems.py).
+# Dazu iOS 26 und 27 mit dem jeweiligen Xcode: Das Aussehen hängt auch vom SDK ab, und Apple nimmt nur Builds ab Xcode 26 an.
+# Codemagic baut mit `xcode: latest`, seit 29.11.2026 ist das 27.2. Wechselt das, hier nachziehen.
 # Screenshots liegen als Artefakt am Lauf.
 on:
   pull_request:
@@ -16,7 +18,7 @@ concurrency:
 
 jobs:
   layout:
-    runs-on: macos-15
+    runs-on: ${{ matrix.runner || 'macos-15' }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -28,12 +30,25 @@ jobs:
           - { id: ipad-mini, device: "iPad mini (A17 Pro)" }
           - { id: ipad-11, device: "iPad Pro 11-inch (M4)" }
           - { id: ipad-13, device: "iPad Pro 13-inch (M4)" }
+          # Wie der Build von Codemagic für TestFlight
+          - { id: ios27-iphone-klein, device: "iPhone 17e", ios: "27.2", runner: xcode-27, xcode: "27.2" }
+          - { id: ios27-iphone-standard, device: "iPhone 17", ios: "27.2", runner: xcode-27, xcode: "27.2" }
+          - { id: ios27-iphone-pro-max, device: "iPhone 18 Pro Max", ios: "27.2", runner: xcode-27, xcode: "27.2" }
+          - { id: ios27-iphone-duo, device: "iPhone Duo", ios: "27.2", runner: xcode-27, xcode: "27.2" }
+          - { id: ios27-ipad-mini, device: "iPad mini (A20 Pro)", ios: "27.2", runner: xcode-27, xcode: "27.2" }
+          - { id: ios27-ipad-13, device: "iPad Pro 13-inch (M5)", ios: "27.2", runner: xcode-27, xcode: "27.2" }
+          - { id: ios26-iphone-standard, device: "iPhone 17", ios: "26", runner: macos-26 }
+          - { id: ios26-ipad-11, device: "iPad Pro 11-inch (M5)", ios: "26", runner: macos-26 }
           # App mit KI-Assistent (EMS_AI_ASSISTANT = YES), ausgeliefert wird vorerst ohne
           - { id: ki-iphone-klein, device: "iPhone SE (3rd generation)", ai: "YES" }
           - { id: ki-iphone-standard, device: "iPhone 16", ai: "YES" }
           - { id: ki-ipad-11, device: "iPad Pro 11-inch (M4)", ai: "YES" }
     steps:
       - uses: actions/checkout@v4
+
+      - name: Xcode wählen
+        if: matrix.xcode
+        run: sudo xcode-select -s "/Applications/Xcode_${{ matrix.xcode }}.app"
 
       - name: Projekt mit Oberflächentests erzeugen
         run: |
@@ -45,7 +60,12 @@ jobs:
           set -euo pipefail
           ls /Applications | grep Xcode
           xcrun simctl list runtimes
-          runtime=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x['isAvailable'] and x['platform']=='iOS' and x['version'].startswith('18')]; print(r[-1]['identifier'])")
+          runtime=$(xcrun simctl list runtimes -j | DEVICE="${{ matrix.device }}" IOS="${{ matrix.ios || '18' }}" python3 -c "
+          import json, os, sys
+          r = [x for x in json.load(sys.stdin)['runtimes'] if x['isAvailable'] and x['platform'] == 'iOS'
+               and (x['version'] + '.').startswith(os.environ['IOS'] + '.')
+               and any(d['name'] == os.environ['DEVICE'] for d in x['supportedDeviceTypes'])]
+          print(r[-1]['identifier'])")
           udid=$(xcrun simctl create layout "${{ matrix.device }}" "$runtime")
           echo "UDID=$udid" >> "$GITHUB_ENV"
           # Startet und wartet, bis der Simulator bereit ist. Ohne Warten hingen einzelne Läufe bis zur Zeitgrenze.
