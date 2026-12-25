@@ -16,28 +16,7 @@ targets:
         TARGETED_DEVICE_FAMILY: "4"
         GENERATE_INFOPLIST_FILE: YES
 
-  # iPhone-Seite: Anmeldung über gekoppelte Simulatoren an die Uhr geben
-  EMSPairingUITests:
-    type: bundle.ui-testing
-    platform: iOS
-    sources:
-      - Watch/PairingTests
-    dependencies:
-      - target: EMS
-    settings:
-      base:
-        PRODUCT_BUNDLE_IDENTIFIER: de.firlus.ems.pairinguitests
-        GENERATE_INFOPLIST_FILE: YES
-
 schemes:
-  EMSPairingUITests:
-    build:
-      targets:
-        EMS: [test]
-        EMSPairingUITests: [test]
-    test:
-      targets:
-        - EMSPairingUITests
   EMSWatchUITests:
     build:
       targets:

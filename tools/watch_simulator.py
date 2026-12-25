@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Legt für watch.yml einen Uhren-Simulator an, mit --pair auch ein gekoppeltes iPhone, und startet sie.
+"""Legt für watch.yml einen Uhren-Simulator an und startet ihn.
 
-    python3 tools/watch_simulator.py 46mm [--pair]      # gibt WATCH=<id> und PHONE=<id> aus
+    python3 tools/watch_simulator.py 46mm      # gibt WATCH=<id> aus
 """
 import json
 import subprocess
@@ -26,9 +26,4 @@ def create(name: str, platform: str, wanted) -> str:
 
 watch = create("uhr", "watchOS", lambda n: sys.argv[1] in n)
 print(f"WATCH={watch}")
-if "--pair" in sys.argv:
-    phone = create("telefon", "iOS", lambda n: n.startswith("iPhone") and "SE" not in n)
-    simctl("pair", watch, phone)
-    simctl("boot", phone)
-    print(f"PHONE={phone}")
 simctl("boot", watch)

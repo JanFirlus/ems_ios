@@ -67,8 +67,8 @@ Codemagic bauen weiter die iPhone-App ohne Uhr. Für TestFlight mit Uhr, in dies
 3. In `codemagic.yaml` beide `xcodegen generate` um `--spec project.watch.yml` ergänzen.
 4. In App Store Connect Screenshots der Uhren-App hochladen (erst für die Veröffentlichung).
 
-`.github/workflows/watch.yml` baut die App mit Uhr, testet die Oberfläche auf zwei Uhrengrößen und die Anmeldung mit gekoppelten
-Simulatoren.
+`.github/workflows/watch.yml` baut die App mit Uhr und testet die Oberfläche auf zwei Uhrengrößen. Die Anmeldung vom iPhone
+an die Uhr und die Komplikation auf dem Zifferblatt sind noch auf echten Geräten zu prüfen.
 
 ## Bauen
 
