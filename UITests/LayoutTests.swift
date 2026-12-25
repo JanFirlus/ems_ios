@@ -247,17 +247,6 @@ final class LayoutTests: XCTestCase {
         try capture("gross-laden")
     }
 
-    func testProbe() throws {
-        login()
-        for (i, o) in [UIDeviceOrientation.portrait, .landscapeLeft, .portrait, .landscapeRight].enumerated() {
-            XCUIDevice.shared.orientation = o
-            Thread.sleep(forTimeInterval: 5)
-            shot("probe-\(i)")
-            print("PROBE \(i) orientation=\(o.rawValue) frame=\(app.frame)")
-            print(app.debugDescription)
-        }
-    }
-
     // MARK: Hilfen
 
     private func relaunchWithLargeType() {

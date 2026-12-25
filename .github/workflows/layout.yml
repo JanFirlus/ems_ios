@@ -1,41 +1,141 @@
 name: Layout-Tests
 
-# VORÜBERGEHEND: testLegal wiederholen, um den Hänger zu finden. Wird vor dem Merge zurückgesetzt.
+# Oberflächentests auf sechs Gerätegrößen, hoch und quer, gegen eine Attrappe des EMS (tools/mock_ems.py).
+# Dazu iOS 26 und 27 mit dem jeweiligen Xcode: Das Aussehen hängt auch vom SDK ab, und Apple nimmt nur Builds ab Xcode 26 an.
+# iPhone Duo fehlt: Der Simulator lässt sich mit Xcode 27.2 im Test weder drehen noch aufklappen (XCUIHinge kommt mit 27.3).
+# Codemagic baut mit `xcode: latest`, seit 29.11.2026 ist das 27.2. Wechselt das, hier nachziehen.
+# Screenshots liegen als Artefakt am Lauf.
 on:
+  pull_request:
+    paths: ["App/**", "Legal/**", "Resources/**", "UITests/**", "tools/mock*/**", "tools/mock_ems.py", "project*.yml", ".github/workflows/layout.yml"]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: layout-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  duo:
-    runs-on: xcode-27
-    timeout-minutes: 40
+  layout:
+    runs-on: ${{ matrix.runner || 'macos-15' }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { id: iphone-klein, device: "iPhone SE (3rd generation)" }
+          - { id: iphone-standard, device: "iPhone 16" }
+          - { id: iphone-pro-max, device: "iPhone 16 Pro Max" }
+          - { id: ipad-mini, device: "iPad mini (A17 Pro)" }
+          - { id: ipad-11, device: "iPad Pro 11-inch (M4)" }
+          - { id: ipad-13, device: "iPad Pro 13-inch (M4)" }
+          # Wie der Build von Codemagic für TestFlight
+          - { id: ios27-iphone-klein, device: "iPhone 17e", ios: "27.2", runner: xcode-27, xcode: "27.2" }
+          - { id: ios27-iphone-standard, device: "iPhone 17", ios: "27.2", runner: xcode-27, xcode: "27.2" }
+          - { id: ios27-iphone-pro-max, device: "iPhone 18 Pro Max", ios: "27.2", runner: xcode-27, xcode: "27.2" }
+          - { id: ios27-ipad-mini, device: "iPad mini (A20 Pro)", ios: "27.2", runner: xcode-27, xcode: "27.2" }
+          - { id: ios27-ipad-13, device: "iPad Pro 13-inch (M5)", ios: "27.2", runner: xcode-27, xcode: "27.2" }
+          - { id: ios26-iphone-standard, device: "iPhone 17", ios: "26", runner: macos-26 }
+          - { id: ios26-ipad-11, device: "iPad Pro 11-inch (M5)", ios: "26", runner: macos-26 }
+          # App mit KI-Assistent (EMS_AI_ASSISTANT = YES), ausgeliefert wird vorerst ohne
+          - { id: ki-iphone-klein, device: "iPhone SE (3rd generation)", ai: "YES" }
+          - { id: ki-iphone-standard, device: "iPhone 16", ai: "YES" }
+          - { id: ki-ipad-11, device: "iPad Pro 11-inch (M4)", ai: "YES" }
     steps:
       - uses: actions/checkout@v4
-      - name: Vorbereiten
+
+      - name: Xcode wählen
+        if: matrix.xcode
+        run: sudo xcode-select -s "/Applications/Xcode_${{ matrix.xcode }}.app"
+
+      - name: Projekt mit Oberflächentests erzeugen
         run: |
-          set -euo pipefail
-          sudo xcode-select -s /Applications/Xcode_27.2.app
           brew install xcodegen
           xcodegen generate --spec project.uitests.yml
-          rt=$(xcrun simctl list runtimes -j | python3 -c "import json,sys;print([x['identifier'] for x in json.load(sys.stdin)['runtimes'] if x['version'].startswith('27.2') and any(d['name']=='iPhone Duo' for d in x['supportedDeviceTypes'])][-1])")
-          udid=$(xcrun simctl create layout "iPhone Duo" "$rt")
-          echo "UDID=$udid" >> "$GITHUB_ENV"
-          xcrun simctl bootstatus "$udid" -b > /dev/null
-          python3 tools/mock_ems.py 8099 > mock.log 2>&1 & disown
-      - name: Ansehen
+
+      - name: Simulator starten
         run: |
-          set +e
-          xcrun simctl help | grep -iE "fold|hinge|posture|ui "
-          xcrun simctl ui "$UDID" 2>&1 | head -60
-          xcodebuild test -project EMS.xcodeproj -scheme EMSUITests -destination "id=$UDID" -resultBundlePath p.xcresult \
-            -only-testing:EMSUITests/LayoutTests/testProbe EMS_DEMO_URL="http://localhost:8099" EMS_AI_ASSISTANT=NO > test.log 2>&1
-          grep -E "error:|Test Case" test.log
-          sed -n '/^PROBE/,/^Query chain/p' test.log | cut -c1-230 | head -700
-          xcrun xcresulttool export attachments --path p.xcresult --output-path raw
-          for f in raw/*.png raw/*.jpg raw/*.jpeg raw/*.heic; do
-            [ -f "$f" ] || continue
-            sips -Z 700 -s format jpeg -s formatOptions 45 "$f" --out /tmp/x.jpg > /dev/null
-            echo "IMG $(basename "$f")"; base64 -i /tmp/x.jpg | fold -w 1000; echo "END"
+          set -euo pipefail
+          ls /Applications | grep Xcode
+          xcrun simctl list runtimes
+          runtime=$(xcrun simctl list runtimes -j | DEVICE="${{ matrix.device }}" IOS="${{ matrix.ios || '18' }}" python3 -c "
+          import json, os, sys
+          r = [x for x in json.load(sys.stdin)['runtimes'] if x['isAvailable'] and x['platform'] == 'iOS'
+               and (x['version'] + '.').startswith(os.environ['IOS'] + '.')
+               and any(d['name'] == os.environ['DEVICE'] for d in x['supportedDeviceTypes'])]
+          print(r[-1]['identifier'])")
+          udid=$(xcrun simctl create layout "${{ matrix.device }}" "$runtime")
+          echo "UDID=$udid" >> "$GITHUB_ENV"
+          # Startet und wartet, bis der Simulator bereit ist. Ohne Warten hingen einzelne Läufe bis zur Zeitgrenze.
+          xcrun simctl bootstatus "$udid" -b
+          python3 tools/mock_ems.py 8099 & disown
+
+      - name: Tests
+        run: |
+          set -o pipefail
+          # testLegal hängt selten (unter iOS 18 und 27 gesehen), Ursache offen. Lastet die App einen Kern über eine Minute
+          # aus, landet ein Aufrufprotokoll im Artefakt. Bei einem Abbruch stehen die letzten Testschritte im Log.
+          mkdir -p shots
+          (
+            hot=0
+            while sleep 15; do
+              pid=$(pgrep -f 'EMS.app/EMS$' | head -1) || true
+              cpu=$([ -n "$pid" ] && ps -o %cpu= -p "$pid" | tr -d ' ' || echo 0)
+              if [ "${cpu%[.,]*}" -ge 80 ]; then hot=$((hot + 1)); else hot=0; fi
+              [ $hot -eq 5 ] && sudo sample "$pid" 4 -mayDie -file "shots/haenger-$(date +%H%M%S).txt" > /dev/null 2>&1
+            done
+          ) & watcher=$!
+          trap 'kill $watcher || true' EXIT
+          run() {
+            local name=$1; shift
+            xcodebuild test -project EMS.xcodeproj -scheme EMSUITests \
+              -destination "id=$UDID" -resultBundlePath "$name.xcresult" "$@" \
+              EMS_DEMO_URL="http://localhost:8099" EMS_AI_ASSISTANT="${{ matrix.ai || 'NO' }}" \
+              -test-timeouts-enabled YES -default-test-execution-time-allowance 1200 \
+              -maximum-test-execution-time-allowance 1200 \
+              | tee "$name.log" | grep --line-buffered -E "error:|warning: .*App/|Test Case|Executed|\*\* "
+          }
+          failed=0
+          if [ "${{ matrix.ai }}" = YES ]; then
+            t=EMSUITests/LayoutTests
+            run hell "-only-testing:$t/testAssistantConsent" "-only-testing:$t/testAssistantLargeType" \
+              "-only-testing:$t/testOverflowTabSurvivesRotation" "-only-testing:$t/testDemoIsReadOnly"
+            exit
+          fi
+          run hell -skip-testing:EMSUITests/LayoutTests/testDarkMode || failed=1
+          xcrun simctl ui "$UDID" appearance dark
+          run dunkel -only-testing:EMSUITests/LayoutTests/testDarkMode || failed=1
+          if [ $failed = 1 ]; then
+            grep -hE -B 40 "exceeded execution time" hell.log dunkel.log | cut -c1-240 || true
+            for f in shots/haenger-*.txt; do [ -f "$f" ] && head -c 40000 "$f"; done
+          fi
+          exit $failed
+
+      - name: Screenshots herausziehen
+        if: always()
+        run: |
+          mkdir -p shots
+          for run in hell dunkel; do
+            [ -d $run.xcresult ] || continue
+            xcrun xcresulttool export attachments --path $run.xcresult --output-path raw-$run
           done
+          python3 - <<'PY'
+          import json, os, re, shutil
+          for raw in ("raw-hell/", "raw-dunkel/"):
+              if not os.path.exists(raw): continue
+              for test in json.load(open(raw + "manifest.json")):
+                  for a in test["attachments"]:
+                      name = re.sub(r"_\d+_[0-9A-F-]{36}", "", a["suggestedHumanReadableName"])
+                      if re.search(r"-(hoch|quer)-\d", name):
+                          shutil.copy(raw + a["exportedFileName"], "shots/" + name)
+          PY
+          ls shots | wc -l
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: layout-${{ matrix.id }}
+          path: shots
+          retention-days: 14
