@@ -85,7 +85,8 @@ GitHub Actions (`.github/workflows/build.yml`) testet und baut bei jedem Push au
 
 ### Layout-Tests
 
-`.github/workflows/layout.yml` öffnet bei jedem Pull Request alle Ansichten auf sechs Gerätegrößen (hoch und quer),
+`.github/workflows/layout.yml` öffnet bei jedem Pull Request alle Ansichten auf sechs Gerätegrößen (hoch und quer)
+unter iOS 18, auf fünf unter iOS 27 (Xcode wie bei Codemagic) und auf zwei unter iOS 26,
 prüft auf abgeschnittene und überlappende Texte und legt die Screenshots als Artefakt ab. Lokal:
 
 ```bash

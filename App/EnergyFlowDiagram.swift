@@ -18,7 +18,7 @@ struct EnergyFlowDiagram: View {
     private static let gap = 7.0
 
     var body: some View {
-        let animate = !dimmed && !reduceMotion
+        let animate = !dimmed && !reduceMotion && !EMSApp.still
         TimelineView(.animation(minimumInterval: nil, paused: !animate)) { timeline in
             let t = timeline.date.timeIntervalSinceReferenceDate
             let phase = animate ? t.truncatingRemainder(dividingBy: 0.9) / 0.9 : nil
