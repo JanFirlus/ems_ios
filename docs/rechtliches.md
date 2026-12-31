@@ -22,6 +22,8 @@ freigegeben.
 Den Absatz „Apple Watch“ in `datenschutz.md` Abschnitt 3 (und „Apple Watch“ in Abschnitt 1) hat Jan am 25.12.2026
 freigegeben. Vorlage ist der freigegebene Absatz zur Wear-OS-Uhr in der Android-App.
 
+Der Absatz „Widgets“ in `datenschutz.md` Abschnitt 3 ist neu (31.12.2026) und von Jan noch nicht freigegeben.
+
 Die Texte beschränken sich auf App, Demo, Support und Website (Jan, 24.12.2026). Kauf, Lizenz, Lizenzserver und
 Vertragsdaten (bis ein Jahr nach Vertragsende, gesetzliche Aufbewahrungsfristen gehen vor) gehören in die Unterlagen zum EMS.
 

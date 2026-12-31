@@ -88,7 +88,7 @@ public extension EmsApi {
     }
 }
 
-/// Ablage der Uhr für Anmeldung und letzten Stand, gemeinsam für App und Komplikation.
+/// Ablage für Anmeldung und letzten Stand, gemeinsam für App und Komplikation der Uhr bzw. App und Widgets des iPhones.
 public protocol WatchStorage: AnyObject, Sendable {
     func read(_ key: String) -> Data?
     @discardableResult
@@ -107,8 +107,12 @@ public extension WatchStorage {
     /// Neue Anmeldung übernehmen, der alte Stand gehört zur alten.
     func save(_ login: WatchLogin) -> Bool {
         guard let data = try? login.encoded(), write("login", data) else { return false }
-        write("snapshot", nil)
+        clearCache()
         return true
+    }
+
+    func clearCache() {
+        for key in ["snapshot", "prices", "day"] { write(key, nil) }
     }
 
     func save(_ snapshot: WatchSnapshot) {
@@ -143,7 +147,7 @@ public final class WatchSessionStore: SessionStore, @unchecked Sendable {
         lock.withLock {
             if let login, storage.login?.refreshToken == login.refreshToken {
                 storage.write("login", nil)
-                storage.write("snapshot", nil)
+                storage.clearCache()
             }
             login = nil
         }
@@ -173,17 +177,27 @@ public struct WatchTransport: HTTPTransport {
     }
 }
 
+public extension EmsApi {
+    /// API-Client von Uhr und Widgets mit der gespeicherten Anmeldung.
+    static func watch(_ storage: WatchStorage, timeout: TimeInterval, onLoggedOut: @escaping @Sendable () -> Void = {}) -> EmsApi {
+        EmsApi(store: WatchSessionStore(storage),
+               transport: WatchTransport(timeout: timeout, demo: storage.login?.demo ?? false),
+               onLoggedOut: onLoggedOut)
+    }
+}
+
 #if canImport(Security)
-/// Schlüsselbund der Uhr (nur dieses Gerät, nach dem ersten Entsperren). App und Komplikation nennen in ihren
+/// Schlüsselbund von Uhr und Widgets (nur dieses Gerät, nach dem ersten Entsperren). App und Komplikation nennen in ihren
 /// Entitlements dieselbe Zugriffsgruppe als einzige, damit ist sie für beide der Standard.
 public final class WatchKeychain: WatchStorage, @unchecked Sendable {
     private let lock = NSLock()
+    private let service: String
 
-    public init() {}
+    public init(service: String = "de.firlus.ems.watch") { self.service = service }
 
     private func query(_ key: String) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
-         kSecAttrService as String: "de.firlus.ems.watch",
+         kSecAttrService as String: service,
          kSecAttrAccount as String: key]
     }
 

@@ -16,7 +16,8 @@ REST-API des EMS (`/api/v1/...`), im LAN oder über einen Reverse-Proxy.
 | 5 | Geräte/Stromkreise, Heizung, Abrechnung, Assistent, Hilfe, Konto | ✓ (inkl. §14a, Günstige Zeiten, PDF/CSV-Export) |
 | 6 | iPad und Querformat (0.2.0), Demo ohne Passwort | ✓ |
 | 7 | Apple Watch: App und Komplikation | vorbereitet, noch nicht in TestFlight |
-| 8 | NFC-Freigabe, Feinschliff | offen |
+| 8 | Widgets für Home- und Sperrbildschirm | vorbereitet, noch nicht in TestFlight |
+| 9 | NFC-Freigabe, Feinschliff | offen |
 
 ## Aufbau
 
@@ -36,6 +37,7 @@ REST-API des EMS (`/api/v1/...`), im LAN oder über einen Reverse-Proxy.
     Neue Karten einfach in `ScreenList` setzen, `.card(span:weight:)` und `.fullRow()` steuern die Verteilung.
   - `Navigation.swift` – Seitenleiste ab 700 pt Fensterbreite, darunter Tab-Leiste.
 - `Watch/` – Uhren-App (watchOS 10+), siehe unten.
+- `Widgets/` – Widgets für iPhone und iPad, siehe unten.
 - `Legal/` – Rechtstexte als Markdown, siehe unten.
 - `project.yml` – XcodeGen; das `.xcodeproj` wird nicht eingecheckt.
 
@@ -69,6 +71,33 @@ Codemagic bauen weiter die iPhone-App ohne Uhr. Für TestFlight mit Uhr, in dies
 
 `.github/workflows/watch.yml` baut die App mit Uhr und testet die Oberfläche auf zwei Uhrengrößen. Die Anmeldung vom iPhone
 an die Uhr und die Komplikation auf dem Zifferblatt sind noch auf echten Geräten zu prüfen.
+
+## Widgets
+
+| Widget | Inhalt | Home-Bildschirm | Sperrbildschirm |
+|---|---|---|---|
+| Energie | PV, Haus, Netz, Akku; mittel auch das ladende Auto | klein, mittel | rund, breit, Zeile |
+| Fahrzeuge | Ladestand, Ladeleistung, Ladepunkt; mittel bis zu drei Autos | klein, mittel | rund, breit, Zeile |
+| Strompreis | Preis jetzt, günstigste Stunde; mittel mit Verlauf | klein, mittel | rund, breit, Zeile |
+| Heute | Autarkie, PV-Ertrag, Verbrauch, Netzbezug | klein, mittel | rund, breit |
+
+- Widgets zeigen nur an. Ein Tipp öffnet Übersicht oder Laden, der Pfeil oben rechts fragt neue Werte ab.
+- Abruf und Texte: `EMSCore/…/Logic/WidgetData.swift`, Energie und Fahrzeuge gemeinsam mit der Uhr (`WatchData.swift`).
+- Die App legt ihre Anmeldung für die Widgets im Schlüsselbund ab (`App/PhoneWidgets.swift`), dort liegen auch die letzten
+  Werte. Abmelden entfernt beides. Eine App-Gruppe braucht es nicht.
+- Gewünscht ist ein Abruf alle 15 Minuten, wann genau entscheidet iOS. Der Strompreis wechselt auch ohne Abruf.
+- Preise kommen aus `GET /api/v1/prices` (alle Anbieter), bei älteren EMS aus dem Octopus-Tarif.
+
+Bauen mit `xcodegen generate --spec project.widgets.yml`. `project.yml` und damit Codemagic bauen vorerst ohne Widgets, weil sonst
+das Signieren am fehlenden Profil scheitert. Für TestFlight:
+
+1. Bei Apple die App-ID `de.firlus.ems.widgets` (keine Zusatzfunktionen nötig) und ein App-Store-Profil mit dem vorhandenen
+   Verteilungszertifikat anlegen.
+2. Das Profil in Codemagic unter **Code signing identities → iOS provisioning profiles** abrufen.
+3. In `codemagic.yaml` beide `xcodegen generate` um `--spec project.widgets.yml` ergänzen. Soll auch die Uhr mit, stattdessen
+   `project.watch.yml` angeben und dort unter `include` `project.yml` durch `project.widgets.yml` ersetzen.
+
+`.github/workflows/widgets.yml` zeichnet alle Größen als Bilder und legt im Simulator ein echtes Widget auf den Home-Bildschirm.
 
 ## Bauen
 

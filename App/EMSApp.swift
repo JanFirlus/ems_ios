@@ -81,6 +81,12 @@ final class AppModel {
         assistant = AssistantChat(api: api)
         #endif
         relay.model = self
+        syncWidgets()
+    }
+
+    /// Anmeldung für die Widgets, bei jeder Änderung aufrufen.
+    private func syncWidgets() {
+        PhoneWidgets.sync(store, demo: demo != nil && store.serverUrl == demo?.url)
     }
 
     func notify(_ text: String) { toast = text }
@@ -88,12 +94,14 @@ final class AppModel {
     func onLoggedIn() {
         logoutReason = nil
         loggedIn = true
+        syncWidgets()
     }
 
     /// Der Server hat die Anmeldung abgelehnt (abgelaufen oder widerrufen).
     func markLoggedOut() {
         guard loggedIn else { return }
         resetSessionState()
+        syncWidgets()
         logoutReason = "Anmeldung abgelaufen oder in den EMS-Einstellungen widerrufen. Bitte neu anmelden."
         loggedIn = false
     }
@@ -101,6 +109,7 @@ final class AppModel {
     func logout() async {
         await api.logout()
         resetSessionState()
+        syncWidgets()
         logoutReason = nil
         loggedIn = false
     }
@@ -169,6 +178,7 @@ struct HelpRequest: Identifiable {
 
 struct RootView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Group {
@@ -179,6 +189,8 @@ struct RootView: View {
             }
         }
         .overlay(alignment: .bottom) { ToastView() }
+        // Was in der App geschaltet wurde, soll danach auch auf dem Home-Bildschirm stehen
+        .onChange(of: scenePhase) { _, phase in if phase == .background { PhoneWidgets.reload() } }
         .sheet(item: Binding(get: { model.legal }, set: { model.legal = $0 })) { LegalView(doc: $0) }
     }
 }
@@ -226,6 +238,13 @@ struct MainView: View {
         .background(EmsColor.background.ignoresSafeArea())
         .sheet(isPresented: Binding(get: { model.release != nil }, set: { if !$0 { model.dismissRelease() } })) {
             if let ui = model.release { ReleaseSheet(ui: ui) }
+        }
+        .onOpenURL { url in
+            switch WidgetLink(url) {
+            case .overview?: tab = .overview
+            case .charging?: tab = .charging
+            case nil: break
+            }
         }
         .sheet(item: Binding(get: { model.help }, set: { model.help = $0 })) { request in
             HelpView(api: model.api, context: request.context)
