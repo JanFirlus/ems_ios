@@ -284,6 +284,11 @@ final class LayoutTests: XCTestCase {
 
     private func type(_ text: String, into field: XCUIElement) {
         tapWhenVisible(field)
+        // Im frisch gestarteten Simulator lädt die Tastatur noch, der erste Tipp setzt dann keinen Fokus
+        for _ in 0..<5 where field.value(forKey: "hasKeyboardFocus") as? Bool != true {
+            settle()
+            field.tap()
+        }
         if let old = field.value as? String, !old.isEmpty, old != field.placeholderValue, field.elementType == .textField {
             field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count))
         }

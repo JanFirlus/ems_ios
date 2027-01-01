@@ -71,6 +71,10 @@ final class HomeScreenTests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 20))
         for _ in 0..<6 where !field.isHittable { app.swipeUp(velocity: .slow) }
         field.tap()
+        for _ in 0..<5 where field.value(forKey: "hasKeyboardFocus") as? Bool != true {
+            Thread.sleep(forTimeInterval: 1)
+            field.tap()
+        }
         field.typeText(text)
     }
 
