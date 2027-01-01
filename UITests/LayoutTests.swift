@@ -314,6 +314,12 @@ final class LayoutTests: XCTestCase {
     private func tapWhenVisible(_ element: XCUIElement) {
         XCTAssertTrue(element.waitForExistence(timeout: 10), "\(element) fehlt")
         for _ in 0..<12 where !element.isHittable { app.swipeUp(velocity: .slow) }
+        // Nachgeladene Karten verschieben den Inhalt, der Tipp ginge sonst daneben
+        var frame = CGRect.null
+        for _ in 0..<10 where frame != element.frame {
+            frame = element.frame
+            Thread.sleep(forTimeInterval: 0.3)
+        }
         element.tap()
         settle()
     }

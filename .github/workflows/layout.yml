@@ -85,16 +85,17 @@ jobs:
               | tee "$name.log" | grep --line-buffered -E "error:|warning: .*App/|Test Case|Executed|\*\* "
           }
           # Am 01.01.2027 reagierte die App auf dem iPhone 18 Pro Max zweimal minutenlang nicht, in 20 gezielten Läufen danach nie.
-          # Deshalb hält jeder Lauf fest, woran sie gerade arbeitet, und gibt das nach einem Fehler aus.
-          (while sleep 12; do
+          # Deshalb hält jeder Lauf fest, woran sie gerade arbeitet, und gibt das nach einem Fehler aus. Selten und grob, denn
+          # jede Stichprobe hält die App kurz an.
+          (while sleep 45; do
              p=$(pgrep -x EMS | tail -1) || continue
              f=sample-$(date +%H%M%S).txt
              echo "App: $(ps -o %cpu=,etime= -p "$p") | $(uptime | sed 's/.*load/load/') | $(ps -Aro %cpu=,comm= | head -6 | sed 's|/.*/||' | tr '\n' ';')" > "$f"
-             sample "$p" 1 -mayDie 2>/dev/null >> "$f" || true
+             sample "$p" 1 50 -mayDie 2>/dev/null >> "$f" || true
              if grep -qE "error:" hell.log dunkel.log 2>/dev/null && [ ! -d haenger ]; then
-               mkdir haenger; ls sample-*.txt | tail -20 | xargs -I{} cp {} haenger/
+               mkdir haenger; ls sample-*.txt | tail -6 | xargs -I{} cp {} haenger/
              fi
-             ls sample-*.txt | tail -20 > behalten.txt
+             ls sample-*.txt | tail -6 > behalten.txt
              for old in sample-*.txt; do grep -qx "$old" behalten.txt || rm -f "$old"; done
            done) & sampler=$!
           trap 'kill $sampler 2>/dev/null; for f in haenger/*; do [ -f "$f" ] && echo "##### $f" && head -1 "$f" && (grep -m1 -A60 "Call graph" "$f" || true) | cut -c1-230; done; true' EXIT
