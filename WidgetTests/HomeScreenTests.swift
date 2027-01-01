@@ -55,6 +55,10 @@ final class HomeScreenTests: XCTestCase {
         XCTAssertGreaterThan(contrast(value.screenshot().image), 60, "Widget ist leer, obwohl iOS die Werte kennt")
 
         // Nach dem Abmelden dürfen die Werte nicht stehen bleiben
+        // Solange der Home-Bildschirm noch im Bearbeiten-Modus ist, öffnet er keine Apps
+        let done = home.buttons["Done"].firstMatch
+        print("Messung: App-Zustand \(app.state.rawValue), Bearbeiten-Modus \(done.exists)")
+        if done.exists { done.tap() }
         app.activate()
         openAccount()
         let leave = app.buttons["Auf diesem Gerät abmelden"]

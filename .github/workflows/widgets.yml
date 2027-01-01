@@ -70,6 +70,15 @@ jobs:
           set -o pipefail
           xcodebuild test -project EMS.xcodeproj -scheme EMSWidgetTests -destination "id=$UDID" -resultBundlePath widgets.xcresult \
             | tee test.log | grep --line-buffered -E "error:|warning: .*(App|Widgets)/|Test Case|Messung|Executed|\*\* "
+      - name: Protokoll der App nach einem Fehler
+        if: failure()
+        run: |
+          xcrun simctl spawn "$UDID" log show --last 5m --style compact --info \
+            --predicate 'process == "EMS" OR process == "EMSWidgets" OR (process == "SpringBoard" AND eventMessage CONTAINS "de.firlus.ems")' \
+            > app.log || true
+          wc -l app.log
+          tail -400 app.log | cut -c1-300
+          for f in ~/Library/Logs/DiagnosticReports/EMS*; do [ -f "$f" ] && echo "$f" && head -c 15000 "$f"; done || true
       - name: Bilder herausziehen
         if: always()
         run: |
