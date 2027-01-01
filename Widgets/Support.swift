@@ -86,10 +86,19 @@ extension View {
     /// Rahmen aller Widgets. Auf dem Sperrbildschirm zeichnet iOS den Hintergrund selbst.
     func widgetStyle(_ link: WidgetLink) -> some View {
         // Wer Widgets im gesperrten Zustand verbirgt (Einstellungen → Face ID & Code), sieht dort keine Werte
-        privacySensitive()
+        #if VARIANT_PLAIN
+        return Text("Test 8,4 kW").containerBackground(.white, for: .widget)
+        #else
+        #if VARIANT_NOPRIVACY
+        let base = self
+        #else
+        let base = privacySensitive()
+        #endif
+        return base
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .containerBackground(EmsColor.surface, for: .widget)
             .widgetURL(link.url)
+        #endif
     }
 }
 
@@ -104,17 +113,23 @@ struct WidgetFrame<Content: View>: View {
             HStack(spacing: 4) {
                 Text(title).font(.caption.weight(.semibold)).foregroundStyle(EmsColor.primary).lineLimit(1)
                 Spacer(minLength: 0)
+                #if !VARIANT_NOBUTTON
                 Button(intent: RefreshIntent()) {
                     Image(systemName: "arrow.clockwise").font(.caption2.weight(.semibold)).foregroundStyle(EmsColor.muted)
                         .frame(width: 28, height: 20, alignment: .trailing).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Aktualisieren")
+                #endif
             }
             Spacer(minLength: 4)
             content
             Spacer(minLength: 4)
-            Text(status).font(.caption2).foregroundStyle(EmsColor.muted).lineLimit(1).minimumScaleFactor(0.7)
+            ViewThatFits(in: .horizontal) {
+                Text(status)
+                Text(status.removingPrefix("Stand ")).minimumScaleFactor(0.7)
+            }
+            .font(.caption2).foregroundStyle(EmsColor.muted).lineLimit(1)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
@@ -141,7 +156,7 @@ struct ValueRow: View {
         HStack(spacing: 5) {
             Image(systemName: symbol).font(.caption2).foregroundStyle(color).frame(width: 16)
             Text(label).foregroundStyle(EmsColor.muted).lineLimit(1).minimumScaleFactor(0.7)
-            Spacer(minLength: 2)
+                .frame(maxWidth: .infinity, alignment: .leading)
             Text(value).fontWeight(.semibold).foregroundStyle(EmsColor.onBackground).monospacedDigit().lineLimit(1)
                 .minimumScaleFactor(0.7).layoutPriority(1)
         }

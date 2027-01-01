@@ -82,7 +82,7 @@ struct EnergyWidgetView: View {
     private var medium: some View {
         WidgetFrame(title: "Energie", status: status) {
             if lines.isEmpty { empty } else {
-                Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 6) {
+                Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 4) {
                     ForEach(Array(stride(from: 0, to: lines.count, by: 2)), id: \.self) { i in
                         GridRow {
                             tile(lines[i])
@@ -91,7 +91,7 @@ struct EnergyWidgetView: View {
                     }
                 }
                 if let car = WatchLines.chargingCar(snapshot) {
-                    ValueRow(symbol: car.kind.symbol, color: car.kind.color, label: car.label, value: car.value).padding(.top, 6)
+                    ValueRow(symbol: car.kind.symbol, color: car.kind.color, label: car.label, value: car.value).padding(.top, 4)
                 }
             }
         }

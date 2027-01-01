@@ -48,8 +48,22 @@ final class HomeScreenTests: XCTestCase {
         // PV aus tools/mock/fixtures.json
         let value = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '8,4 kW'")).firstMatch
         let found = value.waitForExistence(timeout: 40)
+        Thread.sleep(forTimeInterval: 5)
         shot("home")
         XCTAssertTrue(found, home.debugDescription)
+        XCTAssertGreaterThan(contrast(value.screenshot().image), 60, "Widget ist leer, obwohl iOS die Werte kennt")
+    }
+
+    /// Unterschied zwischen hellstem und dunkelstem Bildpunkt (0 bis 255).
+    private func contrast(_ image: UIImage) -> Int {
+        guard let cg = image.cgImage else { return 0 }
+        var pixels = [UInt8](repeating: 0, count: cg.width * cg.height)
+        pixels.withUnsafeMutableBytes { buffer in
+            CGContext(data: buffer.baseAddress, width: cg.width, height: cg.height, bitsPerComponent: 8, bytesPerRow: cg.width,
+                      space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue)?
+                .draw(cg, in: CGRect(x: 0, y: 0, width: cg.width, height: cg.height))
+        }
+        return Int(pixels.max() ?? 0) - Int(pixels.min() ?? 0)
     }
 
     private func type(_ text: String, into field: XCUIElement) {

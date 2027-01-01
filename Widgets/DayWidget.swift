@@ -38,7 +38,7 @@ struct DayWidgetView: View {
             WidgetFrame(title: title, status: status) {
                 if let day {
                     HStack(spacing: 16) {
-                        autarky(day).fixedSize(horizontal: true, vertical: false)
+                        autarky(day, AnyLayout(VStackLayout(alignment: .leading, spacing: 0))).fixedSize(horizontal: true, vertical: false)
                         Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 6) {
                             GridRow {
                                 tile(.pv, "PV-Ertrag", day.pv)
@@ -46,7 +46,7 @@ struct DayWidgetView: View {
                             }
                             GridRow {
                                 tile(.grid, "Netzbezug", day.gridImport)
-                                ValueTile(symbol: "bolt.fill", color: EmsColor.green, label: "Einspeisung", value: Fmt.kwh(day.gridExport))
+                                ValueTile(symbol: "bolt.fill", color: EmsColor.green, label: "Einspeisung", value: Self.kwh(day.gridExport))
                             }
                         }
                     }
@@ -56,9 +56,9 @@ struct DayWidgetView: View {
             WidgetFrame(title: title, status: status) {
                 if let day {
                     VStack(alignment: .leading, spacing: 5) {
-                        autarky(day)
+                        autarky(day, AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 5)))
                         row(.pv, "PV", day.pv)
-                        row(.house, "Verbrauch", day.consumption)
+                        row(.house, "Haus", day.consumption)
                         row(.grid, "Netz", day.gridImport)
                     }
                 } else { empty }
@@ -71,8 +71,14 @@ struct DayWidgetView: View {
         if state.updatedAt != nil { EmptyNote(text: "Für heute gibt es noch keine Aufzeichnung.") }
     }
 
-    private func autarky(_ day: WidgetDay) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 5) {
+    /// Ab 100 kWh ohne Nachkommastelle, sonst reicht der Platz nicht.
+    private static func kwh(_ v: Double?) -> String {
+        guard let v, v >= 100 else { return Fmt.kwh(v) }
+        return Fmt.fixed(v, 0) + " kWh"
+    }
+
+    private func autarky(_ day: WidgetDay, _ layout: AnyLayout) -> some View {
+        layout {
             Text(Fmt.percent(day.autarkyPct)).font(.system(.title, design: .rounded).weight(.semibold))
                 .foregroundStyle(EmsColor.onBackground).widgetAccentable()
             Text("autark").font(.caption).foregroundStyle(EmsColor.muted)
@@ -83,10 +89,10 @@ struct DayWidgetView: View {
     }
 
     private func row(_ kind: WatchLines.Kind, _ label: String, _ v: Double?) -> some View {
-        ValueRow(symbol: kind.symbol, color: kind.color, label: label, value: Fmt.kwh(v))
+        ValueRow(symbol: kind.symbol, color: kind.color, label: label, value: Self.kwh(v))
     }
 
     private func tile(_ kind: WatchLines.Kind, _ label: String, _ v: Double?) -> some View {
-        ValueTile(symbol: kind.symbol, color: kind.color, label: label, value: Fmt.kwh(v))
+        ValueTile(symbol: kind.symbol, color: kind.color, label: label, value: Self.kwh(v))
     }
 }
