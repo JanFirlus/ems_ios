@@ -1,0 +1,100 @@
+name: Widgets
+
+# App mit Widgets: Release-Build, jede Größe als Bild und ein echtes Widget auf dem Home-Bildschirm des Simulators mit Werten
+# aus tools/mock_ems.py. Bilder liegen als Artefakt am Lauf.
+on:
+  pull_request:
+    paths: ["Widgets/**", "WidgetTests/**", "App/**", "EMSCore/**", "tools/mock*/**", "tools/mock_ems.py", "project*.yml", ".github/workflows/widgets.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: widgets-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Release-Gerätebuild ohne Signierung (Xcode wie bei Codemagic)
+        run: |
+          set -o pipefail
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          brew install xcodegen
+          xcodegen generate --spec project.widgets.yml
+          xcodebuild build -project EMS.xcodeproj -scheme EMS -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            | grep --line-buffered -E "error:|warning: |\*\* "
+      - name: Widgets eingebettet
+        run: |
+          app=build/Build/Products/Release-iphoneos/EMS.app
+          test "$(plutil -extract CFBundleIdentifier raw "$app/PlugIns/EMSWidgets.appex/Info.plist")" = de.firlus.ems.widgets
+          test "$(plutil -extract CFBundleVersion raw "$app/PlugIns/EMSWidgets.appex/Info.plist")" = "$(plutil -extract CFBundleVersion raw "$app/Info.plist")"
+
+  tests:
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { id: ios18, device: "iPhone 16", ios: "18", runner: macos-15 }
+          - { id: ios27, device: "iPhone 17", ios: "27.2", runner: xcode-27, xcode: "27.2" }
+          - { id: ios26, device: "iPhone 17", ios: "26", runner: macos-26 }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode wählen
+        if: matrix.xcode
+        run: sudo xcode-select -s "/Applications/Xcode_${{ matrix.xcode }}.app"
+      - name: Simulator starten
+        run: |
+          set -euo pipefail
+          brew install xcodegen
+          xcodegen generate --spec project.widgets.uitests.yml
+          runtime=$(xcrun simctl list runtimes -j | DEVICE="${{ matrix.device }}" IOS="${{ matrix.ios }}" python3 -c "
+          import json, os, sys
+          r = [x for x in json.load(sys.stdin)['runtimes'] if x['isAvailable'] and x['platform'] == 'iOS'
+               and (x['version'] + '.').startswith(os.environ['IOS'] + '.')
+               and any(d['name'] == os.environ['DEVICE'] for d in x['supportedDeviceTypes'])]
+          print(r[-1]['identifier'])")
+          udid=$(xcrun simctl create widgets "${{ matrix.device }}" "$runtime")
+          echo "UDID=$udid" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$udid" -b
+          python3 tools/mock_ems.py 8099 & disown
+      - name: Tests
+        run: |
+          set -o pipefail
+          xcodebuild test -project EMS.xcodeproj -scheme EMSWidgetTests -destination "id=$UDID" -resultBundlePath widgets.xcresult \
+            | tee test.log | grep --line-buffered -E "error:|warning: .*(App|Widgets)/|Test Case|Messung|Executed|\*\* "
+      - name: Protokoll der App
+        if: always()
+        run: |
+          xcrun simctl spawn "$UDID" log show --last 5m --style compact --info \
+            --predicate '(process == "EMS" AND subsystem != "com.apple.network") OR (process == "SpringBoard" AND eventMessage CONTAINS "de.firlus.ems" AND eventMessage CONTAINS[c] "scene")' \
+            > app.log || true
+          uptime; wc -l app.log
+          tail -400 app.log | cut -c1-300
+          for f in ~/Library/Logs/DiagnosticReports/EMS*; do [ -f "$f" ] && echo "$f" && head -c 15000 "$f"; done || true
+      - name: Bilder herausziehen
+        if: always()
+        run: |
+          mkdir -p shots
+          [ -d widgets.xcresult ] || exit 0
+          xcrun xcresulttool export attachments --path widgets.xcresult --output-path raw
+          python3 - <<'PY'
+          import json, re, shutil
+          for test in json.load(open("raw/manifest.json")):
+              for a in test["attachments"]:
+                  name = re.sub(r"_\d+_[0-9A-F-]{36}", "", a["suggestedHumanReadableName"])
+                  if name.startswith("widget-"): shutil.copy("raw/" + a["exportedFileName"], "shots/" + name)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: widgets-${{ matrix.id }}
+          path: shots
+          retention-days: 14

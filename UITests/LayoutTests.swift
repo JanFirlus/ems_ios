@@ -279,11 +279,16 @@ final class LayoutTests: XCTestCase {
         let later = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Not Now"]
         if later.waitForExistence(timeout: 3) { later.tap() }
         for label in ["Jetzt nicht", "Not Now"] where app.buttons[label].exists { app.buttons[label].tap() }
-        XCTAssertTrue(app.staticTexts["Energiefluss"].firstMatch.waitForExistence(timeout: 20), "Anmeldung fehlgeschlagen")
+        XCTAssertTrue(app.staticTexts["Energiefluss"].firstMatch.waitForExistence(timeout: 60), "Anmeldung fehlgeschlagen")
     }
 
     private func type(_ text: String, into field: XCUIElement) {
         tapWhenVisible(field)
+        // Im frisch gestarteten Simulator lädt die Tastatur noch, der erste Tipp setzt dann keinen Fokus
+        for _ in 0..<5 where field.value(forKey: "hasKeyboardFocus") as? Bool != true {
+            settle()
+            field.tap()
+        }
         if let old = field.value as? String, !old.isEmpty, old != field.placeholderValue, field.elementType == .textField {
             field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count))
         }
@@ -309,6 +314,12 @@ final class LayoutTests: XCTestCase {
     private func tapWhenVisible(_ element: XCUIElement) {
         XCTAssertTrue(element.waitForExistence(timeout: 10), "\(element) fehlt")
         for _ in 0..<12 where !element.isHittable { app.swipeUp(velocity: .slow) }
+        // Nachgeladene Karten verschieben den Inhalt, der Tipp ginge sonst daneben
+        var frame = CGRect.null
+        for _ in 0..<10 where frame != element.frame {
+            frame = element.frame
+            Thread.sleep(forTimeInterval: 0.3)
+        }
         element.tap()
         settle()
     }

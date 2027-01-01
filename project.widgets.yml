@@ -1,0 +1,57 @@
+# App mit Widgets für Home- und Sperrbildschirm: `xcodegen generate --spec project.widgets.yml`.
+# Vorbereitet: Codemagic baut für TestFlight weiter project.yml. Umstellen, sobald es App-ID und Profil für
+# de.firlus.ems.widgets gibt (siehe README, Widgets).
+include:
+  - project.yml
+
+targets:
+  EMS:
+    dependencies:
+      - target: EMSWidgets
+    info:
+      properties:
+        # Stellt den Widgets die Anmeldung bereit
+        EMSWidgets: true
+    entitlements:
+      path: App/EMS.entitlements
+      properties: &keychain
+        # Entspricht der App-ID und damit der Gruppe, die die App ohnehin nutzt: vorhandene Anmeldungen bleiben lesbar.
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)de.firlus.ems
+
+  EMSWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widgets
+      - App/Colors.swift
+      - App/WidgetStore.swift
+      - path: Resources/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    dependencies:
+      - package: EMSCore
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: Webservice Firlus
+        CFBundleDevelopmentRegion: de
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        # Wie in der App: EMS im Heimnetz oft per http:// auf einer IP
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+          NSAllowsLocalNetworking: true
+    entitlements:
+      path: Widgets/EMSWidgets.entitlements
+      properties: *keychain
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.firlus.ems.widgets
+        PRODUCT_NAME: EMSWidgets
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
+        CODE_SIGN_STYLE: Automatic

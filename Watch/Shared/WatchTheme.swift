@@ -32,12 +32,3 @@ extension WatchLines.Kind {
         }
     }
 }
-
-extension EmsApi {
-    /// API-Client der Uhr mit der gespeicherten Anmeldung.
-    static func watch(_ storage: WatchStorage, timeout: TimeInterval, onLoggedOut: @escaping @Sendable () -> Void = {}) -> EmsApi {
-        EmsApi(store: WatchSessionStore(storage),
-               transport: WatchTransport(timeout: timeout, demo: storage.login?.demo ?? false),
-               onLoggedOut: onLoggedOut)
-    }
-}

@@ -1,0 +1,47 @@
+# Widgets mit Tests, siehe .github/workflows/widgets.yml. Getrennt wie project.uitests.yml.
+include:
+  - project.widgets.yml
+
+targets:
+  # Zeichnet jede Größe als Bild, ohne App und ohne Home-Bildschirm
+  EMSWidgetTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - WidgetTests/RenderTests.swift
+      - path: Widgets
+        excludes: [WidgetBundle.swift, Info.plist, "*.entitlements"]
+      - App/Colors.swift
+      - App/WidgetStore.swift
+    dependencies:
+      - package: EMSCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.firlus.ems.widgettests
+        GENERATE_INFOPLIST_FILE: YES
+
+  # Legt ein echtes Widget auf den Home-Bildschirm des Simulators
+  EMSWidgetUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - WidgetTests/HomeScreenTests.swift
+    dependencies:
+      - target: EMS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.firlus.ems.widgetuitests
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  EMSWidgetTests:
+    build:
+      targets:
+        EMS: [test]
+        EMSWidgetTests: [test]
+        EMSWidgetUITests: [test]
+    test:
+      targets:
+        - EMSWidgetTests
+        - EMSWidgetUITests
