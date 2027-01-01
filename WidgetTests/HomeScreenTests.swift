@@ -35,7 +35,7 @@ final class HomeScreenTests: XCTestCase {
         search.typeText("Firlus")
         Thread.sleep(forTimeInterval: 2)
         let result = home.cells.containing(NSPredicate(format: "label CONTAINS 'Webservice Firlus'")).firstMatch
-        XCTAssertTrue(result.waitForExistence(timeout: 10), home.debugDescription)
+        XCTAssertTrue(result.waitForExistence(timeout: 60), home.debugDescription)
         result.tap()
         Thread.sleep(forTimeInterval: 5)
         shot("auswahl")
@@ -55,11 +55,13 @@ final class HomeScreenTests: XCTestCase {
         XCTAssertGreaterThan(contrast(value.screenshot().image), 60, "Widget ist leer, obwohl iOS die Werte kennt")
 
         // Nach dem Abmelden dürfen die Werte nicht stehen bleiben
-        // Solange der Home-Bildschirm noch im Bearbeiten-Modus ist, öffnet er keine Apps
-        let done = home.buttons["Done"].firstMatch
-        print("Messung: App-Zustand \(app.state.rawValue), Bearbeiten-Modus \(done.exists)")
-        if done.exists { done.tap() }
-        app.activate()
+        // Wie ein Nutzer über das Widget öffnen. app.activate() bricht nach 60 s ab, das reicht im ausgelasteten Simulator
+        // nicht immer: iOS zeichnet nach der Galerie noch alle Widget-Größen.
+        let opened = Date()
+        value.tap()
+        let front = app.wait(for: .runningForeground, timeout: 120)
+        print("Messung: App über das Widget geöffnet: \(front), \(String(format: "%.1f", Date().timeIntervalSince(opened))) s")
+        XCTAssertTrue(front, "Das Widget öffnet die App nicht")
         openAccount()
         let leave = app.buttons["Auf diesem Gerät abmelden"]
         XCTAssertTrue(leave.waitForExistence(timeout: 10), app.debugDescription)
