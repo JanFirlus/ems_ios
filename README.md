@@ -25,6 +25,7 @@ REST-API des EMS (`/api/v1/...`), im LAN oder über einen Reverse-Proxy.
   - `Models/Models.generated.swift` wird aus den Kotlin-Modellen erzeugt:
     `python3 tools/gen_models.py ../ems-android` (gleiche JSON-Regeln wie kotlinx.serialization:
     snake_case, fehlende/`null`-Felder → Standardwert, unbekannte Felder ignoriert, `nil` wird nicht gesendet).
+    Was Android noch nicht hat, steht in `tools/models_extra.kt`. Stand der letzten Erzeugung: Kopf von `gen_models.py`.
   - `Logic/` – 1:1-Port von `ems-android/app/src/main/java/de/firlus/ems/data/*.kt`, gleiche Texte wie App und Web.
   - `API/EmsApi.swift` – `actor`; Access-Token nur im Speicher, parallele Requests teilen sich einen Refresh,
     bei 401 einmal wiederholen, abgelehnter Refresh-Token meldet ab.
@@ -36,6 +37,10 @@ REST-API des EMS (`/api/v1/...`), im LAN oder über einen Reverse-Proxy.
   - `Adaptive.swift` – gemeinsames Layout: Karten in 1 bis 4 Spalten je nach Fensterbreite und Schriftgröße.
     Neue Karten einfach in `ScreenList` setzen, `.card(span:weight:)` und `.fullRow()` steuern die Verteilung.
   - `Navigation.swift` – Seitenleiste ab 700 pt Fensterbreite, darunter Tab-Leiste.
+  - `VehiclesView.swift` – Ladestand, Anmeldung beim Hersteller, Mindestladestand. Leitet die Anmeldeseite an eine
+    App-Adresse weiter (Peugeot, Citroën, DS, Opel), fängt iOS sie ab; sonst Adresse einfügen (Volvo) oder Code bestätigen (BMW).
+    Anlegen und Zugangsdaten bleiben im Web-Dashboard.
+  - `ReportsView.swift` – Energieberichte. Zahlen und Sätze kommen vom EMS, ohne die Schnittstelle (vor v0.28.0) fehlt die Karte.
 - `Watch/` – Uhren-App (watchOS 10+), siehe unten.
 - `Widgets/` – Widgets für iPhone und iPad, siehe unten.
 - `Legal/` – Rechtstexte als Markdown, siehe unten.

@@ -4,6 +4,10 @@
 
 Aufruf:  python3 tools/gen_models.py ../ems-android
 
+Zuletzt erzeugt aus ems-android fdb622d (13.12.2026). Neuere Stände bringen weitere Felder mit.
+tools/models_extra.kt ergänzt, was die Android-App (noch) nicht kennt: neue Klassen und zusätzliche
+Felder bekannter Klassen. Kennt Android ein Feld inzwischen selbst, gilt dessen Fassung.
+
 Regeln wie kotlinx.serialization in EmsApi.kt:
 - Feldnamen camelCase -> JSON snake_case (JsonNamingStrategy.SnakeCase), @SerialName gewinnt
 - fehlende Felder -> Default, unbekannte Felder werden ignoriert
@@ -16,6 +20,9 @@ from pathlib import Path
 
 FILES = ["Models.kt", "Heating.kt", "Departures.kt", "Grid14a.kt", "Help.kt", "PriceControl.kt",
          "EnergySankey.kt", "Demo.kt"]
+
+# Ergänzungen der iOS-App, neben diesem Skript
+EXTRA = "models_extra.kt"
 
 # Swift-Namen, die mit Frameworks kollidieren würden
 RENAME = {"Dispatch": "DispatchWindow"}
@@ -90,6 +97,8 @@ def swift_default(d: str, fields):
         return "[]"
     if d in ("emptyMap()", "JsonObject(emptyMap())"):
         return "[:]"
+    if re.fullmatch(r"\d+( \* \d+)+", d):
+        return d
     if re.fullmatch(r"-?\d+(\.\d+)?", d) or d in ("true", "false") or d.startswith('"'):
         return d
     m = re.fullmatch(r"(\w+)\(\)", d)
@@ -199,6 +208,7 @@ def gen_struct(name, params):
 def main():
     root = Path(sys.argv[1]) / "app/src/main/java/de/firlus/ems/data"
     out = Path(__file__).resolve().parent.parent / "EMSCore/Sources/EMSCore/Models/Models.generated.swift"
+    extra = dict(parse_classes((Path(__file__).resolve().parent / EXTRA).read_text()))
     chunks = []
     seen = set()
     for f in FILES:
@@ -206,7 +216,10 @@ def main():
             if name in seen:
                 continue
             seen.add(name)
+            known = {p["name"] for p in params}
+            params += [p for p in extra.get(name, []) if p["name"] not in known]
             chunks.append(f"// {f}\n" + gen_struct(name, params))
+    chunks += [f"// {EXTRA}\n" + gen_struct(name, params) for name, params in extra.items() if name not in seen]
     header = ("// GENERIERT von tools/gen_models.py aus ems-android (data/*.kt) - nicht von Hand ändern.\n"
               "// Neu erzeugen: python3 tools/gen_models.py ../ems-android\n\n"
               "import Foundation\n\n")

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Attrappe des EMS für Oberflächentests: beantwortet die GET-Aufrufe der App aus mock/fixtures.json.
+"""Attrappe des EMS für Oberflächentests: beantwortet die GET-Aufrufe der App aus mock/fixtures.json
+und mock/reports.json.
 
     python3 tools/mock_ems.py [port]      # Standard 8099
 
 Alle Werte sind simuliert. Zeitstempel werden auf "jetzt" verschoben, damit nichts veraltet aussieht.
 Benutzer "demo" bekommt die Rolle user (wie die öffentliche Demo), jeder andere die Rolle admin.
 """
+import copy
 import json
 import re
 import sys
@@ -45,6 +47,23 @@ FIXTURES["/api/v1/vehicles/summary"] = {"vehicles": [
      "charge_point_id": "demo-wallbox-carport", "charge_point_name": "Carport", "power_w": 11000.0, "charging": True},
     {"id": "demo-vehicle-second", "name": "Zweitwagen", "enabled": True, "soc_percent": None, "soc_estimated": False,
      "charge_point_id": "demo-wallbox-garage", "charge_point_name": "Garage", "power_w": 0.0, "charging": False}]}
+# Ab EMS v0.28.0: Eingaben zum Ladevorgang, Mindestladung in kWh, Anmeldung mit eingefügter Adresse, Energieberichte
+for point in FIXTURES["/api/v1/charging"]["points"]:
+    known = point["wallbox_id"] == "demo-wallbox-carport"
+    point["status"]["session"] = {"soc_percent": 64.0 if known else None, "soc_source": "api" if known else None,
+                                  "entered_soc": None, "entered_at": None, "limit_kwh": None, "limit_soc": None,
+                                  "energy_kwh": 0.0, "needs_soc": not known, "battery_known": True}
+for vehicle in FIXTURES["/api/v1/vehicles"]:
+    vehicle["min_kwh"] = 10.0
+FIXTURES["/api/v1/vehicles"].append({
+    "id": "demo-vehicle-volvo", "name": "Volvo EX30", "enabled": True, "battery_kwh": 64.0, "api_provider": "volvo",
+    "soc_percent": None, "soc_stale_after_s": 21600, "min_soc": None, "min_soc_boost": True, "min_kwh": 10.0,
+    "live": {"provider": "volvo", "provider_label": "Volvo", "needs_login": True, "login_url": None, "login_paste": False,
+             "error": "Anmeldung bei Volvo nötig", "error_type": "needs-login", "supports_commands": False}})
+FIXTURES |= json.loads((Path(__file__).parent / "mock" / "reports.json").read_text(encoding="utf-8"))
+REPORTS = "/api/v1/reports"
+# Zustand nach jeder Anmeldung, damit sich Tests nicht gegenseitig beeinflussen
+INITIAL = copy.deepcopy(FIXTURES)
 WALLBOXES = {"demo-wallbox-garage": "Garage", "demo-wallbox-carport": "Carport"}
 READ_ONLY = "Die Demo ist nur zum Ansehen."
 
@@ -106,6 +125,10 @@ class Handler(BaseHTTPRequestHandler):
         key = url.path
         if key == "/api/v1/energy/summary":
             key += "?period=" + parse_qs(url.query).get("period", ["day"])[0]
+        if key.startswith(REPORTS + "/") and key in FIXTURES:
+            start = parse_qs(url.query).get("date", [FIXTURES[key]["start"]])[0]
+            unread = {"period": key.rsplit("/", 1)[1], "start": start} in FIXTURES[REPORTS]["unread"]
+            return self.reply(200, FIXTURES[key] | {"start": start, "unread": unread})
         if key in FIXTURES:
             return self.reply(200, FIXTURES[key])
         return self.reply(404, {"detail": "Not Found"})
@@ -114,6 +137,7 @@ class Handler(BaseHTTPRequestHandler):
         data = self.body()
         if self.path == "/api/v1/auth/app-login":
             CONSENTS.clear()
+            FIXTURES.update(copy.deepcopy(INITIAL))
             return self.reply(200, self.token(data.get("username", "")))
         if self.path == "/api/v1/auth/refresh":
             return self.reply(200, self.token(data.get("refresh_token", "").removeprefix("refresh-")))
@@ -142,7 +166,45 @@ class Handler(BaseHTTPRequestHandler):
                                     "vehicle_id": data["vehicle_id"], "vehicle_name": "Škoda Elroq"})
         if not self.is_demo and self.path.startswith("/api/v1/charging/points/") and self.path.endswith(("/pause", "/resume")):
             return self.reply(200, FIXTURES["/api/v1/charging"])
+        if not self.is_demo and (answer := self.change(urlsplit(self.path), data)) is not None:
+            return self.reply(200, answer)
         return self.reply(403, {"detail": READ_ONLY})
+
+    @staticmethod
+    def change(url, data: dict):
+        """Schreibzugriffe ab EMS v0.28.0, None = unbekannter Pfad."""
+        parts = url.path.removeprefix("/api/v1/").split("/")
+        if parts == ["reports", "settings"]:
+            FIXTURES[REPORTS]["settings"] = data
+            return FIXTURES[REPORTS]
+        if parts[0] == "reports" and parts[-1] == "read":
+            ref = {"period": parts[1], "start": parse_qs(url.query)["date"][0]}
+            FIXTURES[REPORTS]["unread"] = [u for u in FIXTURES[REPORTS]["unread"] if u != ref]
+            return {}
+        if parts[:2] == ["charging", "points"] and parts[-1] == "session":
+            session = next(p for p in FIXTURES["/api/v1/charging"]["points"] if p["wallbox_id"] == parts[2])["status"]["session"]
+            session |= {k: v for k, v in data.items() if k in ("limit_soc", "limit_kwh")}
+            if data.get("soc_percent") is not None:
+                session |= {"entered_soc": data["soc_percent"], "soc_percent": data["soc_percent"], "soc_source": "manual",
+                            "needs_soc": False}
+            return FIXTURES["/api/v1/charging"]
+        vehicle = next((v for v in FIXTURES["/api/v1/vehicles"] if parts[0] == "vehicles" and v["id"] == parts[1]), None)
+        if vehicle is None:
+            return None
+        if parts[2:] == ["min-soc"]:
+            vehicle |= data
+        elif parts[2:] == ["api-login"]:
+            link = "https://example.com/login?redirect_uri=https%3A%2F%2Fexample.com%2Fback"
+            vehicle["live"] |= {"login_url": link, "login_paste": True}
+            return {"user_code": None, "verification_uri": link, "expires_in": 600, "interval": 5, "paste": True}
+        elif parts[2:] == ["api-login", "finish"]:
+            if "code=" not in (data.get("redirect_url") or ""):
+                return None
+            vehicle["live"] |= {"login_url": None, "login_paste": False, "needs_login": False, "error": None, "error_type": None}
+            vehicle |= {"soc_percent": 71.0, "soc_source": "api"}
+        elif parts[2:] != ["refresh"]:
+            return None
+        return vehicle
 
     do_PUT = do_PATCH = do_DELETE = do_POST
 

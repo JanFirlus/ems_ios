@@ -97,6 +97,8 @@ des KI-Assistenten (siehe `ki-anbieter.md`).
 | Letzte Energie- und Fahrzeugwerte der Uhr | Schlüsselbund der Uhr | sofortige Anzeige, Komplikation | nächster Abruf oder Abmelden | `WatchData.swift` |
 | Anmeldung für die Widgets (Server, Benutzername, Rolle, Refresh-Token der App) | Schlüsselbund, nur dieses Gerät | Abruf durch die Widgets | Abmelden; kann das Löschen der App überdauern | `PhoneWidgets.swift` |
 | Letzte Werte der Widgets (Energie, Fahrzeuge, Strompreise, Tagesbilanz mit Kosten) | Schlüsselbund, nur dieses Gerät | sofortige Anzeige | nächster Abruf oder Abmelden | `WidgetData.swift` |
+| Ladestand und Ladegrenzen, Mindestladestand, Auswahl der Energieberichte | EMS | Laden, Hinweise | EMS-Betreiber | `ChargeSession.swift`, `Vehicles.swift`, `EnergyReports.swift` |
+| Adresse mit Anmeldecode des Fahrzeugherstellers (Anmeldung auf dessen Seite) | EMS, in der App nur im Arbeitsspeicher | Ladestand abrufen | nach dem Absenden | `VehiclesView.swift` |
 | App-, iOS-Version, Modell | E-Mail-Entwurf des Nutzers | Support | nach Bearbeitung | `LegalView.swift` |
 
 Berechtigung: nur lokales Netzwerk. NFC ist noch nicht eingebaut. Keine Bibliotheken Dritter, keine Analyse.

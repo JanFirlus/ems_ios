@@ -23,6 +23,9 @@ struct ChargingView: View {
 
     // Auf Bildschirmebene, damit Entwürfe Polls und Speichern anderer Karten überstehen.
     @State private var drafts: [String: CpDraft] = [:]
+    /// Ladestand und Grenzen je Wallbox, hinfällig sobald ein anderer Ladevorgang läuft
+    @State private var sessionDrafts: [String: ChargeSessionDraft] = [:]
+    @State private var sessionOpen: [String: Bool] = [:]
     @State private var open: Set<String> = []
     @State private var cancelErrors: [String: String] = [:]
     @State private var cancelling: Set<String> = []
@@ -30,6 +33,7 @@ struct ChargingView: View {
     @State private var gridDraft: GridDraft?
     @State private var showDepartures = false
     @State private var showBilling = false
+    @State private var showVehicles = false
 
     init(api: EmsApi) {
         self.api = api
@@ -56,6 +60,12 @@ struct ChargingView: View {
             }
             .navigationDestination(isPresented: $showBilling) {
                 if let settings = billingSettings { BillingView(api: api, settings: settings) }
+            }
+            .navigationDestination(isPresented: $showVehicles) {
+                VehiclesView(api: api)
+            }
+            .onChange(of: showVehicles) { _, shown in
+                if !shown { Task { await cars.reload() } }
             }
             .onChange(of: showDepartures) { _, shown in
                 if !shown { Task { await departures.reload() } }
@@ -115,6 +125,9 @@ struct ChargingView: View {
                       ? "Lade …" : "Dieses EMS kennt noch keine Ladepunkte. Bitte ems-stack aktualisieren.").fullRow()
             }
 
+            if let list = cars.data, !list.isEmpty {
+                VehiclesEntryCard(vehicles: list, now: now, onOpen: { showVehicles = true })
+            }
             if let dep = departures.data ?? nil {
                 DeparturesEntryCard(data: dep, onOpen: { showDepartures = true })
             }
@@ -159,6 +172,8 @@ struct ChargingView: View {
             && (octopusId != nil || overview.modes.first(where: { $0.id == p.config.mode })?.needsOctopus == true)
         let windowActive = plan?.kind == .active
         let id = p.wallboxId
+        let session = ChargeSession.info(p)
+        let sessionId = p.vehicle?.sessionId
         return ChargePointCard(
             api: api, p: p, modes: overview.modes, vehicles: vehicles, cars: cars.data ?? [],
             plan: showPlan ? plan : nil,
@@ -168,12 +183,23 @@ struct ChargingView: View {
                                           saved: savedTicks.keys.contains(id)),
             draft: draft,
             dirty: draft != base,
+            session: session,
+            sessionDraft: sessionDrafts[id].flatMap { $0.sessionId == sessionId ? $0 : nil } ?? ChargeSessionDraft(p),
+            sessionOpen: Binding(get: { sessionOpen[id] ?? (session.map(ChargeSession.asksForSoc) ?? false) },
+                                 set: { sessionOpen[id] = $0 }),
             cancelError: p.vehicle?.pending != nil ? cancelErrors[id] : nil,
             cancelling: cancelling.contains(id),
             detailsOpen: binding("details-" + id),
             settingsOpen: binding("settings-" + id),
             onDraft: { drafts[id] = CpDraft(base: base, value: $0) },
             onDiscard: { drafts[id] = nil },
+            onSessionDraft: { sessionDrafts[id] = $0 },
+            onSessionSaved: { resp in
+                sessionDrafts[id] = nil
+                sessionOpen[id] = nil
+                charging.set(resp)
+                Task { await cars.reload() } // Ladestand des Fahrzeugs
+            },
             onRelease: { vehicleId in model.releaseVehicle(vehicleId, wallboxId: id) },
             onCancelRelease: { cancelRelease(id) },
             onSaved: { resp in
@@ -208,7 +234,8 @@ struct ChargingView: View {
         async let c: Void = lm.reload()
         async let d: Void = departures.reload()
         async let e: Void = billing.reload()
-        _ = await (a, b, c, d, e)
+        async let f: Void = cars.reload()
+        _ = await (a, b, c, d, e, f)
     }
 }
 
@@ -229,12 +256,17 @@ struct ChargePointCard: View {
     let pending: Bool
     let draft: ChargePointConfig
     let dirty: Bool
+    let session: ChargeSessionInfo?
+    let sessionDraft: ChargeSessionDraft
+    @Binding var sessionOpen: Bool
     let cancelError: String?
     let cancelling: Bool
     @Binding var detailsOpen: Bool
     @Binding var settingsOpen: Bool
     let onDraft: (ChargePointConfig) -> Void
     let onDiscard: () -> Void
+    let onSessionDraft: (ChargeSessionDraft) -> Void
+    let onSessionSaved: (ChargingOverview) -> Void
     let onRelease: (String) -> Void
     let onCancelRelease: () -> Void
     let onSaved: (ChargingOverview) -> Void
@@ -318,6 +350,11 @@ struct ChargePointCard: View {
                 }
             }
 
+            if let session {
+                Divider()
+                sessionSection(session)
+            }
+
             // 4. Details: woher die Begründung kommt
             Divider()
             ExpandRow(title: "Details", summary: detailTopics, expanded: $detailsOpen)
@@ -385,6 +422,40 @@ struct ChargePointCard: View {
                 MenuButton(label: "Fahrzeug", enabled: !busy && !cancelling, items: vehicleItems)
             }
         }
+    }
+
+    /// Ladestand von Hand und Grenzen für diesen Ladevorgang: darf jeder angemeldete Nutzer.
+    @ViewBuilder
+    private func sessionSection(_ s: ChargeSessionInfo) -> some View {
+        let summary = ChargeSession.summary(s)
+        if model.readOnly {
+            if !summary.isEmpty { KeyValue("Ladegrenze", summary) }
+        } else {
+            ExpandRow(title: "Ladestand und Ladegrenze", summary: summary, expanded: $sessionOpen)
+            if sessionOpen {
+                ForEach(ChargeSession.hints(p, s), id: \.self) { Muted($0) }
+                let percent = !busy && ChargeSession.vehicleKnown(p) && s.batteryKnown
+                TileRow {
+                    sessionField("Ladestand jetzt (%)", \.soc, invalid: sessionDraft.socInvalid, enabled: percent)
+                    sessionField("Stopp bei (%)", \.limitSoc, invalid: sessionDraft.limitSocInvalid, enabled: percent)
+                    sessionField("Höchstens laden (kWh)", \.limitKwh, invalid: sessionDraft.limitKwhInvalid, enabled: !busy)
+                }
+                Muted("Gilt nur für diesen Ladevorgang, bis zum Abstecken. Leeres Feld = keine Grenze.")
+                Button("Übernehmen", action: saveSession)
+                    .buttonStyle(.borderedProminent)
+                    .disabled(busy || !sessionDraft.canSave)
+            }
+        }
+    }
+
+    private func sessionField(_ label: String, _ key: WritableKeyPath<ChargeSessionDraft, String>, invalid: Bool,
+                              enabled: Bool) -> some View {
+        LabeledField(label: label, text: Binding(get: { sessionDraft[keyPath: key] }, set: { text in
+            guard text != sessionDraft[keyPath: key] else { return }
+            var d = sessionDraft
+            d[keyPath: key] = text
+            onSessionDraft(d)
+        }), keyboard: .decimalPad, invalid: invalid, enabled: enabled)
     }
 
     private var octopusPicker: some View {
@@ -497,6 +568,20 @@ struct ChargePointCard: View {
         model.run(msg, after: { busy = false }) {
             do {
                 onOverview(try await api.pauseCharging(id, action: action, until: until))
+            } catch {
+                onFailed()
+                throw error
+            }
+        }
+    }
+
+    private func saveSession() {
+        busy = true
+        let body = sessionDraft.body
+        let id = p.wallboxId
+        model.run("\(p.name): übernommen", after: { busy = false }) {
+            do {
+                onSessionSaved(try await api.saveChargeSession(id, body))
             } catch {
                 onFailed()
                 throw error

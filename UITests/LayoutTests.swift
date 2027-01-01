@@ -39,6 +39,65 @@ final class LayoutTests: XCTestCase {
         try capture("hilfe")
     }
 
+    /// Energieberichte: neuen Bericht öffnen, Zeitraum wechseln, blättern, Auswahl ändern.
+    func testEnergyReports() throws {
+        login()
+        tapWhenVisible(app.buttons["Neu: Dezember 2026"])
+        XCTAssertTrue(app.staticTexts["Dezember 2026"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Zusammenfassung"].waitForExistence(timeout: 10))
+        try capture("berichte")
+        app.buttons["Woche"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["21.12.2026 – 27.12.2026"].waitForExistence(timeout: 10))
+        app.buttons["Früher"].tap()
+        XCTAssertTrue(app.staticTexts["14.12.2026 – 20.12.2026"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Zusammenfassung"].waitForExistence(timeout: 10))
+        let daily = app.switches["Täglich"].firstMatch
+        scrollTo(daily)
+        XCTAssertEqual("1", daily.value as? String)
+        daily.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        XCTAssertTrue(daily.wait(for: "0"), "Auswahl nicht gespeichert")
+        try checkTexts("Berichte, Auswahl")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.buttons["Berichte öffnen"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Neu: Dezember 2026"].waitForNonExistence(timeout: 10), "Gelesener Bericht noch als neu gemeldet")
+    }
+
+    /// Fahrzeuge: Anmeldung mit eingefügter Adresse und Mindestladestand.
+    func testVehicles() throws {
+        login()
+        open("Laden")
+        tapWhenVisible(app.buttons["Fahrzeuge öffnen"])
+        let start = app.buttons["Bei Volvo anmelden"]
+        XCTAssertTrue(start.waitForExistence(timeout: 10))
+        try capture("fahrzeuge")
+        tapWhenVisible(start)
+        let field = app.textFields["Adresse nach der Anmeldung"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        try capture("fahrzeuge-anmeldung")
+        type("https://example.com/back?code=abc\n", into: field)
+        tapWhenVisible(app.buttons["Anmeldung abschließen"])
+        XCTAssertTrue(field.waitForNonExistence(timeout: 10), "Anmeldung nicht abgeschlossen")
+        XCTAssertTrue(app.staticTexts["71 %"].waitForExistence(timeout: 5))
+    }
+
+    /// Ladestand von Hand: steht offen, wenn das EMS ihn braucht, und klappt nach dem Übernehmen zu.
+    func testChargeSession() throws {
+        login()
+        open("Laden")
+        let soc = app.textFields["Ladestand jetzt (%)"]
+        XCTAssertTrue(soc.waitForExistence(timeout: 10), "Eingabe bei unbekanntem Ladestand nicht offen")
+        let apply = app.buttons["Übernehmen"].firstMatch
+        XCTAssertFalse(apply.isEnabled)
+        type("45", into: soc)
+        type("80", into: app.textFields["Stopp bei (%)"])
+        try checkTexts("Ladestand eingeben")
+        shot("ladestand-hoch-1")
+        tapWhenVisible(apply)
+        XCTAssertTrue(app.staticTexts["45 % eingegeben · Stopp bei 80 %"].waitForExistence(timeout: 10)
+            || app.buttons.matching(NSPredicate(format: "label CONTAINS '45 % eingegeben · Stopp bei 80 %'")).firstMatch.exists)
+        XCTAssertTrue(soc.waitForNonExistence(timeout: 5))
+    }
+
     /// Drehen darf weder Bereich noch geöffnete Unterseite noch Eingaben verlieren.
     func testStateSurvivesRotation() throws {
         login()
@@ -179,6 +238,7 @@ final class LayoutTests: XCTestCase {
         open("Laden")
         XCTAssertTrue(app.staticTexts["Lademodus"].firstMatch.waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["⏸ Pausieren"].exists)
+        XCTAssertFalse(app.textFields["Ladestand jetzt (%)"].exists)
         XCTAssertTrue(notice.exists)
         try capture("demo-laden")
         open("Geräte")
@@ -311,9 +371,13 @@ final class LayoutTests: XCTestCase {
         settle()
     }
 
-    private func tapWhenVisible(_ element: XCUIElement) {
+    private func scrollTo(_ element: XCUIElement) {
         XCTAssertTrue(element.waitForExistence(timeout: 10), "\(element) fehlt")
         for _ in 0..<12 where !element.isHittable { app.swipeUp(velocity: .slow) }
+    }
+
+    private func tapWhenVisible(_ element: XCUIElement) {
+        scrollTo(element)
         // Nachgeladene Karten verschieben den Inhalt, der Tipp ginge sonst daneben
         var frame = CGRect.null
         for _ in 0..<10 where frame != element.frame {
@@ -394,5 +458,12 @@ final class LayoutTests: XCTestCase {
                 }
             }
         }
+    }
+}
+
+private extension XCUIElement {
+    func wait(for value: String) -> Bool {
+        let done = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: self)
+        return XCTWaiter().wait(for: [done], timeout: 10) == .completed
     }
 }

@@ -1306,6 +1306,9 @@ public struct ChargePointStatus: Codable, Equatable, Sendable {
     public var planPriority: PointPlanPriority?
     public var paused: ChargePause?
     public var supply: PointSupply?
+    public var session: ChargeSessionInfo?
+    public var sessionLimit: SessionLimit?
+    public var minCharge: MinCharge?
 
     public init(
         mode: String? = nil,
@@ -1329,7 +1332,10 @@ public struct ChargePointStatus: Codable, Equatable, Sendable {
         departure: DeparturePlan? = nil,
         planPriority: PointPlanPriority? = nil,
         paused: ChargePause? = nil,
-        supply: PointSupply? = nil
+        supply: PointSupply? = nil,
+        session: ChargeSessionInfo? = nil,
+        sessionLimit: SessionLimit? = nil,
+        minCharge: MinCharge? = nil
     ) {
         self.mode = mode
         self.effectiveMode = effectiveMode
@@ -1353,6 +1359,9 @@ public struct ChargePointStatus: Codable, Equatable, Sendable {
         self.planPriority = planPriority
         self.paused = paused
         self.supply = supply
+        self.session = session
+        self.sessionLimit = sessionLimit
+        self.minCharge = minCharge
     }
 
     enum CodingKeys: String, CodingKey {
@@ -1378,6 +1387,9 @@ public struct ChargePointStatus: Codable, Equatable, Sendable {
         case planPriority = "plan_priority"
         case paused = "paused"
         case supply = "supply"
+        case session = "session"
+        case sessionLimit = "session_limit"
+        case minCharge = "min_charge"
     }
 
     public init(from decoder: Decoder) throws {
@@ -1404,6 +1416,9 @@ public struct ChargePointStatus: Codable, Equatable, Sendable {
         self.planPriority = try c.decodeIfPresent(PointPlanPriority.self, forKey: .planPriority)
         self.paused = try c.decodeIfPresent(ChargePause.self, forKey: .paused)
         self.supply = try c.decodeIfPresent(PointSupply.self, forKey: .supply)
+        self.session = try c.decodeIfPresent(ChargeSessionInfo.self, forKey: .session)
+        self.sessionLimit = try c.decodeIfPresent(SessionLimit.self, forKey: .sessionLimit)
+        self.minCharge = try c.decodeIfPresent(MinCharge.self, forKey: .minCharge)
     }
 }
 
@@ -1859,6 +1874,22 @@ public struct Vehicle: Codable, Equatable, Sendable {
     public var tagUids: [String]
     public var octopusDeviceName: String?
     public var socPercent: Double?
+    public var octopusDeviceId: String?
+    public var batteryKwh: Double?
+    public var apiProvider: String?
+    public var live: VehicleLive?
+    public var socSource: String?
+    public var socEstimated: Bool
+    public var socReported: Double?
+    public var socAt: String?
+    public var socAtKind: String?
+    public var socStaleAfterS: Int
+    public var socLastPercent: Double?
+    public var socLastAt: String?
+    public var rangeKm: Double?
+    public var minSoc: Double?
+    public var minSocBoost: Bool
+    public var minKwh: Double?
 
     public init(
         id: String,
@@ -1867,7 +1898,23 @@ public struct Vehicle: Codable, Equatable, Sendable {
         goeCardIndex: Int? = nil,
         tagUids: [String] = [],
         octopusDeviceName: String? = nil,
-        socPercent: Double? = nil
+        socPercent: Double? = nil,
+        octopusDeviceId: String? = nil,
+        batteryKwh: Double? = nil,
+        apiProvider: String? = nil,
+        live: VehicleLive? = nil,
+        socSource: String? = nil,
+        socEstimated: Bool = false,
+        socReported: Double? = nil,
+        socAt: String? = nil,
+        socAtKind: String? = nil,
+        socStaleAfterS: Int = 6 * 3600,
+        socLastPercent: Double? = nil,
+        socLastAt: String? = nil,
+        rangeKm: Double? = nil,
+        minSoc: Double? = nil,
+        minSocBoost: Bool = true,
+        minKwh: Double? = nil
     ) {
         self.id = id
         self.name = name
@@ -1876,6 +1923,22 @@ public struct Vehicle: Codable, Equatable, Sendable {
         self.tagUids = tagUids
         self.octopusDeviceName = octopusDeviceName
         self.socPercent = socPercent
+        self.octopusDeviceId = octopusDeviceId
+        self.batteryKwh = batteryKwh
+        self.apiProvider = apiProvider
+        self.live = live
+        self.socSource = socSource
+        self.socEstimated = socEstimated
+        self.socReported = socReported
+        self.socAt = socAt
+        self.socAtKind = socAtKind
+        self.socStaleAfterS = socStaleAfterS
+        self.socLastPercent = socLastPercent
+        self.socLastAt = socLastAt
+        self.rangeKm = rangeKm
+        self.minSoc = minSoc
+        self.minSocBoost = minSocBoost
+        self.minKwh = minKwh
     }
 
     enum CodingKeys: String, CodingKey {
@@ -1886,6 +1949,22 @@ public struct Vehicle: Codable, Equatable, Sendable {
         case tagUids = "tag_uids"
         case octopusDeviceName = "octopus_device_name"
         case socPercent = "soc_percent"
+        case octopusDeviceId = "octopus_device_id"
+        case batteryKwh = "battery_kwh"
+        case apiProvider = "api_provider"
+        case live = "live"
+        case socSource = "soc_source"
+        case socEstimated = "soc_estimated"
+        case socReported = "soc_reported"
+        case socAt = "soc_at"
+        case socAtKind = "soc_at_kind"
+        case socStaleAfterS = "soc_stale_after_s"
+        case socLastPercent = "soc_last_percent"
+        case socLastAt = "soc_last_at"
+        case rangeKm = "range_km"
+        case minSoc = "min_soc"
+        case minSocBoost = "min_soc_boost"
+        case minKwh = "min_kwh"
     }
 
     public init(from decoder: Decoder) throws {
@@ -1897,6 +1976,22 @@ public struct Vehicle: Codable, Equatable, Sendable {
         self.tagUids = try c.decodeIfPresent([String].self, forKey: .tagUids) ?? []
         self.octopusDeviceName = try c.decodeIfPresent(String.self, forKey: .octopusDeviceName)
         self.socPercent = try c.decodeIfPresent(Double.self, forKey: .socPercent)
+        self.octopusDeviceId = try c.decodeIfPresent(String.self, forKey: .octopusDeviceId)
+        self.batteryKwh = try c.decodeIfPresent(Double.self, forKey: .batteryKwh)
+        self.apiProvider = try c.decodeIfPresent(String.self, forKey: .apiProvider)
+        self.live = try c.decodeIfPresent(VehicleLive.self, forKey: .live)
+        self.socSource = try c.decodeIfPresent(String.self, forKey: .socSource)
+        self.socEstimated = try c.decodeIfPresent(Bool.self, forKey: .socEstimated) ?? false
+        self.socReported = try c.decodeIfPresent(Double.self, forKey: .socReported)
+        self.socAt = try c.decodeIfPresent(String.self, forKey: .socAt)
+        self.socAtKind = try c.decodeIfPresent(String.self, forKey: .socAtKind)
+        self.socStaleAfterS = try c.decodeIfPresent(Int.self, forKey: .socStaleAfterS) ?? 6 * 3600
+        self.socLastPercent = try c.decodeIfPresent(Double.self, forKey: .socLastPercent)
+        self.socLastAt = try c.decodeIfPresent(String.self, forKey: .socLastAt)
+        self.rangeKm = try c.decodeIfPresent(Double.self, forKey: .rangeKm)
+        self.minSoc = try c.decodeIfPresent(Double.self, forKey: .minSoc)
+        self.minSocBoost = try c.decodeIfPresent(Bool.self, forKey: .minSocBoost) ?? true
+        self.minKwh = try c.decodeIfPresent(Double.self, forKey: .minKwh)
     }
 }
 
@@ -5111,5 +5206,539 @@ public struct DemoInfo: Codable, Equatable, Sendable {
         self.message = try c.decodeIfPresent(String.self, forKey: .message)
         self.resetHours = try c.decodeIfPresent(Int.self, forKey: .resetHours)
         self.nextReset = try c.decodeIfPresent(String.self, forKey: .nextReset)
+    }
+}
+
+// models_extra.kt
+public struct ChargeSessionInfo: Codable, Equatable, Sendable {
+    public var socPercent: Double?
+    public var socSource: String?
+    public var enteredSoc: Double?
+    public var enteredAt: String?
+    public var limitKwh: Double?
+    public var limitSoc: Double?
+    public var energyKwh: Double?
+    public var needsSoc: Bool
+    public var batteryKnown: Bool
+
+    public init(
+        socPercent: Double? = nil,
+        socSource: String? = nil,
+        enteredSoc: Double? = nil,
+        enteredAt: String? = nil,
+        limitKwh: Double? = nil,
+        limitSoc: Double? = nil,
+        energyKwh: Double? = nil,
+        needsSoc: Bool = false,
+        batteryKnown: Bool = false
+    ) {
+        self.socPercent = socPercent
+        self.socSource = socSource
+        self.enteredSoc = enteredSoc
+        self.enteredAt = enteredAt
+        self.limitKwh = limitKwh
+        self.limitSoc = limitSoc
+        self.energyKwh = energyKwh
+        self.needsSoc = needsSoc
+        self.batteryKnown = batteryKnown
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case socPercent = "soc_percent"
+        case socSource = "soc_source"
+        case enteredSoc = "entered_soc"
+        case enteredAt = "entered_at"
+        case limitKwh = "limit_kwh"
+        case limitSoc = "limit_soc"
+        case energyKwh = "energy_kwh"
+        case needsSoc = "needs_soc"
+        case batteryKnown = "battery_known"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.socPercent = try c.decodeIfPresent(Double.self, forKey: .socPercent)
+        self.socSource = try c.decodeIfPresent(String.self, forKey: .socSource)
+        self.enteredSoc = try c.decodeIfPresent(Double.self, forKey: .enteredSoc)
+        self.enteredAt = try c.decodeIfPresent(String.self, forKey: .enteredAt)
+        self.limitKwh = try c.decodeIfPresent(Double.self, forKey: .limitKwh)
+        self.limitSoc = try c.decodeIfPresent(Double.self, forKey: .limitSoc)
+        self.energyKwh = try c.decodeIfPresent(Double.self, forKey: .energyKwh)
+        self.needsSoc = try c.decodeIfPresent(Bool.self, forKey: .needsSoc) ?? false
+        self.batteryKnown = try c.decodeIfPresent(Bool.self, forKey: .batteryKnown) ?? false
+    }
+}
+
+// models_extra.kt
+public struct SessionLimit: Codable, Equatable, Sendable {
+    public var kind: String
+    public var reason: String
+
+    public init(kind: String = "", reason: String = "") {
+        self.kind = kind
+        self.reason = reason
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case kind = "kind"
+        case reason = "reason"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.kind = try c.decodeIfPresent(String.self, forKey: .kind) ?? ""
+        self.reason = try c.decodeIfPresent(String.self, forKey: .reason) ?? ""
+    }
+}
+
+// models_extra.kt
+public struct MinCharge: Codable, Equatable, Sendable {
+    public var soc: Double?
+    public var minSoc: Double?
+    public var kwh: Double?
+    public var boost: Bool
+    public var reason: String
+
+    public init(
+        soc: Double? = nil,
+        minSoc: Double? = nil,
+        kwh: Double? = nil,
+        boost: Bool = false,
+        reason: String = ""
+    ) {
+        self.soc = soc
+        self.minSoc = minSoc
+        self.kwh = kwh
+        self.boost = boost
+        self.reason = reason
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case soc = "soc"
+        case minSoc = "min_soc"
+        case kwh = "kwh"
+        case boost = "boost"
+        case reason = "reason"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.soc = try c.decodeIfPresent(Double.self, forKey: .soc)
+        self.minSoc = try c.decodeIfPresent(Double.self, forKey: .minSoc)
+        self.kwh = try c.decodeIfPresent(Double.self, forKey: .kwh)
+        self.boost = try c.decodeIfPresent(Bool.self, forKey: .boost) ?? false
+        self.reason = try c.decodeIfPresent(String.self, forKey: .reason) ?? ""
+    }
+}
+
+// models_extra.kt
+public struct VehicleLive: Codable, Equatable, Sendable {
+    public var provider: String
+    public var providerLabel: String
+    public var chargingStateLabel: String?
+    public var odometerKm: Double?
+    public var capturedAt: String?
+    public var error: String?
+    public var errorType: String?
+    public var keyWarning: String?
+    public var needsLogin: Bool
+    public var loginUserCode: String?
+    public var loginUrl: String?
+    public var loginPaste: Bool
+
+    public init(
+        provider: String = "",
+        providerLabel: String = "",
+        chargingStateLabel: String? = nil,
+        odometerKm: Double? = nil,
+        capturedAt: String? = nil,
+        error: String? = nil,
+        errorType: String? = nil,
+        keyWarning: String? = nil,
+        needsLogin: Bool = false,
+        loginUserCode: String? = nil,
+        loginUrl: String? = nil,
+        loginPaste: Bool = false
+    ) {
+        self.provider = provider
+        self.providerLabel = providerLabel
+        self.chargingStateLabel = chargingStateLabel
+        self.odometerKm = odometerKm
+        self.capturedAt = capturedAt
+        self.error = error
+        self.errorType = errorType
+        self.keyWarning = keyWarning
+        self.needsLogin = needsLogin
+        self.loginUserCode = loginUserCode
+        self.loginUrl = loginUrl
+        self.loginPaste = loginPaste
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case provider = "provider"
+        case providerLabel = "provider_label"
+        case chargingStateLabel = "charging_state_label"
+        case odometerKm = "odometer_km"
+        case capturedAt = "captured_at"
+        case error = "error"
+        case errorType = "error_type"
+        case keyWarning = "key_warning"
+        case needsLogin = "needs_login"
+        case loginUserCode = "login_user_code"
+        case loginUrl = "login_url"
+        case loginPaste = "login_paste"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.provider = try c.decodeIfPresent(String.self, forKey: .provider) ?? ""
+        self.providerLabel = try c.decodeIfPresent(String.self, forKey: .providerLabel) ?? ""
+        self.chargingStateLabel = try c.decodeIfPresent(String.self, forKey: .chargingStateLabel)
+        self.odometerKm = try c.decodeIfPresent(Double.self, forKey: .odometerKm)
+        self.capturedAt = try c.decodeIfPresent(String.self, forKey: .capturedAt)
+        self.error = try c.decodeIfPresent(String.self, forKey: .error)
+        self.errorType = try c.decodeIfPresent(String.self, forKey: .errorType)
+        self.keyWarning = try c.decodeIfPresent(String.self, forKey: .keyWarning)
+        self.needsLogin = try c.decodeIfPresent(Bool.self, forKey: .needsLogin) ?? false
+        self.loginUserCode = try c.decodeIfPresent(String.self, forKey: .loginUserCode)
+        self.loginUrl = try c.decodeIfPresent(String.self, forKey: .loginUrl)
+        self.loginPaste = try c.decodeIfPresent(Bool.self, forKey: .loginPaste) ?? false
+    }
+}
+
+// models_extra.kt
+public struct VehicleLogin: Codable, Equatable, Sendable {
+    public var userCode: String?
+    public var verificationUri: String?
+    public var paste: Bool
+
+    public init(
+        userCode: String? = nil,
+        verificationUri: String? = nil,
+        paste: Bool = false
+    ) {
+        self.userCode = userCode
+        self.verificationUri = verificationUri
+        self.paste = paste
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case userCode = "user_code"
+        case verificationUri = "verification_uri"
+        case paste = "paste"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.userCode = try c.decodeIfPresent(String.self, forKey: .userCode)
+        self.verificationUri = try c.decodeIfPresent(String.self, forKey: .verificationUri)
+        self.paste = try c.decodeIfPresent(Bool.self, forKey: .paste) ?? false
+    }
+}
+
+// models_extra.kt
+public struct ReportsOverview: Codable, Equatable, Sendable {
+    public var settings: ReportSettings
+    public var latest: [String: String]
+    public var firstDay: String?
+    public var unread: [ReportRef]
+
+    public init(
+        settings: ReportSettings = ReportSettings(),
+        latest: [String: String] = [:],
+        firstDay: String? = nil,
+        unread: [ReportRef] = []
+    ) {
+        self.settings = settings
+        self.latest = latest
+        self.firstDay = firstDay
+        self.unread = unread
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case settings = "settings"
+        case latest = "latest"
+        case firstDay = "first_day"
+        case unread = "unread"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.settings = try c.decodeIfPresent(ReportSettings.self, forKey: .settings) ?? ReportSettings()
+        self.latest = try c.decodeIfPresent([String: String].self, forKey: .latest) ?? [:]
+        self.firstDay = try c.decodeIfPresent(String.self, forKey: .firstDay)
+        self.unread = try c.decodeIfPresent([ReportRef].self, forKey: .unread) ?? []
+    }
+}
+
+// models_extra.kt
+public struct ReportSettings: Codable, Equatable, Sendable {
+    public var periods: [String]
+    public var method: String
+    public var provider: String?
+
+    public init(
+        periods: [String] = [],
+        method: String = "algorithm",
+        provider: String? = nil
+    ) {
+        self.periods = periods
+        self.method = method
+        self.provider = provider
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case periods = "periods"
+        case method = "method"
+        case provider = "provider"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.periods = try c.decodeIfPresent([String].self, forKey: .periods) ?? []
+        self.method = try c.decodeIfPresent(String.self, forKey: .method) ?? "algorithm"
+        self.provider = try c.decodeIfPresent(String.self, forKey: .provider)
+    }
+}
+
+// models_extra.kt
+public struct ReportRef: Codable, Equatable, Sendable {
+    public var period: String
+    public var start: String
+
+    public init(period: String, start: String) {
+        self.period = period
+        self.start = start
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case period = "period"
+        case start = "start"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.period = try c.decode(String.self, forKey: .period)
+        self.start = try c.decode(String.self, forKey: .start)
+    }
+}
+
+// models_extra.kt
+public struct EnergyReport: Codable, Equatable, Sendable {
+    public var period: String
+    public var start: String
+    public var end: String
+    public var hasData: Bool
+    public var unit: String
+    public var unitsMeasured: Int
+    public var unitsExpected: Int
+    public var values: [ReportValue]
+    public var comparisons: [ReportComparison]
+    public var summary: [String]
+    public var unread: Bool
+
+    public init(
+        period: String,
+        start: String,
+        end: String,
+        hasData: Bool = false,
+        unit: String = "day",
+        unitsMeasured: Int = 0,
+        unitsExpected: Int = 0,
+        values: [ReportValue] = [],
+        comparisons: [ReportComparison] = [],
+        summary: [String] = [],
+        unread: Bool = false
+    ) {
+        self.period = period
+        self.start = start
+        self.end = end
+        self.hasData = hasData
+        self.unit = unit
+        self.unitsMeasured = unitsMeasured
+        self.unitsExpected = unitsExpected
+        self.values = values
+        self.comparisons = comparisons
+        self.summary = summary
+        self.unread = unread
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case period = "period"
+        case start = "start"
+        case end = "end"
+        case hasData = "has_data"
+        case unit = "unit"
+        case unitsMeasured = "units_measured"
+        case unitsExpected = "units_expected"
+        case values = "values"
+        case comparisons = "comparisons"
+        case summary = "summary"
+        case unread = "unread"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.period = try c.decode(String.self, forKey: .period)
+        self.start = try c.decode(String.self, forKey: .start)
+        self.end = try c.decode(String.self, forKey: .end)
+        self.hasData = try c.decodeIfPresent(Bool.self, forKey: .hasData) ?? false
+        self.unit = try c.decodeIfPresent(String.self, forKey: .unit) ?? "day"
+        self.unitsMeasured = try c.decodeIfPresent(Int.self, forKey: .unitsMeasured) ?? 0
+        self.unitsExpected = try c.decodeIfPresent(Int.self, forKey: .unitsExpected) ?? 0
+        self.values = try c.decodeIfPresent([ReportValue].self, forKey: .values) ?? []
+        self.comparisons = try c.decodeIfPresent([ReportComparison].self, forKey: .comparisons) ?? []
+        self.summary = try c.decodeIfPresent([String].self, forKey: .summary) ?? []
+        self.unread = try c.decodeIfPresent(Bool.self, forKey: .unread) ?? false
+    }
+}
+
+// models_extra.kt
+public struct ReportValue: Codable, Equatable, Sendable {
+    public var key: String
+    public var label: String
+    public var unit: String
+    public var better: String?
+    public var value: Double?
+    public var units: Int
+    public var complete: Bool
+
+    public init(
+        key: String,
+        label: String,
+        unit: String = "kwh",
+        better: String? = nil,
+        value: Double? = nil,
+        units: Int = 0,
+        complete: Bool = true
+    ) {
+        self.key = key
+        self.label = label
+        self.unit = unit
+        self.better = better
+        self.value = value
+        self.units = units
+        self.complete = complete
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case key = "key"
+        case label = "label"
+        case unit = "unit"
+        case better = "better"
+        case value = "value"
+        case units = "units"
+        case complete = "complete"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.key = try c.decode(String.self, forKey: .key)
+        self.label = try c.decode(String.self, forKey: .label)
+        self.unit = try c.decodeIfPresent(String.self, forKey: .unit) ?? "kwh"
+        self.better = try c.decodeIfPresent(String.self, forKey: .better)
+        self.value = try c.decodeIfPresent(Double.self, forKey: .value)
+        self.units = try c.decodeIfPresent(Int.self, forKey: .units) ?? 0
+        self.complete = try c.decodeIfPresent(Bool.self, forKey: .complete) ?? true
+    }
+}
+
+// models_extra.kt
+public struct ReportComparison: Codable, Equatable, Sendable {
+    public var key: String
+    public var label: String
+    public var start: String
+    public var unitsExpected: Int
+    public var available: Bool
+    public var metrics: [ReportMetric]
+    public var findings: [String]
+
+    public init(
+        key: String,
+        label: String,
+        start: String,
+        unitsExpected: Int = 0,
+        available: Bool = false,
+        metrics: [ReportMetric] = [],
+        findings: [String] = []
+    ) {
+        self.key = key
+        self.label = label
+        self.start = start
+        self.unitsExpected = unitsExpected
+        self.available = available
+        self.metrics = metrics
+        self.findings = findings
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case key = "key"
+        case label = "label"
+        case start = "start"
+        case unitsExpected = "units_expected"
+        case available = "available"
+        case metrics = "metrics"
+        case findings = "findings"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.key = try c.decode(String.self, forKey: .key)
+        self.label = try c.decode(String.self, forKey: .label)
+        self.start = try c.decode(String.self, forKey: .start)
+        self.unitsExpected = try c.decodeIfPresent(Int.self, forKey: .unitsExpected) ?? 0
+        self.available = try c.decodeIfPresent(Bool.self, forKey: .available) ?? false
+        self.metrics = try c.decodeIfPresent([ReportMetric].self, forKey: .metrics) ?? []
+        self.findings = try c.decodeIfPresent([String].self, forKey: .findings) ?? []
+    }
+}
+
+// models_extra.kt
+public struct ReportMetric: Codable, Equatable, Sendable {
+    public var key: String
+    public var value: Double
+    public var reference: Double
+    public var diff: Double
+    public var diffPct: Double?
+    public var basis: String
+    public var units: Int
+
+    public init(
+        key: String,
+        value: Double,
+        reference: Double,
+        diff: Double,
+        diffPct: Double? = nil,
+        basis: String = "full",
+        units: Int = 0
+    ) {
+        self.key = key
+        self.value = value
+        self.reference = reference
+        self.diff = diff
+        self.diffPct = diffPct
+        self.basis = basis
+        self.units = units
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case key = "key"
+        case value = "value"
+        case reference = "reference"
+        case diff = "diff"
+        case diffPct = "diff_pct"
+        case basis = "basis"
+        case units = "units"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.key = try c.decode(String.self, forKey: .key)
+        self.value = try c.decode(Double.self, forKey: .value)
+        self.reference = try c.decode(Double.self, forKey: .reference)
+        self.diff = try c.decode(Double.self, forKey: .diff)
+        self.diffPct = try c.decodeIfPresent(Double.self, forKey: .diffPct)
+        self.basis = try c.decodeIfPresent(String.self, forKey: .basis) ?? "full"
+        self.units = try c.decodeIfPresent(Int.self, forKey: .units) ?? 0
     }
 }
