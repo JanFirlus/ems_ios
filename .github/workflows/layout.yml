@@ -25,24 +25,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { id: iphone-klein, device: "iPhone SE (3rd generation)" }
-          - { id: iphone-standard, device: "iPhone 16" }
-          - { id: iphone-pro-max, device: "iPhone 16 Pro Max" }
-          - { id: ipad-mini, device: "iPad mini (A17 Pro)" }
-          - { id: ipad-11, device: "iPad Pro 11-inch (M4)" }
-          - { id: ipad-13, device: "iPad Pro 13-inch (M4)" }
-          # Wie der Build von Codemagic für TestFlight
-          - { id: ios27-iphone-klein, device: "iPhone 17e", ios: "27.2", runner: xcode-27, xcode: "27.2" }
-          - { id: ios27-iphone-standard, device: "iPhone 17", ios: "27.2", runner: xcode-27, xcode: "27.2" }
-          - { id: ios27-iphone-pro-max, device: "iPhone 18 Pro Max", ios: "27.2", runner: xcode-27, xcode: "27.2" }
-          - { id: ios27-ipad-mini, device: "iPad mini (A20 Pro)", ios: "27.2", runner: xcode-27, xcode: "27.2" }
-          - { id: ios27-ipad-13, device: "iPad Pro 13-inch (M5)", ios: "27.2", runner: xcode-27, xcode: "27.2" }
-          - { id: ios26-iphone-standard, device: "iPhone 17", ios: "26", runner: macos-26 }
-          - { id: ios26-ipad-11, device: "iPad Pro 11-inch (M5)", ios: "26", runner: macos-26 }
-          # App mit KI-Assistent (EMS_AI_ASSISTANT = YES), ausgeliefert wird vorerst ohne
-          - { id: ki-iphone-klein, device: "iPhone SE (3rd generation)", ai: "YES" }
-          - { id: ki-iphone-standard, device: "iPhone 16", ai: "YES" }
-          - { id: ki-ipad-11, device: "iPad Pro 11-inch (M4)", ai: "YES" }
+          - { id: suche-a, device: "iPhone 18 Pro Max", ios: "27.2", runner: xcode-27, xcode: "27.2" }
+          - { id: suche-b, device: "iPhone 18 Pro Max", ios: "27.2", runner: xcode-27, xcode: "27.2" }
+          - { id: suche-c, device: "iPhone 18 Pro Max", ios: "27.2", runner: xcode-27, xcode: "27.2" }
     steps:
       - uses: actions/checkout@v4
 
@@ -84,22 +69,22 @@ jobs:
               -maximum-test-execution-time-allowance 1200 \
               | tee "$name.log" | grep --line-buffered -E "error:|warning: .*App/|Test Case|Executed|\*\* "
           }
-          failed=0
-          if [ "${{ matrix.ai }}" = YES ]; then
-            t=EMSUITests/LayoutTests
-            run hell "-only-testing:$t/testAssistantConsent" "-only-testing:$t/testAssistantLargeType" \
-              "-only-testing:$t/testOverflowTabSurvivesRotation" "-only-testing:$t/testDemoIsReadOnly"
-            exit
-          fi
-          run hell -skip-testing:EMSUITests/LayoutTests/testDarkMode || failed=1
-          xcrun simctl ui "$UDID" appearance dark
-          run dunkel -only-testing:EMSUITests/LayoutTests/testDarkMode || failed=1
-          # Wartet XCUITest vergeblich auf das Ende einer Animation, kostet jeder Schritt 60 Sekunden bis zum Abbruch
-          for log in hell.log dunkel.log; do
-            echo "$log: $(grep -c "animations complete notification not received" "$log" || true)-mal vergeblich gewartet"
-            grep -m1 -B 60 "animations complete notification not received" "$log" | cut -c1-240 || true
+          # Vorübergehend: Hänger nach dem Wechsel von der Demo zum eigenen EMS suchen
+          (while sleep 12; do
+             p=$(pgrep -x EMS | tail -1) || continue
+             f=sample-$(date +%H%M%S).txt
+             ps -o %cpu=,etime= -p "$p" > "$f"; sample "$p" 1 -mayDie 2>/dev/null >> "$f" || true
+           done) & sampler=$!
+          t=EMSUITests/LayoutTests
+          for i in 1 2 3 4; do
+            rm -f sample-*.txt
+            if ! run "hell$i" "-only-testing:$t/testDemoIsReadOnly" "-only-testing:$t/testLargeType"; then
+              uptime
+              for f in $(ls sample-*.txt | tail -14); do echo "##### $f"; head -1 "$f"; grep -m1 -A70 "Call graph" "$f" | cut -c1-230; done
+              kill $sampler; exit 1
+            fi
           done
-          exit $failed
+          kill $sampler
 
       - name: Screenshots herausziehen
         if: always()
