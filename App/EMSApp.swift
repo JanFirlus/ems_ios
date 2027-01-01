@@ -107,6 +107,7 @@ final class AppModel {
     }
 
     func logout() async {
+        PhoneWidgets.clear()
         await api.logout()
         resetSessionState()
         syncWidgets()

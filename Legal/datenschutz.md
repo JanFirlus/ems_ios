@@ -1,4 +1,4 @@
-Fassung vom 24. Dezember 2026
+Fassung vom 1. Januar 2027
 
 ## 1 Verantwortlicher und Kontakt
 
@@ -22,7 +22,13 @@ Die App speichert Serveradresse, Benutzername und Rolle, um die Verbindung wiede
 
 Apple Watch: Soweit die App eine Uhren-App enthält und Sie eine Apple Watch verbinden (Konto → Apple Watch), legt die App im EMS eine eigene Anmeldung für die Uhr an. Serveradresse, Benutzername, Rolle und der Anmelde-Token der Uhr gehen dabei über die Verbindung von Apple zwischen iPhone und Uhr an die Uhr. In der Demo erhält die Uhr stattdessen die gemeinsame Demo-Anmeldung. Auf der Uhr liegen diese Angaben und die zuletzt abgerufenen Energie- und Fahrzeugwerte im gerätegebundenen Schlüsselbund. Danach ruft die Uhr die Daten selbst vom EMS ab, auch über das iPhone. Unter „Angemeldete Geräte“ können Sie die Uhr jederzeit abmelden. Ohne verbundene Uhr werden diese Daten nicht übertragen.
 
-Widgets: Soweit die App Widgets enthält, legt sie Serveradresse, Benutzername, Rolle und Refresh-Token zusätzlich für die Widgets im gerätegebundenen Schlüsselbund ab. Haben Sie ein Widget hinzugefügt, ruft es Energie-, Fahrzeug- und Preisdaten auch im Hintergrund selbst vom EMS ab, in der Demo vom Demo-Server, und speichert die zuletzt abgerufenen Werte ebenfalls dort. Beim Abmelden in der App werden diese Angaben und Werte entfernt. Widgets auf dem Sperrbildschirm können auch bei gesperrtem Gerät sichtbar sein. Ob Sie Widgets verwenden, entscheiden Sie selbst; in den iOS-Einstellungen lässt sich die Anzeige im gesperrten Zustand abschalten.
+Widgets: Soweit die App Widgets für iPhone und iPad enthält, speichert sie Serveradresse, Benutzername, Rolle und Refresh-Token zusätzlich im gerätegebundenen Schlüsselbund, auf den die App und ihre Widget-Erweiterung zugreifen können.
+
+Haben Sie ein Widget hinzugefügt, ruft dieses Energie-, Verbrauchs-, Fahrzeug-, Ladezustands-, Strompreis- und Kostendaten sowie Tagesbilanzen auch im Hintergrund direkt vom verbundenen EMS ab. Bei Nutzung der Demo erfolgt der Abruf vom Demo-Server. Die zuletzt abgerufenen Werte werden ebenfalls im gerätegebundenen Schlüsselbund gespeichert.
+
+Der Zeitpunkt der Hintergrundaktualisierung wird durch das Betriebssystem bestimmt. Angezeigte Werte können daher vom aktuellen Anlagenzustand abweichen. Beim Abmelden in der App werden die für die Widgets gespeicherten Anmeldedaten und zwischengespeicherten Werte entfernt.
+
+Widgets auf dem Sperrbildschirm können abhängig von den Geräteeinstellungen auch bei gesperrtem Gerät für Dritte sichtbar sein. Die Widget-Inhalte sind als datenschutzsensibel gekennzeichnet. Die Anzeige im gesperrten Zustand kann in den Systemeinstellungen deaktiviert werden. Die Verwendung der Widgets ist freiwillig.
 
 Abmelden beendet die App-Sitzung und entfernt den lokal gespeicherten Refresh-Token; Serveradresse und Benutzername können für das nächste Anmelden erhalten bleiben. Die Löschung des App-Speichers oder die Deinstallation entfernt lokale App-Dateien nach Maßgabe des Betriebssystems; iOS-Schlüsselbunddaten können eine Deinstallation überdauern. Sitzungen können im EMS widerrufen werden. Auf dem Server gespeicherte Daten bzw. selbst erstellte Exporte werden durch die App-Deinstallation nicht gelöscht. Berechtigungen und Sitzungslaufzeit richten sich nach dem EMS und der Konfiguration.
 

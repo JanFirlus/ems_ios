@@ -22,7 +22,8 @@ freigegeben.
 Den Absatz „Apple Watch“ in `datenschutz.md` Abschnitt 3 (und „Apple Watch“ in Abschnitt 1) hat Jan am 25.12.2026
 freigegeben. Vorlage ist der freigegebene Absatz zur Wear-OS-Uhr in der Android-App.
 
-Der Absatz „Widgets“ in `datenschutz.md` Abschnitt 3 ist neu (31.12.2026) und von Jan noch nicht freigegeben.
+Der Teil „Widgets“ in `datenschutz.md` Abschnitt 3 folgt dem Wortlaut, den Jan am 01.01.2027 geschickt hat, und ist gegen den Code
+geprüft. Jans Freigabe steht noch aus.
 
 Die Texte beschränken sich auf App, Demo, Support und Website (Jan, 24.12.2026). Kauf, Lizenz, Lizenzserver und
 Vertragsdaten (bis ein Jahr nach Vertragsende, gesetzliche Aufbewahrungsfristen gehen vor) gehören in die Unterlagen zum EMS.
@@ -50,7 +51,8 @@ Vertragsdaten (bis ein Jahr nach Vertragsende, gesetzliche Aufbewahrungsfristen 
 
 ## Datenschutzangaben für Apple
 
-Muss mit `Resources/PrivacyInfo.xcprivacy` übereinstimmen. Stand 24.12.2026, App ohne KI-Assistent.
+Muss mit `Resources/PrivacyInfo.xcprivacy` übereinstimmen. Stand 01.01.2027, App ohne KI-Assistent. Die Widgets ändern nichts:
+Sie fragen nur das eigene EMS oder die Demo ab, in der Demo mit denselben Protokolldaten wie die App.
 
 Apple meint mit „erheben“, dass Webservice Firlus oder ein Partner Daten länger behalten kann, als die Anfrage dauert
 ([App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/)). Das trifft nur auf das
@@ -93,6 +95,8 @@ des KI-Assistenten (siehe `ki-anbieter.md`).
 | Zustimmung zum KI-Assistenten (Benutzer, Anbieter, Textversion, Zeitpunkt) | EMS | Nachweis, Sperre | EMS-Betreiber | `AssistantConsentApi.swift` |
 | Anmeldung der Uhr (Server, Benutzername, Rolle, eigener Token) | per WatchConnectivity an die Uhr, dort Schlüsselbund | Uhren-App | Abmelden der Uhr unter „Angemeldete Geräte“ | `WatchSession.swift`, `WatchCard.swift` |
 | Letzte Energie- und Fahrzeugwerte der Uhr | Schlüsselbund der Uhr | sofortige Anzeige, Komplikation | nächster Abruf oder Abmelden | `WatchData.swift` |
+| Anmeldung für die Widgets (Server, Benutzername, Rolle, Refresh-Token der App) | Schlüsselbund, nur dieses Gerät | Abruf durch die Widgets | Abmelden; kann das Löschen der App überdauern | `PhoneWidgets.swift` |
+| Letzte Werte der Widgets (Energie, Fahrzeuge, Strompreise, Tagesbilanz mit Kosten) | Schlüsselbund, nur dieses Gerät | sofortige Anzeige | nächster Abruf oder Abmelden | `WidgetData.swift` |
 | App-, iOS-Version, Modell | E-Mail-Entwurf des Nutzers | Support | nach Bearbeitung | `LegalView.swift` |
 
 Berechtigung: nur lokales Netzwerk. NFC ist noch nicht eingebaut. Keine Bibliotheken Dritter, keine Analyse.

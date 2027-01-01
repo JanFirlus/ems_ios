@@ -53,6 +53,36 @@ final class HomeScreenTests: XCTestCase {
         shot("home")
         XCTAssertTrue(found, home.debugDescription)
         XCTAssertGreaterThan(contrast(value.screenshot().image), 60, "Widget ist leer, obwohl iOS die Werte kennt")
+
+        // Nach dem Abmelden dürfen die Werte nicht stehen bleiben
+        app.activate()
+        openAccount()
+        let leave = app.buttons["Auf diesem Gerät abmelden"]
+        XCTAssertTrue(leave.waitForExistence(timeout: 10), app.debugDescription)
+        for _ in 0..<12 where !leave.isHittable { app.swipeUp(velocity: .slow) }
+        leave.tap()
+        let confirm = app.alerts.buttons["Abmelden"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.tap()
+        let start = Date()
+        XCUIDevice.shared.press(.home)
+        let hint = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'In der App anmelden'")).firstMatch
+        let cleared = hint.waitForExistence(timeout: 60)
+        print("Messung: Widget nach dem Abmelden geleert: \(cleared), \(String(format: "%.1f", Date().timeIntervalSince(start))) s")
+        Thread.sleep(forTimeInterval: 5)
+        shot("home-abgemeldet")
+        XCTAssertTrue(cleared, home.debugDescription)
+        XCTAssertFalse(value.exists, "Alte Werte stehen nach dem Abmelden noch im Widget")
+    }
+
+    private func openAccount() {
+        let bar = app.tabBars.buttons["Konto"]
+        if bar.waitForExistence(timeout: 5) { return bar.tap() }
+        let more = ["Mehr", "More"].map { app.tabBars.buttons[$0] }.first { $0.exists }
+        more?.tap()
+        let entry = app.staticTexts["Konto"].firstMatch
+        XCTAssertTrue(entry.waitForExistence(timeout: 5), app.debugDescription)
+        entry.tap()
     }
 
     /// Unterschied zwischen hellstem und dunkelstem Bildpunkt (0 bis 255).

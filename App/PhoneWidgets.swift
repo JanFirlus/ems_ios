@@ -14,6 +14,15 @@ enum PhoneWidgets {
         if let server = store.serverUrl, let token = store.refreshToken {
             login = WatchLogin(server: server, username: store.username ?? "", role: store.role ?? "user", refreshToken: token, demo: demo)
         }
+        mirror(login)
+    }
+
+    /// Beim Abmelden sofort: Die Abmeldung am EMS wartet ohne Verbindung bis zu zwei Minuten.
+    static func clear() {
+        if included { mirror(nil) }
+    }
+
+    private static func mirror(_ login: WatchLogin?) {
         if WatchKeychain(service: WidgetStore.service).mirror(login) { reload() }
     }
 

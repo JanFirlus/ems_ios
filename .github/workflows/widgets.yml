@@ -69,7 +69,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild test -project EMS.xcodeproj -scheme EMSWidgetTests -destination "id=$UDID" -resultBundlePath widgets.xcresult \
-            | tee test.log | grep --line-buffered -E "error:|warning: .*(App|Widgets)/|Test Case|Executed|\*\* "
+            | tee test.log | grep --line-buffered -E "error:|warning: .*(App|Widgets)/|Test Case|Messung|Executed|\*\* "
       - name: Bilder herausziehen
         if: always()
         run: |
