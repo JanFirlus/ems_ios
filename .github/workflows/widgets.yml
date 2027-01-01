@@ -54,10 +54,11 @@ jobs:
           set -euo pipefail
           brew install xcodegen
           xcodegen generate --spec project.widgets.uitests.yml
-          runtime=$(xcrun simctl list runtimes -j | IOS="${{ matrix.ios }}" python3 -c "
+          runtime=$(xcrun simctl list runtimes -j | DEVICE="${{ matrix.device }}" IOS="${{ matrix.ios }}" python3 -c "
           import json, os, sys
           r = [x for x in json.load(sys.stdin)['runtimes'] if x['isAvailable'] and x['platform'] == 'iOS'
-               and (x['version'] + '.').startswith(os.environ['IOS'] + '.')]
+               and (x['version'] + '.').startswith(os.environ['IOS'] + '.')
+               and any(d['name'] == os.environ['DEVICE'] for d in x['supportedDeviceTypes'])]
           print(r[-1]['identifier'])")
           udid=$(xcrun simctl create widgets "${{ matrix.device }}" "$runtime")
           echo "UDID=$udid" >> "$GITHUB_ENV"

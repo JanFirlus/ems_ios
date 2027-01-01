@@ -27,7 +27,8 @@ final class HomeScreenTests: XCTestCase {
         let add = home.buttons["Add Widget"].firstMatch
         XCTAssertTrue(add.waitForExistence(timeout: 5), home.debugDescription)
         add.tap()
-        let search = home.searchFields.firstMatch
+        // Die App-Mediathek nebenan hat ein eigenes Suchfeld
+        let search = home.searchFields.matching(NSPredicate(format: "identifier != 'dewey-search-field'")).firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 10), home.debugDescription)
         shot("galerie")
         search.tap()
