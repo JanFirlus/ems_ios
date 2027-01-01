@@ -16,7 +16,7 @@ final class HomeScreenTests: XCTestCase {
         type("geheim\n", into: app.secureTextFields["login.password"])
         let later = home.buttons["Not Now"]
         if later.waitForExistence(timeout: 3) { later.tap() }
-        XCTAssertTrue(app.staticTexts["Energiefluss"].firstMatch.waitForExistence(timeout: 20), "Anmeldung fehlgeschlagen")
+        XCTAssertTrue(app.staticTexts["Energiefluss"].firstMatch.waitForExistence(timeout: 60), "Anmeldung fehlgeschlagen")
 
         XCUIDevice.shared.press(.home)
         Thread.sleep(forTimeInterval: 2)

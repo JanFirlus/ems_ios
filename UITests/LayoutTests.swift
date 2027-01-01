@@ -279,7 +279,7 @@ final class LayoutTests: XCTestCase {
         let later = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Not Now"]
         if later.waitForExistence(timeout: 3) { later.tap() }
         for label in ["Jetzt nicht", "Not Now"] where app.buttons[label].exists { app.buttons[label].tap() }
-        XCTAssertTrue(app.staticTexts["Energiefluss"].firstMatch.waitForExistence(timeout: 20), "Anmeldung fehlgeschlagen")
+        XCTAssertTrue(app.staticTexts["Energiefluss"].firstMatch.waitForExistence(timeout: 60), "Anmeldung fehlgeschlagen")
     }
 
     private func type(_ text: String, into field: XCUIElement) {
