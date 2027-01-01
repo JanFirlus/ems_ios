@@ -28,6 +28,7 @@ jobs:
           - { id: suche-a, device: "iPhone 18 Pro Max", ios: "27.2", runner: xcode-27, xcode: "27.2" }
           - { id: suche-b, device: "iPhone 18 Pro Max", ios: "27.2", runner: xcode-27, xcode: "27.2" }
           - { id: suche-c, device: "iPhone 18 Pro Max", ios: "27.2", runner: xcode-27, xcode: "27.2" }
+          - { id: suche-d, device: "iPhone 18 Pro Max", ios: "27.2", runner: xcode-27, xcode: "27.2" }
     steps:
       - uses: actions/checkout@v4
 
@@ -73,14 +74,14 @@ jobs:
           (while sleep 12; do
              p=$(pgrep -x EMS | tail -1) || continue
              f=sample-$(date +%H%M%S).txt
-             ps -o %cpu=,etime= -p "$p" > "$f"; sample "$p" 1 -mayDie 2>/dev/null >> "$f" || true
+             echo "$(ps -o %cpu=,etime= -p "$p") | $(uptime | sed 's/.*load/load/') | $(ps -Aro %cpu=,comm= | head -6 | sed 's|/.*/||' | tr '\n' ';')" > "$f"; sample "$p" 1 -mayDie 2>/dev/null >> "$f" || true
            done) & sampler=$!
           t=EMSUITests/LayoutTests
-          for i in 1 2 3 4; do
+          for i in 1 2; do
             rm -f sample-*.txt
-            if ! run "hell$i" "-only-testing:$t/testDemoIsReadOnly" "-only-testing:$t/testLargeType"; then
+            if ! run "hell$i" "-only-testing:$t/testAllScreensAsAdmin" "-only-testing:$t/testAppWithoutAssistant" "-only-testing:$t/testDemoIsReadOnly" "-only-testing:$t/testLargeType"; then
               uptime
-              for f in $(ls sample-*.txt | tail -14); do echo "##### $f"; head -1 "$f"; grep -m1 -A70 "Call graph" "$f" | cut -c1-230; done
+              for f in $(ls sample-*.txt | tail -22); do echo "##### $f"; head -1 "$f"; grep -m1 -A70 "Call graph" "$f" | cut -c1-230; done
               kill $sampler; exit 1
             fi
           done
