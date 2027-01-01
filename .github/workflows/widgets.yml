@@ -44,11 +44,7 @@ jobs:
         include:
           - { id: ios18, device: "iPhone 16", ios: "18", runner: macos-15 }
           - { id: ios27, device: "iPhone 17", ios: "27.2", runner: xcode-27, xcode: "27.2" }
-          # Vorübergehend: Ursache des leeren Widgets unter iOS 27 eingrenzen
-          - { id: plain, device: "iPhone 17", ios: "27.2", runner: xcode-27, xcode: "27.2", variant: VARIANT_PLAIN }
-          - { id: noprivacy, device: "iPhone 17", ios: "27.2", runner: xcode-27, xcode: "27.2", variant: VARIANT_NOPRIVACY }
-          - { id: nobutton, device: "iPhone 17", ios: "27.2", runner: xcode-27, xcode: "27.2", variant: VARIANT_NOBUTTON }
-          - { id: ios26, device: "iPhone 17", ios: "26", runner: macos-26, variant: VARIANT_NONE }
+          - { id: ios26, device: "iPhone 17", ios: "26", runner: macos-26 }
     steps:
       - uses: actions/checkout@v4
       - name: Xcode wählen
@@ -73,7 +69,6 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild test -project EMS.xcodeproj -scheme EMSWidgetTests -destination "id=$UDID" -resultBundlePath widgets.xcresult \
-            ${{ matrix.variant && format('-only-testing:EMSWidgetUITests SWIFT_ACTIVE_COMPILATION_CONDITIONS="DEBUG {0}"', matrix.variant) }} \
             | tee test.log | grep --line-buffered -E "error:|warning: .*(App|Widgets)/|Test Case|Executed|\*\* "
       - name: Bilder herausziehen
         if: always()

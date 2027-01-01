@@ -37,7 +37,7 @@ final class HomeScreenTests: XCTestCase {
         let result = home.cells.containing(NSPredicate(format: "label CONTAINS 'Webservice Firlus'")).firstMatch
         XCTAssertTrue(result.waitForExistence(timeout: 10), home.debugDescription)
         result.tap()
-        Thread.sleep(forTimeInterval: 2)
+        Thread.sleep(forTimeInterval: 5)
         shot("auswahl")
         let place = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).firstMatch
         XCTAssertTrue(place.waitForExistence(timeout: 10), home.debugDescription)
@@ -48,6 +48,7 @@ final class HomeScreenTests: XCTestCase {
         // PV aus tools/mock/fixtures.json
         let value = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '8,4 kW'")).firstMatch
         let found = value.waitForExistence(timeout: 40)
+        // iOS kennt die Werte einige Sekunden, bevor der Simulator sie zeichnet
         Thread.sleep(forTimeInterval: 5)
         shot("home")
         XCTAssertTrue(found, home.debugDescription)
