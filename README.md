@@ -41,6 +41,7 @@ REST-API des EMS (`/api/v1/...`), im LAN oder über einen Reverse-Proxy.
     App-Adresse weiter (Peugeot, Citroën, DS, Opel), fängt iOS sie ab; sonst Adresse einfügen (Volvo) oder Code bestätigen (BMW).
     Anlegen und Zugangsdaten bleiben im Web-Dashboard.
   - `ReportsView.swift` – Energieberichte. Zahlen und Sätze kommen vom EMS, ohne die Schnittstelle (vor v0.28.0) fehlt die Karte.
+  - `YearEndCard.swift` – Zählerstand zum Jahreswechsel auf der Übersicht, gerechnet im EMS. Bis EMS v0.28.0 fehlt die Karte.
 - `Watch/` – Uhren-App (watchOS 10+), siehe unten.
 - `Widgets/` – Widgets für iPhone und iPad, siehe unten.
 - `Legal/` – Rechtstexte als Markdown, siehe unten.

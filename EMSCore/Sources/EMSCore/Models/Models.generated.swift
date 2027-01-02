@@ -5742,3 +5742,128 @@ public struct ReportMetric: Codable, Equatable, Sendable {
         self.units = try c.decodeIfPresent(Int.self, forKey: .units) ?? 0
     }
 }
+
+// models_extra.kt
+public struct SupplierOverview: Codable, Equatable, Sendable {
+    public var yearEndReadings: YearEndReadings?
+    public var annualBillEnabled: Bool
+
+    public init(yearEndReadings: YearEndReadings? = nil, annualBillEnabled: Bool = false) {
+        self.yearEndReadings = yearEndReadings
+        self.annualBillEnabled = annualBillEnabled
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case yearEndReadings = "year_end_readings"
+        case annualBillEnabled = "annual_bill_enabled"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.yearEndReadings = try c.decodeIfPresent(YearEndReadings.self, forKey: .yearEndReadings)
+        self.annualBillEnabled = try c.decodeIfPresent(Bool.self, forKey: .annualBillEnabled) ?? false
+    }
+}
+
+// models_extra.kt
+public struct YearEndReadings: Codable, Equatable, Sendable {
+    public var date: String
+    public var readings: [YearEndReading]
+
+    public init(date: String, readings: [YearEndReading] = []) {
+        self.date = date
+        self.readings = readings
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case date = "date"
+        case readings = "readings"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.date = try c.decode(String.self, forKey: .date)
+        self.readings = try c.decodeIfPresent([YearEndReading].self, forKey: .readings) ?? []
+    }
+}
+
+// models_extra.kt
+public struct YearEndReading: Codable, Equatable, Sendable {
+    public var label: String
+    public var source: String?
+    public var readAt: String?
+    public var valueKwh: Double?
+    public var calculated: Bool
+    public var approx: Bool
+
+    public init(
+        label: String,
+        source: String? = nil,
+        readAt: String? = nil,
+        valueKwh: Double? = nil,
+        calculated: Bool = true,
+        approx: Bool = false
+    ) {
+        self.label = label
+        self.source = source
+        self.readAt = readAt
+        self.valueKwh = valueKwh
+        self.calculated = calculated
+        self.approx = approx
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case label = "label"
+        case source = "source"
+        case readAt = "read_at"
+        case valueKwh = "value_kwh"
+        case calculated = "calculated"
+        case approx = "approx"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.label = try c.decode(String.self, forKey: .label)
+        self.source = try c.decodeIfPresent(String.self, forKey: .source)
+        self.readAt = try c.decodeIfPresent(String.self, forKey: .readAt)
+        self.valueKwh = try c.decodeIfPresent(Double.self, forKey: .valueKwh)
+        self.calculated = try c.decodeIfPresent(Bool.self, forKey: .calculated) ?? true
+        self.approx = try c.decodeIfPresent(Bool.self, forKey: .approx) ?? false
+    }
+}
+
+// models_extra.kt
+public struct AnnualBill: Codable, Equatable, Sendable {
+    public var consumption: AnnualConsumption
+
+    public init(consumption: AnnualConsumption = AnnualConsumption()) {
+        self.consumption = consumption
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case consumption = "consumption"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.consumption = try c.decodeIfPresent(AnnualConsumption.self, forKey: .consumption) ?? AnnualConsumption()
+    }
+}
+
+// models_extra.kt
+public struct AnnualConsumption: Codable, Equatable, Sendable {
+    public var startReadingAuto: Bool
+
+    public init(startReadingAuto: Bool = false) {
+        self.startReadingAuto = startReadingAuto
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case startReadingAuto = "start_reading_auto"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.startReadingAuto = try c.decodeIfPresent(Bool.self, forKey: .startReadingAuto) ?? false
+    }
+}

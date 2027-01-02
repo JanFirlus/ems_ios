@@ -61,6 +61,13 @@ FIXTURES["/api/v1/vehicles"].append({
     "live": {"provider": "volvo", "provider_label": "Volvo", "needs_login": True, "login_url": None, "login_paste": False,
              "error": "Anmeldung bei Volvo nötig", "error_type": "needs-login", "supports_commands": False}})
 FIXTURES |= json.loads((Path(__file__).parent / "mock" / "reports.json").read_text(encoding="utf-8"))
+# Nach EMS v0.28.0: Zählerstand zum Jahreswechsel, vom EMS in die Jahresabrechnung übernommen
+FIXTURES["/api/v1/supplier/overview"] = {"annual_bill_enabled": True, "year_end_readings": {"date": "2026-12-31", "readings": [
+    {"label": "Bezug", "source": "Lesekopf Zählerschrank", "read_at": RECORDED.isoformat(), "value_kwh": 24318.4,
+     "calculated": True, "approx": False, "missing_hours": 0.0},
+    {"label": "Einspeisung", "source": "Lesekopf Zählerschrank", "read_at": RECORDED.isoformat(), "value_kwh": 11052.7,
+     "calculated": True, "approx": True, "missing_hours": 1.5}]}}
+FIXTURES["/api/v1/supplier/annual-bill"] = {"consumption": {"source": "zaehler", "start_reading_auto": True}}
 REPORTS = "/api/v1/reports"
 # Zustand nach jeder Anmeldung, damit sich Tests nicht gegenseitig beeinflussen
 INITIAL = copy.deepcopy(FIXTURES)

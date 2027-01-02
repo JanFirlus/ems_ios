@@ -166,3 +166,43 @@ data class ReportMetric(
     val basis: String = "full",
     val units: Int = 0,
 )
+
+// --- Zählerstand zum Jahreswechsel (ems-stack PR #232, nach v0.28.0) ---
+// Nur die Felder, die die App anzeigt.
+
+/** GET /api/v1/supplier/overview */
+@Serializable
+data class SupplierOverview(
+    /** null = nichts bekannt bzw. älteres EMS */
+    val yearEndReadings: YearEndReadings? = null,
+    val annualBillEnabled: Boolean = false,
+)
+
+@Serializable
+data class YearEndReadings(
+    /** ISO-Datum des 31.12. */
+    val date: String,
+    val readings: List<YearEndReading> = emptyList(),
+)
+
+@Serializable
+data class YearEndReading(
+    /** Bezug | Einspeisung */
+    val label: String,
+    val source: String? = null,
+    val readAt: String? = null,
+    /** null = nicht ermittelbar */
+    val valueKwh: Double? = null,
+    val calculated: Boolean = true,
+    val approx: Boolean = false,
+)
+
+/** GET /api/v1/supplier/annual-bill */
+@Serializable
+data class AnnualBill(val consumption: AnnualConsumption = AnnualConsumption())
+
+@Serializable
+data class AnnualConsumption(
+    /** Das EMS hat den Zählerstand zu Beginn selbst übernommen. */
+    val startReadingAuto: Boolean = false,
+)

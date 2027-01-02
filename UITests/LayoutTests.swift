@@ -39,6 +39,18 @@ final class LayoutTests: XCTestCase {
         try capture("hilfe")
     }
 
+    /// Zählerstand zum Jahreswechsel mit Hinweis zur Jahresabrechnung.
+    func testYearEndReadings() throws {
+        login()
+        let note = app.staticTexts["Das EMS hat den Stand für Bezug selbst als Zählerstand zu Beginn der Jahresabrechnung übernommen."]
+        scrollTo(note)
+        XCTAssertTrue(app.staticTexts["Stand am 31.12.2026, 24:00 Uhr"].exists)
+        XCTAssertTrue(app.staticTexts["24.318,4 kWh"].exists)
+        XCTAssertTrue(app.staticTexts["11.052,7 kWh"].exists)
+        try checkTexts("Zählerstand zum Jahreswechsel")
+        shot("jahreswechsel-hoch-1")
+    }
+
     /// Energieberichte: neuen Bericht öffnen, Zeitraum wechseln, blättern, Auswahl ändern.
     func testEnergyReports() throws {
         login()
