@@ -11,7 +11,11 @@ struct OverviewView: View {
     @State private var tariff: Loader<Tariff>
     @State private var charge: Loader<ChargingOverview?>
     @State private var octopus: Loader<OctopusSnapshot>
+    @State private var reports: Loader<ReportsOverview?>
     @State private var balanceTick = 0
+    @State private var showReports = false
+    /// Aus einem Hinweis geöffneter Bericht, nil = letzter Tag
+    @State private var openReport: ReportRef?
     private let api: EmsApi
     private let onOpenCharging: () -> Void
 
@@ -24,6 +28,7 @@ struct OverviewView: View {
         _charge = State(initialValue: Loader { try await api.loadChargingOverview() })
         _octopus = State(initialValue: Loader { try await api.loadOctopusSnapshot() })
         _price = State(initialValue: Loader { try await api.loadPriceControl() })
+        _reports = State(initialValue: Loader { try await api.loadReports() })
     }
 
     var body: some View {
@@ -55,6 +60,14 @@ struct OverviewView: View {
                 PriceControlCard(api: api, data: pc, onSaved: { price.set($0) })
                     .card(weight: 2, twoColumnOrder: 4)
             }
+
+            if let data = reports.data ?? nil {
+                ReportsEntryCard(data: data) { ref in
+                    openReport = ref
+                    showReports = true
+                }
+                .card(weight: 1, twoColumnOrder: 6)
+            }
         }
         .polling(flow, every: 5)
         .polling(lm, every: 15)
@@ -62,6 +75,13 @@ struct OverviewView: View {
         .polling(charge, every: 15)
         .polling(octopus, every: 60)
         .polling(price, every: 60)
+        .polling(reports, every: 900)
+        .navigationDestination(isPresented: $showReports) {
+            if let data = reports.data ?? nil { ReportsView(api: api, overview: data, initial: openReport) }
+        }
+        .onChange(of: showReports) { _, shown in
+            if !shown { Task { await reports.reload() } }
+        }
     }
 
     private func refreshAll() async {
@@ -72,7 +92,8 @@ struct OverviewView: View {
         async let d: Void = charge.reload()
         async let e: Void = octopus.reload()
         async let f: Void = price.reload()
-        _ = await (a, b, c, d, e, f)
+        async let g: Void = reports.reload()
+        _ = await (a, b, c, d, e, f, g)
     }
 }
 

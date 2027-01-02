@@ -154,8 +154,14 @@ enum WatchData {
                 charging: v.charging ?? false, powerW: v.power_w,
                 chargePoint: v.charge_point_name ?? (connected ? point?.name : nil), chargePointId: point?.wallboxId,
                 connected: connected, paused: point?.status.paused != nil,
-                canStart: info?.api_provider != nil && info?.live != nil)
+                canStart: info?.api_provider != nil && info?.live.map(acceptsCommands) == true)
         }
+    }
+
+    /// Die meisten Hersteller erlauben nur das Lesen. Ältere EMS melden das nicht.
+    private static func acceptsCommands(_ live: JSONValue) -> Bool {
+        live != .null && live["supports_commands"] != .bool(false)
+            && live["error_type"]?.stringValue != VehicleAccess.pausedType
     }
 
     /// Rückfall für EMS ohne /vehicles/summary: nur der Ladestand.

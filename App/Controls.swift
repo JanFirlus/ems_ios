@@ -153,6 +153,7 @@ struct LabeledField: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .disabled(!enabled)
+                .accessibilityLabel(label)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 8)
                 .background(EmsColor.surfaceHigh, in: RoundedRectangle(cornerRadius: 8, style: .continuous))

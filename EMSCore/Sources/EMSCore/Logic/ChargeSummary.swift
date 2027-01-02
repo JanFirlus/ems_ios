@@ -65,6 +65,9 @@ public enum ChargeSummary {
         let applied = st.mode ?? p.config.mode
         if applied == "manual" { return ("Manuell: das EMS regelt diesen Ladepunkt nicht.", .neutral) }
         if applied == "off" { return ("Modus Aus: Laden gesperrt.", .neutral) }
+        // Reihenfolge wie charge_explain.py: Beides geht vor Abfahrt und Modus
+        if let limit = st.sessionLimit, limit.reason.nonBlank != nil { return (limit.reason + ".", .good) }
+        if let m = st.minCharge, m.reason.nonBlank != nil { return (m.reason + (m.boost ? " · Boost aktiv" : ""), .warn) }
         if let d = st.departure { return departure(d, fmtWhen) }
         if let pp = st.planPriority, pp.role == "yield" {
             let lead = pp.leadName.map { "\($0) hat Vorrang" } ?? "Anderes Fahrzeug hat Vorrang"

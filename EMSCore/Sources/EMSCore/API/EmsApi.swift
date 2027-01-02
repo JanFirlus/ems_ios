@@ -271,6 +271,8 @@ public actor EmsApi {
     static func errorMessage(_ code: Int, _ text: String) -> String {
         if let detail = JSONValue.parse(text)?["detail"], detail != .null {
             switch detail {
+            // Hersteller-Zugang: {"message": …, "type": …}
+            case .object where detail["message"]?.stringValue != nil: return detail["message"]?.stringValue ?? ""
             case .object, .array: return detail.jsonText
             default: if let s = detail.stringValue { return s }
             }
