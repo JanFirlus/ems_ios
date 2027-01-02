@@ -2,7 +2,7 @@ import EMSCore
 import SwiftUI
 
 /// Übersicht (wie OverviewScreen.kt): §14a-Hinweis, Energiefluss jetzt, Strompreis,
-/// Bilanz mit Sankey und Kurzstand der Ladepunkte.
+/// Bilanz mit Sankey, Kurzstand der Ladepunkte und Zählerstand zum Jahreswechsel.
 struct OverviewView: View {
     @Environment(AppModel.self) private var model
     @State private var price: Loader<PriceControl?>
@@ -12,6 +12,7 @@ struct OverviewView: View {
     @State private var charge: Loader<ChargingOverview?>
     @State private var octopus: Loader<OctopusSnapshot>
     @State private var reports: Loader<ReportsOverview?>
+    @State private var yearEnd: Loader<YearEnd.Card?>
     @State private var balanceTick = 0
     @State private var showReports = false
     /// Aus einem Hinweis geöffneter Bericht, nil = letzter Tag
@@ -29,6 +30,7 @@ struct OverviewView: View {
         _octopus = State(initialValue: Loader { try await api.loadOctopusSnapshot() })
         _price = State(initialValue: Loader { try await api.loadPriceControl() })
         _reports = State(initialValue: Loader { try await api.loadReports() })
+        _yearEnd = State(initialValue: Loader { try await api.loadYearEnd() })
     }
 
     var body: some View {
@@ -68,6 +70,8 @@ struct OverviewView: View {
                 }
                 .card(weight: 1, twoColumnOrder: 6)
             }
+
+            if let data = yearEnd.data ?? nil { YearEndCard(data: data).card(weight: 1, twoColumnOrder: 7) }
         }
         .polling(flow, every: 5)
         .polling(lm, every: 15)
@@ -76,6 +80,7 @@ struct OverviewView: View {
         .polling(octopus, every: 60)
         .polling(price, every: 60)
         .polling(reports, every: 900)
+        .polling(yearEnd, every: 900)
         .navigationDestination(isPresented: $showReports) {
             if let data = reports.data ?? nil { ReportsView(api: api, overview: data, initial: openReport) }
         }
@@ -93,7 +98,8 @@ struct OverviewView: View {
         async let e: Void = octopus.reload()
         async let f: Void = price.reload()
         async let g: Void = reports.reload()
-        _ = await (a, b, c, d, e, f, g)
+        async let h: Void = yearEnd.reload()
+        _ = await (a, b, c, d, e, f, g, h)
     }
 }
 
