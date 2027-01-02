@@ -22,6 +22,9 @@ freigegeben.
 Den Absatz „Apple Watch“ in `datenschutz.md` Abschnitt 3 (und „Apple Watch“ in Abschnitt 1) hat Jan am 25.12.2026
 freigegeben. Vorlage ist der freigegebene Absatz zur Wear-OS-Uhr in der Android-App.
 
+Die Kürzung in `datenschutz.md` Abschnitt 4 „Geräte und Sprache“ (ohne „die vorzulesende Antwort“) hat Jan am 01.01.2027
+freigegeben. Seit EMS v0.28.0 liest ein Wanddisplay ohne Home Assistant keine Antworten mehr vor.
+
 Den Teil „Widgets“ in `datenschutz.md` Abschnitt 3 hat Jan am 01.01.2027 freigegeben. Der Wortlaut stammt von ihm und ist gegen
 den Code geprüft.
 
